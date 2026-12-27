@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import json
 import os
 import random
@@ -27,6 +28,8 @@ RESULTS = ROOT / "bench" / "results"
 SERVER = ROOT / "build" / "release" / "apps" / "miniserve-server"
 BENCH = ROOT / "build" / "release" / "bench" / "miniserve-bench"
 MODELS = Path(os.environ.get("MINISERVE_MODEL_DIR", Path.home() / "models" / "miniserve"))
+# Finished measurements, so that a run that is stopped carries on.
+STATE = ROOT / "build" / "release" / "m5b-state.json"
 LLAMA_COMMIT = "7b923e6"  # llama.cpp v1.2.0
 SMALL = "qwen2.5-0.5b-instruct"
 LARGE = "qwen2.5-1.5b-instruct"
@@ -194,6 +197,15 @@ def main() -> None:
         for form in FORMATS
     }
 
+    state = common.Checkpoint(
+        STATE,
+        {
+            "programs": common.digest(SERVER, BENCH, args.llama / "build" / "bin" / "llama-bench",
+                                      args.llama / "build" / "bin" / "llama-server"),
+            "llama": commit.strip(), "threads": threads, "requests": REQUESTS,
+            "new_tokens": NEW_TOKENS, "slots": SLOTS, "context": CONTEXT,
+        },
+    )  # fmt: skip
     kernel: dict = collections.defaultdict(list)
     served: dict = collections.defaultdict(list)
     with common.timing_session() as session:
@@ -206,16 +218,19 @@ def main() -> None:
             for model in (SMALL, LARGE):
                 for form in FORMATS:
                     for system in order:
-                        kernel[model, form, system].append(
-                            miniserve_bench(model, form, threads)
+                        bench = (
+                            functools.partial(miniserve_bench, model, form, threads)
                             if system == "miniserve"
-                            else llama_bench(args.llama, model, form, threads)
+                            else functools.partial(llama_bench, args.llama, model, form, threads)
                         )
+                        kernel[model, form, system].append(state.timed(
+                            session, f"kernel {model} {form} {system} {number}", bench))
                     for rate in RATES[model]:
                         for system in order:
-                            served[model, form, rate, system].append(
-                                serve(args.llama, system, model, form, rate, threads)
-                            )
+                            run = functools.partial(
+                                serve, args.llama, system, model, form, rate, threads)
+                            served[model, form, rate, system].append(state.timed(
+                                session, f"serve {model} {form} {rate} {system} {number}", run))
             session.check()
 
     lines = [

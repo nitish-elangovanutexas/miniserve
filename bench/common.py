@@ -32,15 +32,32 @@ def cpu_busy(seconds: float = 3.0) -> float:
     return 1.0 - (idle_after - idle_before) / max(1, total_after - total_before)
 
 
+# The Windows 11 "power mode" setting, which sits on top of the power plan and
+# which powercfg does not show.
+POWER_MODES = {
+    "00000000-0000-0000-0000-000000000000": "Balanced",
+    "961cc777-2547-4f9d-8174-7d86181b8a7a": "Best power efficiency",
+    "ded574b5-45a0-4f42-8737-46345c09c238": "Best performance",
+}
+
+
 def power_plan() -> str:
-    """The Windows power plan when running under WSL, else unknown."""
-    powercfg = shutil.which("powercfg.exe")
-    if powercfg is None:
-        return "unknown"
-    result = subprocess.run([powercfg, "/getactivescheme"], capture_output=True, text=True,
-                            check=False)
-    text = result.stdout.strip()
-    return text[text.rfind("(") + 1:text.rfind(")")] if "(" in text else "unknown"
+    """The Windows power plan and, on AC, power mode when running under WSL."""
+    def output(program: str, *arguments: str) -> str:
+        path = shutil.which(program)
+        if path is None:
+            return ""
+        return subprocess.run([path, *arguments], capture_output=True, text=True,
+                              check=False).stdout.strip()
+
+    text = output("powercfg.exe", "/getactivescheme")
+    plan = text[text.rfind("(") + 1:text.rfind(")")] if "(" in text else "unknown"
+    overlay = output("reg.exe", "query",
+                     r"HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes",
+                     "/v", "ActiveOverlayAcPowerScheme").split()
+    if not overlay or "ActiveOverlayAcPowerScheme" not in overlay:
+        return plan
+    return f"{plan}; power mode on AC: {POWER_MODES.get(overlay[-1], overlay[-1])}"
 
 
 def environment() -> list:
@@ -52,7 +69,9 @@ def environment() -> list:
     def output(*command: str) -> str:
         return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
 
-    dirty = " (with uncommitted changes)" if output("git", "status", "--porcelain") else ""
+    # Result files of earlier reports do not change what is measured.
+    changes = output("git", "status", "--porcelain", "--", ".", ":(exclude)bench/results")
+    dirty = " (with uncommitted changes)" if changes else ""
     return [
         f"- Date: {time.strftime('%Y-%m-%d')}",
         f"- Code: `{output('git', 'rev-parse', '--short', 'HEAD')}`{dirty}",
@@ -106,6 +125,13 @@ class Checkpoint:
             partial.write_text(json.dumps({"key": self.key, "steps": self.steps}))
             partial.replace(self.path)
         return self.steps[name]
+
+    def timed(self, session: "Session", name: str, compute):
+        """As step(), for a measurement: how busy the machine was just after it
+        is kept with the result and counted in this session."""
+        saved = self.step(name, lambda: {"result": compute(), "busy": cpu_busy()})
+        session.busy.append(saved["busy"])
+        return saved["result"]
 
 
 def digest(*paths: pathlib.Path) -> str:

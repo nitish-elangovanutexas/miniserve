@@ -3,12 +3,14 @@
 
 Run after `cmake --preset release && cmake --build --preset release` and
 bench/m3_report.py, which makes the quantized models. Writes bench/results/m5a.md
-and m5a.json. Takes the benchmark lock while timing.
+and m5a.json. Takes the benchmark lock while timing. Finished server runs are
+kept in build/release/m5a-state.json, so a run that is stopped carries on.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import os
 import statistics
@@ -22,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "bench" / "results"
 SERVER = ROOT / "build" / "release" / "apps" / "miniserve-server"
 MODELS = Path(os.environ.get("MINISERVE_MODEL_DIR", Path.home() / "models" / "miniserve"))
+STATE = ROOT / "build" / "release" / "m5a-state.json"
 TARGET = "qwen2.5-1.5b-instruct"
 DRAFT = "qwen2.5-0.5b-instruct"
 FORMATS = ["FP32", "int8", "int4"]
@@ -139,18 +142,21 @@ def main() -> None:
     ids = prompts()
     results: dict = {}
     sampled: dict = {}
+    state = common.Checkpoint(
+        STATE, {"server": common.digest(SERVER), "threads": threads, "max_tokens": MAX_TOKENS}
+    )
     with common.timing_session() as session:
         for form in args.formats:
             rounds: dict = {k: [] for k in args.draft_tokens}
             for number in range(args.rounds):
                 for k in args.draft_tokens:
                     print(f"{form}, k {k}: round {number + 1} of {args.rounds}", flush=True)
-                    rounds[k].append(run_server(form, k, ids, threads, 0.0))
-                session.check()
+                    run = functools.partial(run_server, form, k, ids, threads, 0.0)
+                    rounds[k].append(state.timed(session, f"{form} k{k} {number}", run))
             results[form] = {k: combine(v) for k, v in rounds.items()}
         for k in (0, 4):
-            sampled[k] = combine([run_server("FP32", k, ids, threads, 0.8)])
-        session.check()
+            run = functools.partial(run_server, "FP32", k, ids, threads, 0.8)
+            sampled[k] = combine([state.timed(session, f"sampled k{k}", run)])
 
     lines = [
         "# Speculative decoding",
