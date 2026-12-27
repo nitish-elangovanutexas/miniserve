@@ -190,10 +190,10 @@ def main() -> None:
               "| Model | Format | Prefill (64) | Decode, 1 sequence | Decode, 8 sequences |",
               "|-|-|-|-|-|"]
     for model in args.models:
-        for label, timed in results[model]["speed"].items():
+        for label, rounds in results[model]["speed"].items():
             cells = []
             for name in ("prefill_64", "decode_batch1", "decode_batch8"):
-                speed, spread = median(timed, name)
+                speed, spread = median(rounds, name)
                 cells.append(f"{speed:.1f} ±{spread:.0%}")
             lines.append(f"| {model} | {label} | " + " | ".join(cells) + " |")
 
