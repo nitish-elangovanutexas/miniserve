@@ -38,4 +38,7 @@ echo "== ruff"
 echo "== mypy"
 "$mypy" tools bench tests/integration kaggle
 
+echo "== README results"
+python3 tools/readme_tables.py --check
+
 echo "lint: clean"

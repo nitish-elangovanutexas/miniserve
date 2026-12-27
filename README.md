@@ -88,10 +88,46 @@ cmake --preset release && cmake --build --preset release && ctest --preset relea
 
 ## Results
 
-Measured numbers are written by scripts into [bench/results/](bench/results/).
+<!-- results: written by tools/readme_tables.py -->
+
+Measured on a laptop (Intel Core 7 150U, 15 GiB, Linux under WSL2) by the scripts in `bench/`.
+
+### From the scalar reference to SIMD and threads
+
+Qwen2.5-0.5B-Instruct in FP32, tokens/s. Each column adds one optimization; all but the last use one thread. Spreads and per-kernel figures: [m2.md](bench/results/m2.md). **Preliminary:** the machine was busy with other work during these timings.
+
+|  | scalar | AVX2 dot | packed GEMM | cache blocking | 8 threads |
+|-|-|-|-|-|-|
+| Reading a 64-token prompt | 3.4 | 16.1 | 48.2 | 58.9 | 136.8 |
+| Generating, 1 request | 2.4 | 10.1 | 11.1 | 9.3 | 13.0 |
+| Generating, 8 requests | 2.6 | 8.1 | 27.8 | 27.9 | 60.3 |
+
+### Quantization
+
+Speeds in tokens/s. Perplexity is on WikiText-2 test text, used raw, so compare rows rather than the absolute values; the last column is how often the most likely next token is the same as FP32's. Peak memory includes the model file's pages mapped while loading. Details: [m3.md](bench/results/m3.md). **Preliminary:** the machine was busy with other work during these timings.
+
+| Model | Format | Weights, MB | Peak memory, GiB | Reading a 64-token prompt | Generating, 1 request | Generating, 8 requests | Perplexity | Same next token |
+|-|-|-|-|-|-|-|-|-|
+| 0.5B | FP32 | 988 | 4.31 | 111.7 | 10.2 | 54.0 | 19.61 | - |
+| 0.5B | int8 | 525 | 1.14 | 169.2 | 19.7 | 75.8 | 19.69 | 97.0% |
+| 0.5B | int4 | 346 | 0.80 | 196.3 | 21.5 | 80.1 | 22.71 | 78.5% |
+| 1.5B | FP32 | 3087 | 9.93 | 37.4 | 4.4 | 20.4 | 13.20 | - |
+| 1.5B | int8 | 1640 | 3.33 | 57.2 | 8.8 | 35.9 | 13.25 | 97.1% |
+| 1.5B | int4 | 985 | 2.10 | 86.8 | 24.2 | 46.3 | 14.53 | 83.1% |
+
+### Not yet measured
+
+- Serving under load: stalls, fairness, prefix caching, concurrency
+- Speculative decoding
+- Comparison with llama.cpp
+- The CUDA backend, and comparison with vLLM
+
+<!-- end of results -->
 
 ## Limits
 
+- int4 loses a lot of quality on models this small; int8 does not (see the
+  quantization table).
 - Only Qwen2 models, only the two tested sizes; no other architectures or
   checkpoint formats.
 - One machine, one model (plus its draft) per server. No multi-GPU.
