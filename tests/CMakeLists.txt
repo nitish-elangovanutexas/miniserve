@@ -72,3 +72,19 @@ set_tests_properties(parity.real PROPERTIES
   LABELS real
   TIMEOUT 3600
   SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+
+# The committed reference cases need the real tokenizer.json.
+add_executable(tokenizer_cases_tests parity/tokenizer_cases_test.cpp)
+target_link_libraries(tokenizer_cases_tests PRIVATE miniserve miniserve_options GTest::gtest_main)
+target_include_directories(tokenizer_cases_tests PRIVATE support)
+target_compile_definitions(tokenizer_cases_tests PRIVATE
+  MINISERVE_TOKENIZER_CASES="${CMAKE_CURRENT_SOURCE_DIR}/data/tokenizer_cases.json")
+add_test(NAME parity.tokenizer_cases COMMAND tokenizer_cases_tests)
+set_tests_properties(parity.tokenizer_cases PROPERTIES
+  ENVIRONMENT MINISERVE_TOKENIZER_JSON=${MINISERVE_REAL_MODEL}/tokenizer.json
+  LABELS parity
+  SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+
+# Run by hand (or CI) on the files from tools/tokenizer_corpus.py.
+add_executable(tokenizer_parity parity/tokenizer_parity.cpp)
+target_link_libraries(tokenizer_parity PRIVATE miniserve miniserve_options)

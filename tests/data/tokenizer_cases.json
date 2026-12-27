@@ -1,0 +1,480 @@
+{
+ "encode": [
+  {
+   "text": "",
+   "ids": [],
+   "decoded": ""
+  },
+  {
+   "text": "Hello, world!",
+   "ids": [
+    9707,
+    11,
+    1879,
+    0
+   ],
+   "decoded": "Hello, world!"
+  },
+  {
+   "text": "The quick brown fox jumps over the lazy dog.",
+   "ids": [
+    785,
+    3974,
+    13876,
+    38835,
+    34208,
+    916,
+    279,
+    15678,
+    5562,
+    13
+   ],
+   "decoded": "The quick brown fox jumps over the lazy dog."
+  },
+  {
+   "text": "I'm sure you'll see it's what they've said we'd do; aren't you?",
+   "ids": [
+    40,
+    2776,
+    2704,
+    498,
+    3278,
+    1490,
+    432,
+    594,
+    1128,
+    807,
+    3003,
+    1053,
+    582,
+    4172,
+    653,
+    26,
+    7629,
+    944,
+    498,
+    30
+   ],
+   "decoded": "I'm sure you'll see it's what they've said we'd do; aren't you?"
+  },
+  {
+   "text": "I'M SURE YOU'LL SEE IT'S",
+   "ids": [
+    40,
+    27603,
+    328,
+    4521,
+    14985,
+    6,
+    4086,
+    26103,
+    8700,
+    13272
+   ],
+   "decoded": "I'M SURE YOU'LL SEE IT'S"
+  },
+  {
+   "text": "a'\u017f b'\u017f",
+   "ids": [
+    64,
+    6,
+    144815,
+    293,
+    6,
+    144815
+   ],
+   "decoded": "a'\u017f b'\u017f"
+  },
+  {
+   "text": "3.14159 and 1,000,000 or 2\u2075",
+   "ids": [
+    18,
+    13,
+    16,
+    19,
+    16,
+    20,
+    24,
+    323,
+    220,
+    16,
+    11,
+    15,
+    15,
+    15,
+    11,
+    15,
+    15,
+    15,
+    476,
+    220,
+    17,
+    52133,
+    113
+   ],
+   "decoded": "3.14159 and 1,000,000 or 2\u2075"
+  },
+  {
+   "text": "    def f(x):\n        return x**2  # square\n\n\n",
+   "ids": [
+    262,
+    707,
+    282,
+    2075,
+    982,
+    286,
+    470,
+    856,
+    334,
+    17,
+    220,
+    671,
+    9334,
+    1406
+   ],
+   "decoded": "    def f(x):\n        return x**2  # square\n\n\n"
+  },
+  {
+   "text": "trailing spaces   ",
+   "ids": [
+    376,
+    14277,
+    12621,
+    262
+   ],
+   "decoded": "trailing spaces   "
+  },
+  {
+   "text": "a  b   c \n d \r\n\r\n e\t\tf",
+   "ids": [
+    64,
+    220,
+    293,
+    256,
+    272,
+    715,
+    294,
+    23341,
+    384,
+    197,
+    1166
+   ],
+   "decoded": "a  b   c \n d \r\n\r\n e\t\tf"
+  },
+  {
+   "text": "\u00a0non\u00a0breaking\u3000ideographic\u2028line\u0085next\u001cfs\u200bzwsp",
+   "ids": [
+    4102,
+    6280,
+    4102,
+    36657,
+    22441,
+    94007,
+    378,
+    101,
+    1056,
+    126,
+    227,
+    3600,
+    216,
+    3848,
+    15692,
+    30781,
+    2154
+   ],
+   "decoded": "\u00a0non\u00a0breaking\u3000ideographic\u2028line\u0085next\u001cfs\u200bzwsp"
+  },
+  {
+   "text": "caf\u00e9 cafe\u0301 \u212b \u2126 \u0958 \u1100\u1161\u11a8 \uac00\u11a8",
+   "ids": [
+    924,
+    58858,
+    51950,
+    79252,
+    7851,
+    102,
+    47809,
+    5502,
+    120,
+    126804,
+    126804
+   ],
+   "decoded": "caf\u00e9 caf\u00e9 \u00c5 \u03a9 \u0915\u093c \uac01 \uac01"
+  },
+  {
+   "text": "\ud801\uddd2\u0307 \ud806\udd35\ud806\udd30 \ud804\udf47\ud804\udf3e a\u0897\u0316",
+   "ids": [
+    123934,
+    245,
+    240,
+    136,
+    229,
+    220,
+    128240,
+    97,
+    113,
+    128240,
+    97,
+    108,
+    220,
+    128240,
+    235,
+    233,
+    264,
+    156,
+    95,
+    245,
+    136,
+    244
+   ],
+   "decoded": "\ud801\uddd2\u0307 \ud806\udd35\ud806\udd30 \ud804\udf4b a\u0897\u0316"
+  },
+  {
+   "text": "\u4f60\u597d\uff0c\u4e16\u754c\uff01 \u3053\u3093\u306b\u3061\u306f \uc548\ub155",
+   "ids": [
+    108386,
+    3837,
+    99489,
+    6313,
+    220,
+    89015,
+    95170,
+    144370
+   ],
+   "decoded": "\u4f60\u597d\uff0c\u4e16\u754c\uff01 \u3053\u3093\u306b\u3061\u306f \uc548\ub155"
+  },
+  {
+   "text": "\u041f\u0440\u0438\u0432\u0435\u0442 \u0645\u0631\u062d\u0628\u0627 \u05e9\u05dc\u05d5\u05dd",
+   "ids": [
+    53645,
+    26991,
+    8178,
+    23364,
+    126860,
+    124671,
+    124756,
+    123881
+   ],
+   "decoded": "\u041f\u0440\u0438\u0432\u0435\u0442 \u0645\u0631\u062d\u0628\u0627 \u05e9\u05dc\u05d5\u05dd"
+  },
+  {
+   "text": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 \ud83c\uddfa\ud83c\uddf8 \ud83d\udc4d\ud83c\udffd",
+   "ids": [
+    141334,
+    145367,
+    378,
+    235,
+    145233,
+    378,
+    235,
+    145665,
+    11162,
+    229,
+    118,
+    145383,
+    61804,
+    235,
+    145375
+   ],
+   "decoded": "\ud83d\ude00\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 \ud83c\uddfa\ud83c\uddf8 \ud83d\udc4d\ud83c\udffd"
+  },
+  {
+   "text": "\ud888\udfb0 \ud884\udf50 \ud80d\udc60 \ue000 \udb40\udc01 \uffff",
+   "ids": [
+    172,
+    110,
+    236,
+    108,
+    220,
+    172,
+    109,
+    235,
+    238,
+    220,
+    124373,
+    239,
+    254,
+    220,
+    170,
+    222,
+    222,
+    220,
+    175,
+    63219,
+    223,
+    220,
+    5564,
+    123
+   ],
+   "decoded": "\ud888\udfb0 \ud884\udf50 \ud80d\udc60 \ue000 \udb40\udc01 \uffff"
+  },
+  {
+   "text": "<|im_start|>user\nhi<|im_end|>\n<|endoftext|><tool_call></tool_call><|not_a_token|>",
+   "ids": [
+    151644,
+    872,
+    198,
+    6023,
+    151645,
+    198,
+    151643,
+    151657,
+    151658,
+    27,
+    91,
+    1921,
+    4306,
+    6458,
+    91,
+    29
+   ],
+   "decoded": "<|im_start|>user\nhi<|im_end|>\n<|endoftext|><tool_call></tool_call><|not_a_token|>"
+  },
+  {
+   "text": "<<|im_end|>>|<|fim_pad|<|fim_pad|>",
+   "ids": [
+    27,
+    151645,
+    69844,
+    27,
+    91,
+    69,
+    318,
+    30290,
+    91,
+    151662
+   ],
+   "decoded": "<<|im_end|>>|<|fim_pad|<|fim_pad|>"
+  },
+  {
+   "text": "https://example.com/a_b?c=d&e=%20#f",
+   "ids": [
+    2428,
+    1110,
+    8687,
+    905,
+    14186,
+    880,
+    30,
+    66,
+    25405,
+    68070,
+    7846,
+    17,
+    15,
+    2,
+    69
+   ],
+   "decoded": "https://example.com/a_b?c=d&e=%20#f"
+  },
+  {
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "ids": [
+    69440,
+    69440,
+    69440,
+    69440,
+    69440,
+    69440,
+    69440,
+    69440,
+    69440
+   ],
+   "decoded": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+ ],
+ "chat": [
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "What is 2+2?"
+    }
+   ],
+   "add_generation_prompt": true,
+   "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nWhat is 2+2?<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "What is 2+2?"
+    }
+   ],
+   "add_generation_prompt": false,
+   "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\nWhat is 2+2?<|im_end|>\n"
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "Be brief."
+    },
+    {
+     "role": "user",
+     "content": "Hi"
+    },
+    {
+     "role": "assistant",
+     "content": "Hello."
+    },
+    {
+     "role": "user",
+     "content": "Bye \ud83d\udc4b"
+    }
+   ],
+   "add_generation_prompt": true,
+   "text": "<|im_start|>system\nBe brief.<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\nHello.<|im_end|>\n<|im_start|>user\nBye \ud83d\udc4b<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "Be brief."
+    },
+    {
+     "role": "user",
+     "content": "Hi"
+    },
+    {
+     "role": "assistant",
+     "content": "Hello."
+    },
+    {
+     "role": "user",
+     "content": "Bye \ud83d\udc4b"
+    }
+   ],
+   "add_generation_prompt": false,
+   "text": "<|im_start|>system\nBe brief.<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\nHello.<|im_end|>\n<|im_start|>user\nBye \ud83d\udc4b<|im_end|>\n"
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": ""
+    },
+    {
+     "role": "system",
+     "content": "late system turn"
+    }
+   ],
+   "add_generation_prompt": true,
+   "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|im_end|>\n<|im_start|>system\nlate system turn<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": ""
+    },
+    {
+     "role": "system",
+     "content": "late system turn"
+    }
+   ],
+   "add_generation_prompt": false,
+   "text": "<|im_start|>system\nYou are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|im_end|>\n<|im_start|>system\nlate system turn<|im_end|>\n"
+  }
+ ]
+}
