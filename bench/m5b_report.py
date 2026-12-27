@@ -210,7 +210,7 @@ def main() -> None:
     served: dict = collections.defaultdict(list)
     with common.timing_session() as session:
         if session.preliminary and not args.allow_busy:
-            raise SystemExit("the machine is busy; close other work or pass --allow-busy")
+            raise SystemExit("the machine is busy or on battery; fix that or pass --allow-busy")
         for number in range(args.rounds):
             print(f"round {number + 1} of {args.rounds}", flush=True)
             # The two systems alternate, and swap who goes first each round.

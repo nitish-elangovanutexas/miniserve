@@ -41,6 +41,14 @@ POWER_MODES = {
 }
 
 
+def on_battery(supplies: pathlib.Path = pathlib.Path("/sys/class/power_supply")) -> bool:
+    """True if the machine says its mains supply is unplugged (WSL2 passes it
+    through). False where there is nothing to ask."""
+    mains = [supply / "online" for supply in supplies.glob("*")
+             if (supply / "type").read_text().strip() == "Mains"]
+    return bool(mains) and all(online.read_text().strip() == "0" for online in mains)
+
+
 def power_plan() -> str:
     """The Windows power plan and, on AC, power mode when running under WSL."""
     def output(program: str, *arguments: str) -> str:
@@ -55,9 +63,9 @@ def power_plan() -> str:
     overlay = output("reg.exe", "query",
                      r"HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes",
                      "/v", "ActiveOverlayAcPowerScheme").split()
-    if not overlay or "ActiveOverlayAcPowerScheme" not in overlay:
-        return plan
-    return f"{plan}; power mode on AC: {POWER_MODES.get(overlay[-1], overlay[-1])}"
+    if overlay and "ActiveOverlayAcPowerScheme" in overlay:
+        plan = f"{plan}; power mode on AC: {POWER_MODES.get(overlay[-1], overlay[-1])}"
+    return f"{plan}; ON BATTERY" if on_battery() else plan
 
 
 def environment() -> list:
@@ -82,21 +90,26 @@ def environment() -> list:
 
 
 class Session:
-    """Collects how busy the machine was around the measurements taken."""
+    """Collects how busy the machine was around the measurements taken, and
+    whether it ran on its battery, which slows it."""
 
     def __init__(self) -> None:
         self.busy: list = []
+        self.battery = False
 
     def check(self) -> float:
         self.busy.append(cpu_busy())
+        self.battery = self.battery or on_battery()
         return self.busy[-1]
 
     @property
     def preliminary(self) -> bool:
-        return any(b > MAX_BUSY for b in self.busy)
+        return self.battery or any(b > MAX_BUSY for b in self.busy)
 
     def note(self) -> str:
         worst = max(self.busy, default=0.0)
+        if self.battery:
+            return "**Preliminary:** the machine ran on its battery during these timings."
         if self.preliminary:
             return (f"**Preliminary:** the machine was busy around these timings "
                     f"(up to {worst:.0%} of all CPUs in use by other work).")
@@ -129,8 +142,10 @@ class Checkpoint:
     def timed(self, session: "Session", name: str, compute):
         """As step(), for a measurement: how busy the machine was just after it
         is kept with the result and counted in this session."""
-        saved = self.step(name, lambda: {"result": compute(), "busy": cpu_busy()})
+        saved = self.step(name, lambda: {
+            "result": compute(), "busy": cpu_busy(), "battery": on_battery()})
         session.busy.append(saved["busy"])
+        session.battery = session.battery or saved.get("battery", False)
         return saved["result"]
 
 

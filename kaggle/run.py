@@ -10,6 +10,7 @@ still run.
 from __future__ import annotations
 
 import contextlib
+import itertools
 import json
 import os
 import random
@@ -41,14 +42,14 @@ def save() -> None:
     (WORK / "report.json").write_text(json.dumps(report, indent=1) + "\n")
 
 
-def run(command: list[str], name: str, env: dict | None = None) -> str:
+def run(command: list[str], name: str, env: dict | None = None, check: bool = True) -> str:
     """Runs a command, keeps its output in a log file and returns it."""
     print("$", " ".join(command), flush=True)
     done = subprocess.run(
         command, capture_output=True, text=True, env={**os.environ, **(env or {})}, cwd=SOURCE
     )
     (WORK / f"{name}.log").write_text(done.stdout + done.stderr)
-    if done.returncode != 0:
+    if check and done.returncode != 0:
         raise RuntimeError(f"{name} failed: {(done.stdout + done.stderr)[-3000:]}")
     return done.stdout
 
@@ -120,14 +121,25 @@ def parity(name: str) -> None:
             [sys.executable, "tools/dump_reference.py", "--model", model, "--dtype", dtype],
             f"reference-{dtype}-{name}",
         )
+    # Not checked here: what a failed comparison printed belongs in the report.
     output = run(
         ["build/release/tests/model_parity_tests"],
         f"parity-{name}",
         {"MINISERVE_PARITY_MODEL": model, "MINISERVE_PARITY_BACKEND": "cuda"},
+        check=False,
     )
-    report["results"][f"parity {name}"] = [
-        line for line in output.splitlines() if "top-1" in line or "worst relative" in line
+    lines = output.splitlines()
+    summary = [line for line in lines if "top-1" in line or "worst relative" in line]
+    over = [
+        f"{key}: {line.split('actual: ')[1].replace(' vs ', ' against a limit of ')}"
+        for line, key in itertools.pairwise(lines)
+        if line.startswith("Expected: (error) <= (allowed)")
     ]
+    if over:
+        summary.append(f"{len(over)} tensors over their limit (relative L2), first: {over[0]}")
+    report["results"][f"parity {name}"] = summary
+    if "[  FAILED  ]" in output or "[  PASSED  ]" not in output:
+        raise RuntimeError(f"parity-{name} failed")
 
 
 def records(output: str) -> dict:
