@@ -29,7 +29,7 @@ KERNEL = "miniserve-cuda"
 def kaggle(*arguments: str, check: bool = True) -> str:
     done = subprocess.run(["kaggle", *arguments], capture_output=True, text=True)
     if check and done.returncode != 0:
-        raise SystemExit(f"kaggle {arguments[0]} {arguments[1]}: {done.stdout}{done.stderr}")
+        raise SystemExit(f"kaggle {' '.join(arguments[:2])}: {done.stdout}{done.stderr}")
     return done.stdout + done.stderr
 
 
@@ -44,7 +44,8 @@ def account() -> str:
     return match.group(1)
 
 
-def upload_source(user: str, work: Path) -> None:
+def upload_source(user: str, work: Path) -> str:
+    """Uploads HEAD and returns its commit id."""
     folder = work / "dataset"
     folder.mkdir()
     subprocess.run(
@@ -70,7 +71,7 @@ def upload_source(user: str, work: Path) -> None:
     for _ in range(60):
         time.sleep(10)
         if "ready" in kaggle("datasets", "status", f"{user}/{DATASET}", check=False):
-            return
+            return commit.stdout.strip()
     raise SystemExit("the dataset did not become ready")
 
 
@@ -105,7 +106,7 @@ def main() -> None:
         raise SystemExit("commit first: the job runs the committed source")
     user = account()
     with tempfile.TemporaryDirectory() as work:
-        upload_source(user, Path(work))
+        commit = upload_source(user, Path(work))
         push_kernel(user, Path(work))
     while True:
         time.sleep(60)
@@ -117,6 +118,11 @@ def main() -> None:
     kaggle("kernels", "output", f"{user}/{KERNEL}", "-p", str(args.out), "-o")
     print(f"wrote {args.out}")
     print(kaggle("quota"))
+    # "ready" may still describe the previous upload, so see what was built.
+    report = args.out / "report.json"
+    built = json.loads(report.read_text()).get("commit") if report.exists() else None
+    if built != commit:
+        raise SystemExit(f"the job built {built}, not {commit}: run it again")
 
 
 if __name__ == "__main__":

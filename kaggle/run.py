@@ -9,11 +9,13 @@ still run.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -196,6 +198,16 @@ def summary(results: list) -> dict:
     }
 
 
+def stop(process: subprocess.Popen) -> None:
+    """Ends a server and whatever it started, so that none keeps the port."""
+    process.terminate()
+    with contextlib.suppress(subprocess.TimeoutExpired):
+        process.wait(timeout=120)
+    with contextlib.suppress(ProcessLookupError):  # nothing of it is left
+        os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+
+
 def serve(system: str, name: str, rate: float) -> None:
     """One Poisson workload against one server, both on the first GPU."""
     sys.path.insert(0, str(SOURCE / "bench"))
@@ -251,14 +263,14 @@ def serve(system: str, name: str, rate: float) -> None:
             stderr=log,
             cwd=SOURCE,
             env={**os.environ, "CUDA_VISIBLE_DEVICES": "0"},
+            start_new_session=True,  # vLLM starts processes of its own
         )
         try:
             wait_healthy(url, process)
             for _ in range(REPEATS):
                 runs.append(summary(load.run(url, "m", specs)))
         finally:
-            process.terminate()
-            process.wait(timeout=120)
+            stop(process)
     report["results"][f"serve {system} {name} {rate}"] = runs
 
 
