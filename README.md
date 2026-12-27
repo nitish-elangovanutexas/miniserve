@@ -95,13 +95,13 @@ Measured on a laptop (Intel Core 7 150U, 15 GiB, Linux under WSL2) by the script
 
 ### From the scalar reference to SIMD and threads
 
-Qwen2.5-0.5B-Instruct in FP32, tokens/s. Each column adds one optimization; all but the last use one thread. Spreads and per-kernel figures: [m2.md](bench/results/m2.md). **Preliminary:** the machine was busy with other work during these timings.
+Qwen2.5-0.5B-Instruct in FP32, tokens/s. Each column adds one optimization; all but the last use one thread. Spreads and per-kernel figures: [m2.md](bench/results/m2.md).
 
-|  | scalar | AVX2 dot | packed GEMM | cache blocking | 8 threads |
+|  | scalar | AVX2 dot | packed GEMM | cache blocking | 7 threads |
 |-|-|-|-|-|-|
-| Reading a 64-token prompt | 3.4 | 16.1 | 48.2 | 58.9 | 136.8 |
-| Generating, 1 request | 2.4 | 10.1 | 11.1 | 9.3 | 13.0 |
-| Generating, 8 requests | 2.6 | 8.1 | 27.8 | 27.9 | 60.3 |
+| Reading a 64-token prompt | 5.1 | 23.5 | 67.1 | 113.1 | 235.1 |
+| Generating, 1 request | 3.4 | 13.0 | 15.8 | 14.6 | 23.7 |
+| Generating, 8 requests | 3.5 | 14.6 | 38.1 | 37.8 | 100.7 |
 
 ### Quantization
 
