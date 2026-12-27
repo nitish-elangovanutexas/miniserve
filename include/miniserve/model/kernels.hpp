@@ -39,8 +39,10 @@ using SharedWeights = std::shared_ptr<const AlignedVector<float>>;
 
 /// Tuning knobs, exposed so that benchmarks can sweep them.
 struct KernelOptions {
-    /// Depth of one cache block in the matrix multiply.
-    std::size_t depth_block = std::numeric_limits<std::size_t>::max();
+    /// Depth of one cache block in the matrix multiply. Each block is summed on
+    /// its own, so the value also sets how much rounding error an output can
+    /// gather: without blocking, the real model misses the parity tolerance.
+    std::size_t depth_block = 128;
     /// Copy activations into the micro-kernel's order before multiplying.
     bool pack_activations = false;
     /// Threads to split work across; null runs everything on the caller. Must
