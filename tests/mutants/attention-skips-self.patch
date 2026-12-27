@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -162,7 +162,7 @@
+@@ -169,7 +169,7 @@
              const std::size_t h = task % heads;
              const Row& row = rows_[r];
              const std::span<const BlockId> blocks = batch[row.sequence].blocks;

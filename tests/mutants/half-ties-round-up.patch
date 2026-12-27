@@ -1,0 +1,11 @@
+--- a/include/miniserve/core/half.hpp
++++ b/include/miniserve/core/half.hpp
+@@ -41,7 +41,7 @@
+     }
+     // Rebias the exponent, then round the 13 bits that are dropped.
+     const std::uint32_t rebased = magnitude - 0x38000000U;
+-    const std::uint32_t rounded = (rebased + 0x0FFFU + ((rebased >> 13U) & 1U)) >> 13U;
++    const std::uint32_t rounded = (rebased + 0x1000U) >> 13U;
+     return static_cast<std::uint16_t>(sign | rounded);
+ }
+ 

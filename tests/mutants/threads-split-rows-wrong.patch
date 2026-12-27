@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/avx2_kernels.cpp
 +++ b/src/kernels/avx2/avx2_kernels.cpp
-@@ -104,7 +104,7 @@
+@@ -105,7 +105,7 @@
              });
          } else {
              pool->parallel_for(rows, avx2::kRows, [&](std::size_t begin, std::size_t end) {

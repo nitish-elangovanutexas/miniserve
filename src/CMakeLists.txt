@@ -10,15 +10,20 @@ add_library(miniserve STATIC
   loader/config.cpp
   loader/model_file.cpp
   loader/safetensors.cpp
+  loader/safetensors_writer.cpp
   model/cpu_backend.cpp
   model/generate.cpp
   model/sampler.cpp
+  quant/quality.cpp
+  quant/quantize.cpp
+  quant/quantize_model.cpp
   runtime/thread_pool.cpp
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
-  target_sources(miniserve PRIVATE kernels/avx2/avx2_kernels.cpp)
+  target_sources(miniserve PRIVATE kernels/avx2/avx2_kernels.cpp
+    kernels/avx2/quant_kernels.cpp)
 endif()
 target_include_directories(miniserve PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(miniserve PRIVATE miniserve_options)

@@ -1,12 +1,15 @@
 #include "miniserve/loader/model_file.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <cstring>
 #include <map>
+#include <set>
 #include <vector>
 
 #include "miniserve/core/error.hpp"
+#include "miniserve/core/half.hpp"
 
 namespace miniserve {
 namespace {
@@ -53,20 +56,6 @@ bool is_supported_float(safetensors::DType dtype) {
     return dtype == DType::kF32 || dtype == DType::kF16 || dtype == DType::kBF16;
 }
 
-float half_to_float(std::uint16_t h) {
-    const std::uint32_t sign = (h & 0x8000U) << 16U;
-    const std::uint32_t exponent = (h >> 10U) & 0x1FU;
-    const std::uint32_t mantissa = h & 0x3FFU;
-    if (exponent == 0x1FU) {  // infinity or NaN
-        return std::bit_cast<float>(sign | 0x7F800000U | (mantissa << 13U));
-    }
-    if (exponent == 0) {  // zero or subnormal: value is mantissa * 2^-24
-        const float magnitude = static_cast<float>(mantissa) * 0x1p-24F;
-        return sign != 0 ? -magnitude : magnitude;
-    }
-    return std::bit_cast<float>(sign | ((exponent + 112U) << 23U) | (mantissa << 13U));
-}
-
 }  // namespace
 
 void widen_to_f32(safetensors::DType dtype, std::span<const std::byte> src, std::span<float> dst) {
@@ -96,7 +85,14 @@ void widen_to_f32(safetensors::DType dtype, std::span<const std::byte> src, std:
 ModelFile::ModelFile(const std::string& model_dir)
     : config_(load_model_config(model_dir)), file_(model_dir + "/model.safetensors") {
     const auto expected = expected_tensors(config_);
+    std::set<std::string, std::less<>> quantized_parts;
     for (const auto& [name, shape] : expected) {
+        if (shape.size() == 2 && is_quantized(name)) {
+            check_quantized(name, shape);
+            quantized_parts.insert(name + ".quant");
+            quantized_parts.insert(name + ".scale");
+            continue;
+        }
         const safetensors::TensorInfo& info = file_.info(name);
         if (info.shape != shape) {
             invalid("tensor \"" + name + "\" has the wrong shape");
@@ -108,7 +104,7 @@ ModelFile::ModelFile(const std::string& model_dir)
     for (const auto& [name, info] : file_.index().tensors) {
         // Some exporters store the tied output layer a second time.
         const bool tied_copy = config_.tie_word_embeddings && name == "lm_head.weight";
-        if (!expected.contains(name) && !tied_copy) {
+        if (!expected.contains(name) && !tied_copy && !quantized_parts.contains(name)) {
             invalid("unexpected tensor \"" + name + "\"");
         }
     }
@@ -118,7 +114,68 @@ bool ModelFile::has(std::string_view name) const noexcept {
     return file_.index().tensors.find(name) != file_.index().tensors.end();
 }
 
+bool ModelFile::is_quantized(std::string_view name) const noexcept {
+    return !has(name) && has(std::string(name) + ".quant");
+}
+
+void ModelFile::check_quantized(const std::string& name, const Shape& shape) const {
+    using safetensors::DType;
+    const safetensors::TensorInfo& values = file_.info(name + ".quant");
+    const safetensors::TensorInfo& scales = file_.info(name + ".scale");
+    const std::uint64_t blocks = (shape[1] + kQuantBlock - 1) / kQuantBlock;
+    if (values.dtype != DType::kU8 || values.shape.size() != 3 || values.shape[0] != shape[0] ||
+        values.shape[1] != blocks ||
+        (values.shape[2] != quant_block_bytes(QuantFormat::kInt8) &&
+         values.shape[2] != quant_block_bytes(QuantFormat::kInt4))) {
+        invalid("tensor \"" + name + ".quant\" has the wrong type or shape");
+    }
+    if (scales.dtype != DType::kF16 || scales.shape != Shape{shape[0], blocks}) {
+        invalid("tensor \"" + name + ".scale\" has the wrong type or shape");
+    }
+}
+
+QuantizedMatrix ModelFile::read_quantized(std::string_view name) const {
+    const std::string base(name);
+    const safetensors::TensorInfo& values = file_.info(base + ".quant");
+    const safetensors::TensorInfo& scales = file_.info(base + ".scale");
+    const auto expected = expected_tensors(config_);
+    const auto found = expected.find(base);
+    if (found == expected.end() || found->second.size() != 2) {
+        invalid("\"" + base + "\" is not a weight matrix");
+    }
+    QuantizedMatrix matrix;
+    matrix.format = values.shape[2] == quant_block_bytes(QuantFormat::kInt8) ? QuantFormat::kInt8
+                                                                             : QuantFormat::kInt4;
+    matrix.out = static_cast<std::size_t>(found->second[0]);
+    matrix.in = static_cast<std::size_t>(found->second[1]);
+    const auto value_bytes = file_.data(values);
+    const auto scale_bytes = file_.data(scales);
+    matrix.values.resize(value_bytes.size());
+    std::memcpy(matrix.values.data(), value_bytes.data(), value_bytes.size());
+    matrix.scales.resize(scale_bytes.size() / sizeof(std::uint16_t));
+    std::memcpy(matrix.scales.data(), scale_bytes.data(), scale_bytes.size());
+    // int8 uses a symmetric range: the SIMD kernels cannot negate -128.
+    if (matrix.format == QuantFormat::kInt8 &&
+        std::find(matrix.values.begin(), matrix.values.end(), std::uint8_t{0x80}) !=
+            matrix.values.end()) {
+        invalid("tensor \"" + base + ".quant\" holds -128");
+    }
+    if (std::any_of(matrix.scales.begin(), matrix.scales.end(),
+                    [](std::uint16_t h) { return (h & 0x7C00U) == 0x7C00U; })) {
+        invalid("tensor \"" + base + ".scale\" holds an infinity or NaN");
+    }
+    return matrix;
+}
+
 AlignedVector<float> ModelFile::read_f32(std::string_view name) const {
+    if (is_quantized(name)) {
+        const QuantizedMatrix matrix = read_quantized(name);
+        AlignedVector<float> out(matrix.out * matrix.in);
+        for (std::size_t row = 0; row < matrix.out; ++row) {
+            matrix.dequantize_row(row, out.data() + row * matrix.in);
+        }
+        return out;
+    }
     const safetensors::TensorInfo& info = file_.info(name);
     AlignedVector<float> out(static_cast<std::size_t>(info.element_count()));
     widen_to_f32(info.dtype, file_.data(info), out);

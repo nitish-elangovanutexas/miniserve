@@ -7,6 +7,7 @@
 
 #include "gemm.hpp"
 #include "miniserve/model/kernels.hpp"
+#include "quant_kernels.hpp"
 #include "vector.hpp"
 
 namespace miniserve {
@@ -126,14 +127,18 @@ private:
 
 class Avx2Kernels final : public Kernels {
 public:
-    explicit Avx2Kernels(KernelOptions options) : options_(options) {}
+    Avx2Kernels(KernelOptions options, bool vnni) : options_(options), vnni_(vnni) {}
 
-    std::string_view name() const noexcept override { return "avx2"; }
+    std::string_view name() const noexcept override { return vnni_ ? "vnni" : "avx2"; }
     ThreadPool* pool() const noexcept override { return options_.pool; }
 
     std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
                                         std::size_t in) const override {
         return std::make_unique<Avx2Linear>(weights, out, in, options_);
+    }
+
+    std::unique_ptr<Linear> make_quantized_linear(SharedQuantized matrix) const override {
+        return avx2::make_quantized_linear(*matrix, options_.pool, vnni_);
     }
 
     MINISERVE_AVX2 void rms_norm(const float* x, const float* weight, float eps, float* y,
@@ -259,12 +264,13 @@ public:
 
 private:
     KernelOptions options_;
+    bool vnni_;
 };
 
 }  // namespace
 
-std::unique_ptr<Kernels> make_avx2_kernels(KernelOptions options) {
-    return std::make_unique<Avx2Kernels>(options);
+std::unique_ptr<Kernels> make_avx2_kernels(KernelOptions options, bool vnni) {
+    return std::make_unique<Avx2Kernels>(options, vnni);
 }
 
 }  // namespace miniserve

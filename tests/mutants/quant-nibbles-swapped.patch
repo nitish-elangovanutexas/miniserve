@@ -1,0 +1,11 @@
+--- a/src/quant/quantize.cpp
++++ b/src/quant/quantize.cpp
+@@ -148,7 +148,7 @@
+                     } else {
+                         const auto nibble = static_cast<unsigned>(q[i] + 8);
+                         out_bytes[i / 2] = static_cast<std::uint8_t>(out_bytes[i / 2] |
+-                                                                     (nibble << (4U * (i % 2))));
++                                                                     (nibble << (4U * (1 - i % 2))));
+                     }
+                 }
+             }

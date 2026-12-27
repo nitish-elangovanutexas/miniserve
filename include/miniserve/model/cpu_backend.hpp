@@ -20,7 +20,15 @@ public:
     using TraceSink =
         std::function<void(std::string_view name, std::size_t layer, std::span<const float> data)>;
 
-    CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels);
+    struct Options {
+        /// Run a quantized model's weights as FP32: the error that remains is
+        /// the weights' alone, without that of quantized activations.
+        bool dequantize_weights = false;
+    };
+
+    CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels)
+        : CpuBackend(model, std::move(kernels), Options{}) {}
+    CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels, Options options);
 
     const ModelConfig& config() const noexcept override { return config_; }
     void reset_kv(std::size_t num_blocks, std::size_t block_tokens) override;

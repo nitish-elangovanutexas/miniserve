@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/quant_kernel.inc
++++ b/src/kernels/avx2/quant_kernel.inc
+@@ -62,7 +62,7 @@
+                     const __m256i magnitude = _mm256_abs_epi8(x);
+ #pragma GCC unroll 4
+                     for (std::size_t p = 0; p < NP; ++p) {
+-                        acc[r][p] = dot_bytes(acc[r][p], magnitude, _mm256_sign_epi8(weight[p], x));
++                        acc[r][p] = dot_bytes(acc[r][p], magnitude, weight[p]);
+                     }
+                 }
+             }

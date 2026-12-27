@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "miniserve/core/aligned.hpp"
+#include "miniserve/quant/quantized.hpp"
 #include "miniserve/runtime/thread_pool.hpp"
 
 namespace miniserve {
@@ -36,6 +37,7 @@ private:
 };
 
 using SharedWeights = std::shared_ptr<const AlignedVector<float>>;
+using SharedQuantized = std::shared_ptr<const QuantizedMatrix>;
 
 /// Tuning knobs, exposed so that benchmarks can sweep them.
 struct KernelOptions {
@@ -68,6 +70,10 @@ public:
     /// `weights` is out x in, row-major (the Hugging Face layout).
     virtual std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
                                                 std::size_t in) const = 0;
+
+    /// The same product over quantized weights, with the activations quantized
+    /// to int8. All kernel sets give bit-identical results for it.
+    virtual std::unique_ptr<Linear> make_quantized_linear(SharedQuantized matrix) const = 0;
 
     /// y[i] = x[i] / sqrt(mean(x^2) + eps) * weight[i]
     virtual void rms_norm(const float* x, const float* weight, float eps, float* y,

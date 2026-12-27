@@ -44,6 +44,9 @@ std::vector<Tensor> tensor_list(const TinyModelSpec& s) {
         weight("mlp.up_proj.weight", s.intermediate, s.hidden);
         weight("mlp.down_proj.weight", s.hidden, s.intermediate);
     }
+    if (!s.tied) {
+        out.push_back({"lm_head.weight", {s.vocab, s.hidden}, 0.3F, false});
+    }
     return out;
 }
 
@@ -94,7 +97,8 @@ std::string tiny_config_json(const TinyModelSpec& s) {
            n(s.layers) + R"(, "num_attention_heads": )" + n(s.heads) +
            R"(, "num_key_value_heads": )" + n(s.kv_heads) + R"(, "vocab_size": )" + n(s.vocab) +
            R"(, "max_position_embeddings": 4096, "rms_norm_eps": 1e-06,)" +
-           R"( "rope_theta": 10000.0, "tie_word_embeddings": true, "eos_token_id": 0})";
+           R"( "rope_theta": 10000.0, "eos_token_id": 0, "tie_word_embeddings": )" +
+           (s.tied ? "true}" : "false}");
 }
 
 void write_tiny_model(const TempDir& dir, const TinyModelSpec& spec) {

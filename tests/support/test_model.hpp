@@ -41,6 +41,7 @@ struct TinyModelSpec {
     std::size_t kv_heads = 2;
     std::size_t vocab = 97;
     std::uint64_t seed = 1;
+    bool tied = true;  // false adds a separate lm_head
 };
 
 std::string tiny_config_json(const TinyModelSpec& spec);

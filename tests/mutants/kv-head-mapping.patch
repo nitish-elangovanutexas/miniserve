@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -164,7 +164,7 @@
+@@ -171,7 +171,7 @@
              const std::span<const BlockId> blocks = batch[row.sequence].blocks;
              const std::size_t length = row.position + 1;
              scores.resize(length);

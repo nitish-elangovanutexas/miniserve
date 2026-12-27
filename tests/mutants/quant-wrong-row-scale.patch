@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/quant_kernel.inc
++++ b/src/kernels/avx2/quant_kernel.inc
+@@ -69,7 +69,7 @@
+         }
+ #pragma GCC unroll 6
+         for (std::size_t r = 0; r < MR; ++r) {
+-            const __m256 x_scale = _mm256_set1_ps(op.x_scales[r * op.blocks + b]);
++            const __m256 x_scale = _mm256_set1_ps(op.x_scales[b]);
+ #pragma GCC unroll 4
+             for (std::size_t p = 0; p < NP; ++p) {
+                 __m256i sum = acc[r][p];

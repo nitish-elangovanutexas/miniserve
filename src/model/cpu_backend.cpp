@@ -33,19 +33,24 @@ constexpr std::size_t kRowGrain = 8;
 
 }  // namespace
 
-CpuBackend::CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels)
+CpuBackend::CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels, Options options)
     : config_(model.config()), kernels_(std::move(kernels)) {
     const std::size_t hidden = config_.hidden_size;
     const std::size_t mlp = config_.intermediate_size;
     const std::size_t kv = config_.kv_dim();
 
+    const auto quantized = [&](const std::string& name) {
+        return !options.dequantize_weights && model.is_quantized(name);
+    };
     const auto linear = [&](const std::string& name, std::size_t out, std::size_t in) {
+        if (quantized(name)) {
+            return kernels_->make_quantized_linear(
+                std::make_shared<const QuantizedMatrix>(model.read_quantized(name)));
+        }
         auto weights = std::make_shared<const AlignedVector<float>>(model.read_f32(name));
         return kernels_->make_linear(std::move(weights), out, in);
     };
 
-    embedding_ =
-        std::make_shared<const AlignedVector<float>>(model.read_f32("model.embed_tokens.weight"));
     final_norm_ = model.read_f32("model.norm.weight");
 
     layers_.resize(config_.num_layers);
@@ -66,10 +71,12 @@ CpuBackend::CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels)
         layer.down = linear(p + "mlp.down_proj.weight", hidden, mlp);
     }
 
+    // Tied: the output layer holds the only copy, and lookups read rows of it.
     if (config_.tie_word_embeddings) {
-        lm_head_ = kernels_->make_linear(embedding_, config_.vocab_size, hidden);
-        embedding_.reset();  // the kernels may have repacked it; read it from there
+        lm_head_ = linear("model.embed_tokens.weight", config_.vocab_size, hidden);
     } else {
+        embedding_ = std::make_shared<const AlignedVector<float>>(
+            model.read_f32("model.embed_tokens.weight"));
         lm_head_ = linear("lm_head.weight", config_.vocab_size, hidden);
     }
 }

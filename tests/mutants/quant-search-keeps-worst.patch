@@ -1,0 +1,11 @@
+--- a/src/quant/quantize.cpp
++++ b/src/quant/quantize.cpp
+@@ -63,7 +63,7 @@
+     std::uint16_t stored = 0;
+     const auto consider = [&](float scale) {
+         const double error = try_scale(x, scale, range, q, stored);
+-        if (error < best_error) {
++        if (error > best_error) {
+             best_error = error;
+             best = q;
+             best_scale = stored;

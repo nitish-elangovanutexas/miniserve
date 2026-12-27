@@ -21,6 +21,7 @@
 #include "miniserve/loader/model_file.hpp"
 #include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/sampler.hpp"
+#include "miniserve/quant/quantized.hpp"
 #include "miniserve/runtime/thread_pool.hpp"
 
 namespace {
@@ -119,16 +120,41 @@ void kernel_benchmarks(const Options& options) {
         {"linear_mlp_down", kHidden, kMlp, {1, 32}},
         {"linear_lm_head", kVocab, kHidden, {1}},
     };
+    const auto multiply = [&](const miniserve::Linear& linear, const std::string& name,
+                              std::size_t rows) {
+        const auto x = random_floats(rows * linear.in(), 2, 1.0F);
+        AlignedVector<float> y(rows * linear.out());
+        measure(options, name + "_rows" + std::to_string(rows),
+                2.0 * static_cast<double>(rows * linear.out() * linear.in()), "flop",
+                [&] { linear.forward(x.data(), rows, y.data()); });
+    };
+    // A weight matrix is only built if the filter asks for one of its cases.
+    const auto wanted = [&](const std::string& name, std::size_t rows) {
+        return (name + "_rows" + std::to_string(rows)).find(options.filter) != std::string::npos;
+    };
     for (const Shape& shape : shapes) {
-        auto weights = std::make_shared<const AlignedVector<float>>(
+        const auto weights = std::make_shared<const AlignedVector<float>>(
             random_floats(shape.out * shape.in, 1, 0.1F));
-        const auto linear = kernels->make_linear(std::move(weights), shape.out, shape.in);
-        for (const std::size_t rows : shape.rows) {
-            const auto x = random_floats(rows * shape.in, 2, 1.0F);
-            AlignedVector<float> y(rows * shape.out);
-            measure(options, std::string(shape.name) + "_rows" + std::to_string(rows),
-                    2.0 * static_cast<double>(rows * shape.out * shape.in), "flop",
-                    [&] { linear->forward(x.data(), rows, y.data()); });
+        const std::string name = shape.name;
+        if (std::any_of(shape.rows.begin(), shape.rows.end(),
+                        [&](std::size_t rows) { return wanted(name, rows); })) {
+            const auto linear = kernels->make_linear(weights, shape.out, shape.in);
+            for (const std::size_t rows : shape.rows) {
+                multiply(*linear, name, rows);
+            }
+        }
+        for (const auto format : {miniserve::QuantFormat::kInt8, miniserve::QuantFormat::kInt4}) {
+            const std::string quantized = name + "_" + std::string(miniserve::name_of(format));
+            if (!std::any_of(shape.rows.begin(), shape.rows.end(),
+                             [&](std::size_t rows) { return wanted(quantized, rows); })) {
+                continue;
+            }
+            const auto linear = kernels->make_quantized_linear(
+                std::make_shared<const miniserve::QuantizedMatrix>(miniserve::quantize(
+                    *weights, shape.out, shape.in, format, miniserve::ScaleChoice::kMaxAbs)));
+            for (const std::size_t rows : shape.rows) {
+                multiply(*linear, quantized, rows);
+            }
         }
     }
 
