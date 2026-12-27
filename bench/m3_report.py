@@ -215,6 +215,22 @@ def main() -> None:
                 f"{q['mean_tokens_before_divergence']:.1f} |")
         lines.append("")
 
+    lines += ["## Where int4 is poor", ""]
+    for model in args.models:
+        quality = results[model]["quality"]
+        q = quality["int4"]
+        weights_only = quality["int4 weights, FP32 arithmetic"]
+        max_abs = quality["int4, max-abs scales"]
+        lines.append(
+            f"- {model}: the next token differs from FP32's at "
+            f"{1 - q['top1_agreement']:.1%} of positions, perplexity rises from "
+            f"{q['reference_perplexity']:.2f} to {q['perplexity']:.2f}, and "
+            f"{q['identical_continuations']} of {q['continuations']} greedy continuations stay "
+            f"identical. Top-1 agreement is {q['top1_agreement']:.1%} with integer arithmetic, "
+            f"{weights_only['top1_agreement']:.1%} with the same weights in FP32 arithmetic, and "
+            f"{max_abs['top1_agreement']:.1%} with max-abs instead of searched scales.")
+    lines.append("")
+
     lines += ["## Matrix multiply, GFLOP/s, one thread", "",
               "The shapes of the 0.5B model; `int8` and `int4` multiply quantized weights, "
               "activation quantization included.", "",
