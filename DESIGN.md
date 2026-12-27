@@ -94,8 +94,8 @@ stall others' tokens.
 
 - Admission needs free blocks above a reserve; the waiting queue is bounded and
   answers 429 when full.
-- Clients are served by deficit round robin weighted by prompt tokens, and a
-  request that has waited too long goes next regardless.
+- Clients are served by deficit round robin weighted by prompt tokens. The
+  oldest request, once it has waited too long, is given every other admission.
 - When blocks run out, the youngest request is preempted, so the oldest always
   finishes.
 - With a draft model a decode costs several tokens of the budget, so while
@@ -209,6 +209,13 @@ passed against them, because `std::max` ignores a NaN and no count of
 disagreements exceeds twice a total one. The reference now uses SDPA where
 eager overflows, and both the dumper and the test refuse values that are not
 finite.
+
+**A guard that switched the policy off.** A request that had waited ten
+seconds went next, whoever's turn it was. Under load every waiting request is
+that old, so admission was plain arrival order exactly when fairness mattered.
+The tests aged one request among young ones and passed. The load report showed
+it: a light client waited as long with round robin as without. Age now takes
+every other admission, and a test ages the whole queue.
 
 **Policies with no test that could fail.** Preempting the oldest request
 instead of the youngest, and scheduling prompts before decodes, both left every

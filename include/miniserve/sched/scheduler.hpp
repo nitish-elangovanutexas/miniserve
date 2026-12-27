@@ -47,7 +47,8 @@ struct SchedulerOptions {
     std::size_t reserve_blocks = 16;
     /// Prompt tokens each client is credited per round of admission.
     std::size_t quantum_tokens = 256;
-    /// A request that has waited this long goes next, whoever's turn it is.
+    /// The oldest request, once it has waited this long, is given every other
+    /// admission, whoever's turn it is.
     double aging_seconds = 10.0;
     bool prefix_caching = true;
     /// Tokens drafted per decode, when there is a draft model.
@@ -193,8 +194,10 @@ private:
         std::size_t deficit = 0;
     };
     std::map<std::uint64_t, Client> clients_;
-    std::list<std::uint64_t> round_;  // clients with a queue; front is next
-    std::size_t waiting_ = 0;         // new requests, not counting preempted
+    std::list<std::uint64_t> round_;   // clients with a queue; front is next
+    std::size_t waiting_ = 0;          // new requests, not counting preempted
+    bool picked_by_age_ = false;       // why next_waiting chose what it did
+    bool last_picked_by_age_ = false;  // the same for the last one admitted
 
     std::uint64_t preemptions_ = 0;
     std::uint64_t rejected_ = 0;

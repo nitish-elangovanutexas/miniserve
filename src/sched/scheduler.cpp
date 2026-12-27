@@ -111,7 +111,10 @@ Scheduler::State* Scheduler::next_waiting(double now) {
             oldest = head;
         }
     }
-    if (now - oldest->submitted >= options_.aging_seconds) {
+    // Every other admission, so that turns go on being taken when the queue is
+    // so long that everything in it is old.
+    picked_by_age_ = !last_picked_by_age_ && now - oldest->submitted >= options_.aging_seconds;
+    if (picked_by_age_) {
         return oldest;
     }
     while (true) {
@@ -128,6 +131,7 @@ void Scheduler::take_waiting(State* state) {
     if (std::erase(preempted_, state) != 0) {
         return;
     }
+    last_picked_by_age_ = picked_by_age_;
     Client& client = clients_.at(state->client);
     client.queue.pop_front();
     client.deficit -= std::min(client.deficit, state->prompt_length);

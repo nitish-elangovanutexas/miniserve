@@ -314,6 +314,33 @@ TEST(Scheduler, AgingOverridesFairness) {
     EXPECT_EQ(order, (std::vector<RequestId>{old, young}));
 }
 
+// Under load every request that is waiting is soon old. Turns must go on being
+// taken, or fairness stops exactly when it is needed.
+TEST(Scheduler, KeepsTakingTurnsWhenEveryRequestHasAged) {
+    FakeBackend backend;
+    SchedulerOptions options = small_options();
+    options.num_blocks = 128;
+    options.max_running = 1;
+    options.max_waiting = 64;
+    options.aging_seconds = 5.0;
+    Scheduler scheduler(backend, options);
+    std::vector<RequestId> flood;
+    flood.reserve(8);
+    for (TokenId i = 0; i < 8; ++i) {
+        flood.push_back(submit(scheduler, request_of(prompt_of(8, i), 1, /*client=*/1)));
+    }
+    const RequestId single = submit(scheduler, request_of(prompt_of(8, 40), 1, /*client=*/2));
+    std::vector<RequestId> order;
+    while (scheduler.has_work()) {
+        for (const Event& event : scheduler.step(100.0)) {
+            order.push_back(event.id);
+        }
+    }
+    ASSERT_EQ(order.size(), 9U);
+    EXPECT_EQ(order.front(), flood.front());  // the oldest still goes first
+    EXPECT_LE(std::find(order.begin(), order.end(), single) - order.begin(), 3);
+}
+
 TEST(Scheduler, ReusesTheSharedStartOfPrompts) {
     FakeBackend backend;
     Scheduler scheduler(backend, small_options());

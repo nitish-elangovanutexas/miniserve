@@ -1,11 +1,10 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -125,7 +125,7 @@
-     }
+@@ -134,7 +134,6 @@
+     last_picked_by_age_ = picked_by_age_;
      Client& client = clients_.at(state->client);
      client.queue.pop_front();
 -    client.deficit -= std::min(client.deficit, state->prompt_length);
-+    
      --waiting_;
      if (client.queue.empty()) {
          // An idle client keeps no credit.

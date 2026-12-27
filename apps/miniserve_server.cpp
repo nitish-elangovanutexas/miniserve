@@ -38,7 +38,7 @@ constexpr std::string_view kUsage =
     "  --prefill-chunk N      of which one prompt may take (default 64)\n"
     "  --max-waiting N        queue length before 429 (default 128)\n"
     "  --quantum-tokens N     prompt tokens a client is credited per turn (default 256)\n"
-    "  --aging-seconds X      a request waiting this long goes next (default 10)\n"
+    "  --aging-seconds X      a request waiting this long gets every other turn (default 10)\n"
     "  --no-prefix-cache      do not share KV blocks between prompts\n"
     "  --draft-model DIR      decode speculatively with this smaller model\n"
     "  --draft-tokens N       tokens drafted per step (default 4)\n";

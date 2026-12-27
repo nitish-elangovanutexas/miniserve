@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -113,7 +113,7 @@
+     }
+     // Every other admission, so that turns go on being taken when the queue is
+     // so long that everything in it is old.
+-    picked_by_age_ = !last_picked_by_age_ && now - oldest->submitted >= options_.aging_seconds;
++    picked_by_age_ = now - oldest->submitted >= options_.aging_seconds;
+     if (picked_by_age_) {
+         return oldest;
+     }
