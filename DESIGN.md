@@ -185,6 +185,14 @@ any output; a test that counted reusable tokens found 36 where 44 were due.
 before parsing, so an oversized request closed the connection instead of
 getting 413.
 
+**A comparison against nothing.** On the first GPU run, Transformers' FP16
+activations for the 1.5B model were all NaN: its eager attention multiplies
+queries by keys before scaling, which overflows. Two of the test's checks
+passed against them, because `std::max` ignores a NaN and no count of
+disagreements exceeds twice a total one. The reference now uses SDPA where
+eager overflows, and both the dumper and the test refuse values that are not
+finite.
+
 **Policies with no test that could fail.** Preempting the oldest request
 instead of the youngest, and scheduling prompts before decodes, both left every
 test green: all outputs were still correct. Planting the bugs found the gap.
