@@ -33,9 +33,9 @@ echo "== clang-tidy ($("$clang_tidy" --version | grep -i version | head -1 | sed
 python3 tools/tidy.py -p "$build" --clang-tidy "$clang_tidy" $units
 
 echo "== ruff"
-"$ruff" check tools bench tests/integration
+"$ruff" check tools bench tests/integration kaggle
 
 echo "== mypy"
-"$mypy" tools bench tests/integration
+"$mypy" tools bench tests/integration kaggle
 
 echo "lint: clean"

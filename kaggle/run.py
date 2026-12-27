@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Runs on a Kaggle GPU machine; pushed there by tools/kaggle_job.py.
+
+Builds the CUDA backend from the source dataset, checks it against Transformers,
+times its kernels and compares the server with vLLM on the same GPU. Everything
+it finds goes to /kaggle/working. A step that fails is recorded and the rest
+still run.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+import traceback
+import urllib.request
+from pathlib import Path
+
+WORK = Path("/kaggle/working")
+SOURCE = Path("/tmp/miniserve")
+MODELS = Path("/tmp/models")
+NAMES = ["qwen2.5-0.5b-instruct", "qwen2.5-1.5b-instruct"]
+# vLLM from 0.33 needs a driver that supports CUDA 13.
+VLLM_FOR_OLD_DRIVERS = "vllm==0.32.0"
+
+report: dict = {"steps": {}, "results": {}}
+
+
+def save() -> None:
+    (WORK / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+
+
+def run(command: list[str], name: str, env: dict | None = None) -> str:
+    """Runs a command, keeps its output in a log file and returns it."""
+    print("$", " ".join(command), flush=True)
+    done = subprocess.run(
+        command, capture_output=True, text=True, env={**os.environ, **(env or {})}, cwd=SOURCE
+    )
+    (WORK / f"{name}.log").write_text(done.stdout + done.stderr)
+    if done.returncode != 0:
+        raise RuntimeError(f"{name} failed: {(done.stdout + done.stderr)[-3000:]}")
+    return done.stdout
+
+
+def step(name: str, action) -> bool:
+    started = time.monotonic()
+    try:
+        action()
+        report["steps"][name] = "ok"
+    except Exception:  # record it and carry on with the other steps
+        report["steps"][name] = traceback.format_exc()[-4000:]
+        print(report["steps"][name], file=sys.stderr, flush=True)
+    print(f"{name}: {time.monotonic() - started:.0f} s", flush=True)
+    save()
+    return report["steps"][name] == "ok"
+
+
+def unpack() -> None:
+    inputs = Path("/kaggle/input")
+    archives = list(inputs.rglob("source.tar.gz"))
+    if archives:
+        with tarfile.open(archives[0]) as tar:
+            tar.extractall(SOURCE, filter="data")
+    else:  # Kaggle unpacked it for us
+        root = next(p.parent for p in inputs.rglob("CMakeLists.txt") if (p.parent / "src").is_dir())
+        shutil.copytree(root, SOURCE, dirs_exist_ok=True)
+
+
+def describe_machine() -> None:
+    query = "name,driver_version,memory.total"
+    driver = re.search(r"CUDA Version: ([\d.]+)", run(["nvidia-smi"], "smi"))
+    if not driver:
+        raise RuntimeError("nvidia-smi does not say which CUDA the driver supports")
+    report["machine"] = {
+        "gpu": run(["nvidia-smi", f"--query-gpu={query}", "--format=csv,noheader"], "gpu").strip(),
+        "cuda_driver": driver.group(1),
+        "nvcc": run(["nvcc", "--version"], "nvcc").strip().splitlines()[-1],
+    }
+
+
+def models() -> None:
+    env = {"MINISERVE_MODEL_DIR": str(MODELS)}
+    for name in NAMES:
+        run([sys.executable, "tools/download_model.py", name], f"download-{name}", env)
+
+
+def build() -> None:
+    run(
+        ["cmake", "--preset", "release", "-DMINISERVE_CUDA=ON"],
+        "configure",
+        {"MINISERVE_MODEL_DIR": str(MODELS)},
+    )
+    run(["cmake", "--build", "--preset", "release", "-j", "4"], "build")
+
+
+def cuda_tests() -> None:
+    run(["build/release/tests/cuda_tests"], "cuda-tests")
+
+
+def parity(name: str) -> None:
+    model = str(MODELS / name)
+    for dtype in ("float32", "float16"):
+        run(
+            [sys.executable, "tools/dump_reference.py", "--model", model, "--dtype", dtype],
+            f"reference-{dtype}-{name}",
+        )
+    output = run(
+        ["build/release/tests/model_parity_tests"],
+        f"parity-{name}",
+        {"MINISERVE_PARITY_MODEL": model, "MINISERVE_PARITY_BACKEND": "cuda"},
+    )
+    report["results"][f"parity {name}"] = [
+        line for line in output.splitlines() if "top-1" in line or "worst relative" in line
+    ]
+
+
+def records(output: str) -> dict:
+    return {r["name"]: r for r in map(json.loads, output.splitlines())}
+
+
+def kernels() -> None:
+    bench = run(["build/release/bench/miniserve-cuda-bench"], "bench")
+    report["results"]["matmul"] = records(bench)
+    for name in NAMES:
+        for matmul in ("naive", "tiled", "tensor"):
+            output = run(
+                [
+                    "build/release/bench/miniserve-bench",
+                    "model",
+                    "--model",
+                    str(MODELS / name),
+                    "--backend",
+                    "cuda",
+                    "--matmul",
+                    matmul,
+                ],
+                f"model-{name}-{matmul}",
+            )
+            report["results"][f"model {name} {matmul}"] = records(output)
+
+
+def install_vllm() -> None:
+    major = int(report["machine"]["cuda_driver"].split(".")[0])
+    package = "vllm" if major >= 13 else VLLM_FOR_OLD_DRIVERS
+    run([sys.executable, "-m", "venv", "/tmp/vllm"], "venv")
+    run(["/tmp/vllm/bin/pip", "install", "-q", package], "pip-vllm")
+    report["machine"]["vllm"] = run(
+        ["/tmp/vllm/bin/python", "-c", "import vllm; print(vllm.__version__)"], "vllm-version"
+    ).strip()
+
+
+def wait_healthy(url: str, process: subprocess.Popen) -> None:
+    deadline = time.monotonic() + 900
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f"server exited with {process.returncode}")
+        try:
+            with urllib.request.urlopen(f"{url}/health") as response:
+                if response.status == 200:
+                    return
+        except OSError:
+            pass
+        time.sleep(1)
+    raise RuntimeError("server was not ready in time")
+
+
+def serve(system: str, name: str, rate: float) -> None:
+    """One Poisson workload against one server, both on the first GPU."""
+    sys.path.insert(0, str(SOURCE / "bench"))
+    import load
+
+    port = 8000
+    model = str(MODELS / name)
+    command = {
+        "miniserve": [
+            "build/release/apps/miniserve-server",
+            "--backend",
+            "cuda",
+            "--model",
+            model,
+            "--port",
+            str(port),
+            "--model-name",
+            "m",
+            "--max-running",
+            "32",
+            "--kv-blocks",
+            "2048",
+            "--no-prefix-cache",
+        ],
+        "vllm": [
+            "/tmp/vllm/bin/vllm",
+            "serve",
+            model,
+            "--served-model-name",
+            "m",
+            "--port",
+            str(port),
+            "--dtype",
+            "float16",
+            "--max-model-len",
+            "4096",
+            "--max-num-seqs",
+            "32",
+            "--no-enable-prefix-caching",
+        ],
+    }[system]
+    rng = random.Random(1234)
+    specs = [
+        load.Spec(at, [rng.randrange(100, 150_000) for _ in range(rng.randrange(16, 256))], 64)
+        for at in load.poisson_times(64, rate, seed=99)
+    ]
+    url = f"http://127.0.0.1:{port}"
+    with (WORK / f"server-{system}-{name}-{rate}.log").open("w") as log:
+        process = subprocess.Popen(
+            command,
+            stdout=log,
+            stderr=log,
+            cwd=SOURCE,
+            env={**os.environ, "CUDA_VISIBLE_DEVICES": "0"},
+        )
+        try:
+            wait_healthy(url, process)
+            results = load.run(url, "m", specs)
+        finally:
+            process.terminate()
+            process.wait(timeout=120)
+    failed = [r.error for r in results if r.error]
+    if failed:
+        raise RuntimeError(f"{len(failed)} requests failed: {failed[0]}")
+    span = max(r.last for r in results) - min(r.sent for r in results)
+    report["results"][f"serve {system} {name} {rate}"] = {
+        "output_tokens": sum(r.tokens for r in results),
+        "tokens_per_second": sum(r.tokens for r in results) / span,
+        "ttft_p50": load.percentile([r.ttft for r in results], 50),
+        "ttft_p99": load.percentile([r.ttft for r in results], 99),
+        "per_token_p50": load.percentile([r.per_token for r in results], 50),
+        "per_token_p99": load.percentile([r.per_token for r in results], 99),
+    }
+
+
+def main() -> None:
+    if not step("unpack", unpack) or not step("machine", describe_machine):
+        return
+    if not step("build", build) or not step("models", models):
+        return
+    step("cuda tests", cuda_tests)
+    for name in NAMES:
+        step(f"parity {name}", lambda name=name: parity(name))
+    step("kernels", kernels)
+    vllm = step("install vllm", install_vllm)
+    for name in NAMES:
+        for rate in (1.0, 8.0, 32.0):
+            for system in ["miniserve", "vllm"] if vllm else ["miniserve"]:
+                step(
+                    f"serve {system} {name} {rate}",
+                    lambda s=system, n=name, r=rate: serve(s, n, r),
+                )
+
+
+if __name__ == "__main__":
+    main()
