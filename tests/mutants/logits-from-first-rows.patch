@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -286,7 +286,7 @@
+@@ -294,7 +294,7 @@
      std::size_t row = 0;
      std::size_t out = 0;
      for (const SequenceBatch& seq : batch) {

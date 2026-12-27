@@ -63,9 +63,12 @@ CpuBackend::CpuBackend(const ModelFile& model, std::unique_ptr<Kernels> kernels)
         layer.down = linear(p + "mlp.down_proj.weight", hidden, mlp);
     }
 
-    lm_head_ = config_.tie_word_embeddings
-                   ? kernels_->make_linear(embedding_, config_.vocab_size, hidden)
-                   : linear("lm_head.weight", config_.vocab_size, hidden);
+    if (config_.tie_word_embeddings) {
+        lm_head_ = kernels_->make_linear(embedding_, config_.vocab_size, hidden);
+        embedding_.reset();  // the kernels may have repacked it; read it from there
+    } else {
+        lm_head_ = linear("lm_head.weight", config_.vocab_size, hidden);
+    }
 }
 
 void CpuBackend::reset_kv(std::size_t num_blocks, std::size_t block_tokens) {
@@ -73,7 +76,8 @@ void CpuBackend::reset_kv(std::size_t num_blocks, std::size_t block_tokens) {
         bad_argument("invalid KV pool size");
     }
     const std::size_t block_floats = 2 * config_.num_layers * config_.kv_dim() * block_tokens;
-    if (num_blocks > std::numeric_limits<std::size_t>::max() / sizeof(float) / block_floats) {
+    if (block_floats == 0 ||
+        num_blocks > std::numeric_limits<std::size_t>::max() / sizeof(float) / block_floats) {
         bad_argument("KV pool size overflows");
     }
     kv_ = AlignedVector<float>(num_blocks * block_floats);
@@ -235,7 +239,11 @@ void CpuBackend::forward(std::span<const SequenceBatch> batch, std::span<float> 
     AlignedVector<float> x(n * hidden);
     for (std::size_t r = 0; r < n; ++r) {
         const auto token = static_cast<std::size_t>(rows_[r].token);
-        std::copy_n(embedding_->data() + token * hidden, hidden, x.data() + r * hidden);
+        if (embedding_ == nullptr) {
+            lm_head_->copy_weight_row(token, x.data() + r * hidden);
+        } else {
+            std::copy_n(embedding_->data() + token * hidden, hidden, x.data() + r * hidden);
+        }
     }
     trace("embed", 0, x);
 

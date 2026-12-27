@@ -1,6 +1,6 @@
 --- a/src/kvcache/kv_cache.cpp
 +++ b/src/kvcache/kv_cache.cpp
-@@ -161,7 +161,7 @@
+@@ -162,7 +162,7 @@
      std::size_t length = 0;
      BlockId block = 0;
      // Strictly less: the last token must be computed to get its logits.

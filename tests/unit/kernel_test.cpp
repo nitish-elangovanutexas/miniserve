@@ -58,25 +58,42 @@ protected:
 INSTANTIATE_TEST_SUITE_P(Cpu, KernelSet, ::testing::ValuesIn(supported_kernels()),
                          [](const auto& param_info) { return std::string(param_info.param); });
 
+// Every tuning of the matrix multiply that changes which code runs.
+std::vector<KernelOptions> tunings() {
+    std::vector<KernelOptions> out = {{}};
+    for (const std::size_t depth : {1U, 7U, 64U}) {
+        for (const bool pack : {false, true}) {
+            out.push_back({.depth_block = depth, .pack_activations = pack});
+        }
+    }
+    out.push_back({.pack_activations = true});
+    return out;
+}
+
 // Sizes around every vector width and unrolling factor, to reach the tail code.
 const std::vector<std::size_t> kSizes = {1, 2, 3, 7, 8, 9, 15, 16, 17, 31, 33, 63, 64, 65, 129};
 
 TEST_P(KernelSet, LinearMatchesTheReference) {
-    for (const std::size_t in : {1U, 8U, 13U, 64U, 300U, 1030U}) {
-        for (const std::size_t out : {1U, 3U, 4U, 17U, 33U, 100U}) {
-            auto weights =
-                std::make_shared<const AlignedVector<float>>(random_floats(out * in, in + out));
-            const auto linear = kernels_->make_linear(weights, out, in);
-            for (const std::size_t rows : {1U, 2U, 5U, 13U}) {
-                const auto x = random_floats(rows * in, rows);
-                AlignedVector<float> y(rows * out, -1.0F);
-                linear->forward(x.data(), rows, y.data());
-                for (std::size_t r = 0; r < rows; ++r) {
-                    for (std::size_t o = 0; o < out; ++o) {
-                        const Reference want =
-                            dot_reference(x.data() + r * in, weights->data() + o * in, in);
-                        ASSERT_NEAR(y[r * out + o], want.value, want.bound)
-                            << "in " << in << " out " << out << " rows " << rows;
+    for (const KernelOptions& tuning : tunings()) {
+        SCOPED_TRACE("depth block " + std::to_string(tuning.depth_block) + ", pack " +
+                     std::to_string(static_cast<int>(tuning.pack_activations)));
+        const auto kernels = make_kernels(GetParam(), tuning);
+        for (const std::size_t in : {1U, 8U, 13U, 64U, 300U, 1030U}) {
+            for (const std::size_t out : {1U, 3U, 4U, 17U, 33U, 100U}) {
+                auto weights =
+                    std::make_shared<const AlignedVector<float>>(random_floats(out * in, in + out));
+                const auto linear = kernels->make_linear(weights, out, in);
+                for (const std::size_t rows : {1U, 2U, 5U, 13U}) {
+                    const auto x = random_floats(rows * in, rows);
+                    AlignedVector<float> y(rows * out, -1.0F);
+                    linear->forward(x.data(), rows, y.data());
+                    for (std::size_t r = 0; r < rows; ++r) {
+                        for (std::size_t o = 0; o < out; ++o) {
+                            const Reference want =
+                                dot_reference(x.data() + r * in, weights->data() + o * in, in);
+                            ASSERT_NEAR(y[r * out + o], want.value, want.bound)
+                                << "in " << in << " out " << out << " rows " << rows;
+                        }
                     }
                 }
             }
@@ -85,25 +102,31 @@ TEST_P(KernelSet, LinearMatchesTheReference) {
 }
 
 TEST_P(KernelSet, LinearGivesEachRowTheSameBitsInAnyBatch) {
-    for (const std::size_t out : {5U, 40U, 203U}) {
-        constexpr std::size_t kIn = 533;
-        auto weights = std::make_shared<const AlignedVector<float>>(random_floats(out * kIn, 1));
-        const auto linear = kernels_->make_linear(weights, out, kIn);
-        constexpr std::size_t kRows = 23;
-        const auto x = random_floats(kRows * kIn, 2);
-        AlignedVector<float> together(kRows * out);
-        linear->forward(x.data(), kRows, together.data());
-        for (std::size_t first = 0; first < kRows; ++first) {
-            for (const std::size_t rows : {1U, 2U, 7U}) {
-                if (first + rows > kRows) {
-                    continue;
-                }
-                AlignedVector<float> part(rows * out);
-                linear->forward(x.data() + first * kIn, rows, part.data());
-                for (std::size_t i = 0; i < part.size(); ++i) {
-                    ASSERT_EQ(std::bit_cast<std::uint32_t>(part[i]),
-                              std::bit_cast<std::uint32_t>(together[first * out + i]))
-                        << "rows " << rows << " from " << first << " out " << out;
+    for (const KernelOptions& tuning : tunings()) {
+        SCOPED_TRACE("depth block " + std::to_string(tuning.depth_block) + ", pack " +
+                     std::to_string(static_cast<int>(tuning.pack_activations)));
+        const auto kernels = make_kernels(GetParam(), tuning);
+        for (const std::size_t out : {5U, 40U, 203U}) {
+            constexpr std::size_t kIn = 533;
+            auto weights =
+                std::make_shared<const AlignedVector<float>>(random_floats(out * kIn, 1));
+            const auto linear = kernels->make_linear(weights, out, kIn);
+            constexpr std::size_t kRows = 23;
+            const auto x = random_floats(kRows * kIn, 2);
+            AlignedVector<float> together(kRows * out);
+            linear->forward(x.data(), kRows, together.data());
+            for (std::size_t first = 0; first < kRows; ++first) {
+                for (const std::size_t rows : {1U, 2U, 7U}) {
+                    if (first + rows > kRows) {
+                        continue;
+                    }
+                    AlignedVector<float> part(rows * out);
+                    linear->forward(x.data() + first * kIn, rows, part.data());
+                    for (std::size_t i = 0; i < part.size(); ++i) {
+                        ASSERT_EQ(std::bit_cast<std::uint32_t>(part[i]),
+                                  std::bit_cast<std::uint32_t>(together[first * out + i]))
+                            << "rows " << rows << " from " << first << " out " << out;
+                    }
                 }
             }
         }

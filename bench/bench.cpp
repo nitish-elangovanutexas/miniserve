@@ -36,6 +36,7 @@ struct Options {
     std::string model;
     std::string filter;
     std::string kernels;
+    miniserve::KernelOptions tuning;
     double min_seconds = 0.2;  // per sample
     int samples = 5;
 };
@@ -95,7 +96,7 @@ AlignedVector<float> random_floats(std::size_t n, std::uint64_t seed, float scal
 }
 
 void kernel_benchmarks(const Options& options) {
-    const auto kernels = miniserve::make_kernels(options.kernels);
+    const auto kernels = miniserve::make_kernels(options.kernels, options.tuning);
     constexpr std::size_t kHidden = 896;
     constexpr std::size_t kMlp = 4864;
     constexpr std::size_t kVocab = 151936;
@@ -158,7 +159,7 @@ void model_benchmarks(const Options& options) {
         throw Error(ErrorCode::invalid_argument, "model benchmarks need --model");
     }
     miniserve::CpuBackend backend(miniserve::ModelFile(options.model),
-                                  miniserve::make_kernels(options.kernels));
+                                  miniserve::make_kernels(options.kernels, options.tuning));
     const std::size_t vocab = backend.config().vocab_size;
     constexpr std::size_t kPrompt = 64;
     constexpr std::size_t kBatch = 8;
@@ -220,6 +221,12 @@ Options parse(std::span<char*> args) {
             options.model = value;
         } else if (flag == "--kernels") {
             options.kernels = value;
+        } else if (flag == "--kc") {
+            number(options.tuning.depth_block);
+        } else if (flag == "--pack-a") {
+            std::size_t on = 0;
+            number(on);
+            options.tuning.pack_activations = on != 0;
         } else if (flag == "--filter") {
             options.filter = value;
         } else if (flag == "--samples") {

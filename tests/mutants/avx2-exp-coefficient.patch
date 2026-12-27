@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/vector.hpp
 +++ b/src/kernels/avx2/vector.hpp
-@@ -47,7 +47,7 @@
+@@ -49,7 +49,7 @@
      __m256 p = _mm256_set1_ps(1.9875691500e-4F);
      p = _mm256_fmadd_ps(p, x, _mm256_set1_ps(1.3981999507e-3F));
      p = _mm256_fmadd_ps(p, x, _mm256_set1_ps(8.3334519073e-3F));

@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -149,7 +149,7 @@
+@@ -153,7 +153,7 @@
      for (std::size_t r = 0; r < rows_.size(); ++r) {
          const Row& row = rows_[r];
          const std::span<const BlockId> blocks = batch[row.sequence].blocks;

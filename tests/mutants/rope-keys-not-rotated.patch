@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -129,7 +129,7 @@
+@@ -133,7 +133,7 @@
          const std::size_t slot = row.position % block_tokens_;
          for (std::size_t h = 0; h < config_.num_kv_heads; ++h) {
              float* key = k + r * kv + h * dim;

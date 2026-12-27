@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -98,7 +98,7 @@
+@@ -102,7 +102,7 @@
          bad_argument("block id out of range");
      }
      if (from != to) {

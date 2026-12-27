@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/gemm.hpp
++++ b/src/kernels/avx2/gemm.hpp
+@@ -141,7 +141,7 @@
+         const std::size_t in = weights->in;
+         const std::size_t out = weights->out;
+         for (std::size_t k = 0; k < in; k += depth_block) {
+-            const std::size_t depth = std::min(depth_block, in - k);
++            const std::size_t depth = depth_block <= in - k ? depth_block : 0;
+             for (std::size_t row = 0; row < rows; row += kRows) {
+                 const std::size_t mr = std::min(kRows, rows - row);
+                 Block block{.x = x + row * in + k,

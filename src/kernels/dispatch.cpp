@@ -10,7 +10,7 @@
 namespace miniserve {
 
 #if defined(__x86_64__)
-std::unique_ptr<Kernels> make_avx2_kernels();
+std::unique_ptr<Kernels> make_avx2_kernels(KernelOptions options);
 #endif
 
 namespace {
@@ -35,7 +35,7 @@ std::vector<std::string_view> supported_kernels() {
     return names;
 }
 
-std::unique_ptr<Kernels> make_kernels(std::string_view name) {
+std::unique_ptr<Kernels> make_kernels(std::string_view name, KernelOptions options) {
     if (name.empty()) {
         // getenv is only unsafe alongside setenv, which this library never calls.
         const char* requested = std::getenv("MINISERVE_KERNELS");  // NOLINT(concurrency-mt-unsafe)
@@ -51,7 +51,10 @@ std::unique_ptr<Kernels> make_kernels(std::string_view name) {
     }
 #if defined(__x86_64__)
     if (name == "avx2") {
-        return make_avx2_kernels();
+        if (options.depth_block == 0) {
+            throw Error(ErrorCode::invalid_argument, "depth block must be positive");
+        }
+        return make_avx2_kernels(options);
     }
 #endif
     return make_scalar_kernels();

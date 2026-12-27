@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/gemm.hpp
++++ b/src/kernels/avx2/gemm.hpp
+@@ -31,7 +31,7 @@
+         for (std::size_t o = 0; o < out; ++o) {
+             float* column = data.data() + (o / kPanel) * in * kPanel + o % kPanel;
+             for (std::size_t k = 0; k < in; ++k) {
+-                column[k * kPanel] = weights[o * in + k];
++                column[k * kPanel] = weights[(o % kPanel) * in + k];
+             }
+         }
+     }

@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -142,7 +142,7 @@
+@@ -146,7 +146,7 @@
      const std::size_t hidden = config_.hidden_size;
      const std::size_t dim = config_.head_dim();
      const std::size_t heads_per_kv = config_.num_heads / config_.num_kv_heads;

@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/vector.hpp
 +++ b/src/kernels/avx2/vector.hpp
-@@ -71,7 +71,7 @@
+@@ -73,7 +73,7 @@
          s0 = _mm256_fmadd_ps(_mm256_loadu_ps(a + i), _mm256_loadu_ps(b + i), s0);
          i += kWidth;
      }

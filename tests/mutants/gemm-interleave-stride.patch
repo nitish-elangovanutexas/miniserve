@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/gemm.hpp
++++ b/src/kernels/avx2/gemm.hpp
+@@ -178,7 +178,7 @@
+         buffer.resize(rows * depth);
+         for (std::size_t k = 0; k < depth; ++k) {
+             for (std::size_t r = 0; r < rows; ++r) {
+-                buffer[k * rows + r] = x[r * stride + k];
++                buffer[k * rows + r] = x[k * stride + r];
+             }
+         }
+         return buffer.data();

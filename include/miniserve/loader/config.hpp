@@ -24,7 +24,8 @@ struct ModelConfig {
     bool tie_word_embeddings = false;
     std::vector<TokenId> eos_token_ids;
 
-    std::size_t head_dim() const noexcept { return hidden_size / num_heads; }
+    /// 0 for a default-constructed config, which has no heads.
+    std::size_t head_dim() const noexcept { return num_heads == 0 ? 0 : hidden_size / num_heads; }
     std::size_t kv_dim() const noexcept { return num_kv_heads * head_dim(); }
 };
 

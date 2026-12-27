@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -156,7 +156,7 @@
+@@ -160,7 +160,7 @@
              const float* query = q + r * hidden + h * dim;
              float* result = out + r * hidden + h * dim;
              for (std::size_t t = 0; t < length; t += block_tokens_) {

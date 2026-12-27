@@ -1,6 +1,6 @@
 --- a/src/kvcache/kv_cache.cpp
 +++ b/src/kvcache/kv_cache.cpp
-@@ -144,7 +144,6 @@
+@@ -145,7 +145,6 @@
      } else {
          block = idle_.front();
          idle_.pop_front();

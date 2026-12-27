@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/avx2_kernels.cpp
 +++ b/src/kernels/avx2/avx2_kernels.cpp
-@@ -23,7 +23,7 @@
+@@ -24,7 +24,7 @@
      const float* r0 = rows;
      const float* r1 = rows + stride;
      const float* r2 = rows + 2 * stride;

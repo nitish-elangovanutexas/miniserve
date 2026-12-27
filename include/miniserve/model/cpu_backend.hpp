@@ -55,7 +55,7 @@ private:
 
     ModelConfig config_;
     std::unique_ptr<Kernels> kernels_;
-    SharedWeights embedding_;
+    SharedWeights embedding_;  // null when tied: lm_head_ holds the values
     std::vector<Layer> layers_;
     AlignedVector<float> final_norm_;
     std::unique_ptr<Linear> lm_head_;

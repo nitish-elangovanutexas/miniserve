@@ -33,6 +33,10 @@ public:
         }
     }
 
+    void copy_weight_row(std::size_t row, float* values) const override {
+        std::copy_n(weights_->data() + row * in(), in(), values);
+    }
+
 private:
     SharedWeights weights_;
 };

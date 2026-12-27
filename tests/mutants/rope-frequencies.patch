@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -224,7 +224,7 @@
+@@ -228,7 +228,7 @@
      for (std::size_t i = 0; i < half; ++i) {
          const float inverse_frequency =
              1.0F /

@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/gemm.hpp
++++ b/src/kernels/avx2/gemm.hpp
+@@ -153,7 +153,7 @@
+                             .y = nullptr,
+                             .y_stride = out,
+                             .valid = 0,
+-                            .first = k == 0};
++                            .first = k != 0};
+                 if (pack_rows && mr > 1) {
+                     block.x = interleave(block.x, in, mr, depth);
+                     block.row_stride = 1;

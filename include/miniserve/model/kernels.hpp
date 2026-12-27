@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <limits>
 #include <memory>
 #include <span>
 #include <string_view>
@@ -18,6 +19,10 @@ public:
     /// x is rows x in(), y is rows x out(), both row-major. y = x * W^T, no bias.
     virtual void forward(const float* x, std::size_t rows, float* y) const = 0;
 
+    /// Copies row `row` of W (in() values) to `out`: the embedding lookup of a
+    /// tied model, which therefore needs no second copy of the matrix.
+    virtual void copy_weight_row(std::size_t row, float* out) const = 0;
+
     std::size_t in() const noexcept { return in_; }
     std::size_t out() const noexcept { return out_; }
 
@@ -30,6 +35,14 @@ private:
 };
 
 using SharedWeights = std::shared_ptr<const AlignedVector<float>>;
+
+/// Tuning knobs, exposed so that benchmarks can sweep them.
+struct KernelOptions {
+    /// Depth of one cache block in the matrix multiply.
+    std::size_t depth_block = std::numeric_limits<std::size_t>::max();
+    /// Copy activations into the micro-kernel's order before multiplying.
+    bool pack_activations = false;
+};
 
 /// The numeric primitives of the forward pass. One implementation per ISA.
 ///
@@ -81,6 +94,6 @@ std::vector<std::string_view> supported_kernels();
 /// The named set, or if `name` is empty the one in the MINISERVE_KERNELS
 /// environment variable, or else the fastest supported. Throws
 /// Error(unsupported) if this CPU or build cannot run it.
-std::unique_ptr<Kernels> make_kernels(std::string_view name = {});
+std::unique_ptr<Kernels> make_kernels(std::string_view name = {}, KernelOptions options = {});
 
 }  // namespace miniserve

@@ -1,6 +1,6 @@
 --- a/src/kvcache/kv_cache.cpp
 +++ b/src/kvcache/kv_cache.cpp
-@@ -187,7 +187,7 @@
+@@ -188,7 +188,7 @@
      bool copy = false;
      if (first_written < s.blocks.size()) {
          const Block& b = info_[s.blocks[first_written]];

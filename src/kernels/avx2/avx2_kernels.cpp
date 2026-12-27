@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "gemm.hpp"
 #include "miniserve/model/kernels.hpp"
 #include "vector.hpp"
 
@@ -81,26 +82,36 @@ MINISERVE_AVX2 void dot_rows(const float* rows, std::size_t count, std::size_t n
 
 class Avx2Linear final : public Linear {
 public:
-    Avx2Linear(SharedWeights weights, std::size_t out_dim, std::size_t in_dim)
-        : Linear(out_dim, in_dim), weights_(std::move(weights)) {}
+    // The row-major weights are not kept: the packed copy holds the same values.
+    Avx2Linear(const SharedWeights& weights, std::size_t out_dim, std::size_t in_dim,
+               KernelOptions options)
+        : Linear(out_dim, in_dim), packed_(weights->data(), out_dim, in_dim), options_(options) {}
 
     void forward(const float* x, std::size_t rows, float* y) const override {
-        for (std::size_t r = 0; r < rows; ++r) {
-            dot_rows(weights_->data(), out(), in(), x + r * in(), y + r * out());
+        const avx2::Gemm gemm{&packed_, options_.depth_block, options_.pack_activations};
+        gemm(x, rows, y, 0, packed_.panels);
+    }
+
+    void copy_weight_row(std::size_t row, float* values) const override {
+        for (std::size_t k = 0; k < in(); ++k) {
+            values[k] = packed_.at(row, k);
         }
     }
 
 private:
-    SharedWeights weights_;
+    avx2::PackedWeights packed_;
+    KernelOptions options_;
 };
 
 class Avx2Kernels final : public Kernels {
 public:
+    explicit Avx2Kernels(KernelOptions options) : options_(options) {}
+
     std::string_view name() const noexcept override { return "avx2"; }
 
     std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
                                         std::size_t in) const override {
-        return std::make_unique<Avx2Linear>(std::move(weights), out, in);
+        return std::make_unique<Avx2Linear>(weights, out, in, options_);
     }
 
     MINISERVE_AVX2 void rms_norm(const float* x, const float* weight, float eps, float* y,
@@ -223,12 +234,15 @@ public:
             _mm256_maskstore_ps(x + i, mask, avx2::exp(_mm256_maskload_ps(x + i, mask)));
         }
     }
+
+private:
+    KernelOptions options_;
 };
 
 }  // namespace
 
-std::unique_ptr<Kernels> make_avx2_kernels() {
-    return std::make_unique<Avx2Kernels>();
+std::unique_ptr<Kernels> make_avx2_kernels(KernelOptions options) {
+    return std::make_unique<Avx2Kernels>(options);
 }
 
 }  // namespace miniserve
