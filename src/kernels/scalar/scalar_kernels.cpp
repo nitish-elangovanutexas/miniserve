@@ -9,12 +9,14 @@
 namespace miniserve {
 namespace {
 
+// Summed in double: a single float accumulator drifted about eight times
+// further from Transformers than Transformers drifts from itself.
 float dot(const float* a, const float* b, std::size_t n) {
-    float sum = 0;
+    double sum = 0;
     for (std::size_t i = 0; i < n; ++i) {
-        sum += a[i] * b[i];
+        sum += static_cast<double>(a[i]) * static_cast<double>(b[i]);
     }
-    return sum;
+    return static_cast<float>(sum);
 }
 
 class ScalarLinear final : public Linear {
