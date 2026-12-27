@@ -11,6 +11,7 @@ set(BUILD_GMOCK OFF)
 FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
+
 add_library(miniserve_test_support STATIC support/test_model.cpp)
 target_include_directories(miniserve_test_support PUBLIC support)
 target_link_libraries(miniserve_test_support PUBLIC miniserve PRIVATE miniserve_options)
@@ -23,6 +24,7 @@ file(DOWNLOAD https://www.unicode.org/Public/9.0.0/ucd/NormalizationTest.txt
 
 add_executable(unit_tests
   unit/core_test.cpp
+  unit/kernel_test.cpp
   unit/loader_test.cpp
   unit/model_test.cpp
   unit/tokenizer_test.cpp)
@@ -50,12 +52,20 @@ add_executable(sampler_parity_tests parity/sampler_parity_test.cpp)
 target_link_libraries(sampler_parity_tests PRIVATE miniserve miniserve_options GTest::gtest_main)
 target_include_directories(sampler_parity_tests PRIVATE support)
 
-foreach(name tiny tiny-untied)
-  add_test(NAME parity.${name} COMMAND model_parity_tests)
-  set_tests_properties(parity.${name} PROPERTIES
-    ENVIRONMENT MINISERVE_PARITY_MODEL=${MINISERVE_FIXTURES}/${name}
-    LABELS parity
-    SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+# Every kernel set is compared with the reference. MINISERVE_KERNELS selects one.
+set(kernel_sets scalar)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
+  list(APPEND kernel_sets avx2)
+endif()
+foreach(kernels ${kernel_sets})
+  foreach(name tiny tiny-untied)
+    add_test(NAME parity.${name}.${kernels} COMMAND model_parity_tests)
+    set_tests_properties(parity.${name}.${kernels} PROPERTIES
+      ENVIRONMENT
+        "MINISERVE_PARITY_MODEL=${MINISERVE_FIXTURES}/${name};MINISERVE_KERNELS=${kernels}"
+      LABELS parity
+      SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+  endforeach()
 endforeach()
 
 add_test(NAME parity.sampler COMMAND sampler_parity_tests)
@@ -64,14 +74,16 @@ set_tests_properties(parity.sampler PROPERTIES
   LABELS parity
   SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
 
-# The real 0.5B model: slow with the scalar kernels, so only when asked for
+# The real 0.5B model: minutes with the scalar kernels, so only when asked for
 # (ctest -C real -L real).
-add_test(NAME parity.real CONFIGURATIONS real COMMAND model_parity_tests)
-set_tests_properties(parity.real PROPERTIES
-  ENVIRONMENT MINISERVE_PARITY_MODEL=${MINISERVE_REAL_MODEL}
-  LABELS real
-  TIMEOUT 3600
-  SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+foreach(kernels ${kernel_sets})
+  add_test(NAME parity.real.${kernels} CONFIGURATIONS real COMMAND model_parity_tests)
+  set_tests_properties(parity.real.${kernels} PROPERTIES
+    ENVIRONMENT "MINISERVE_PARITY_MODEL=${MINISERVE_REAL_MODEL};MINISERVE_KERNELS=${kernels}"
+    LABELS real
+    TIMEOUT 3600
+    SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+endforeach()
 
 # The committed reference cases need the real tokenizer.json.
 add_executable(tokenizer_cases_tests parity/tokenizer_cases_test.cpp)

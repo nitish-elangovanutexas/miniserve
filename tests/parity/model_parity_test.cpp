@@ -65,7 +65,7 @@ protected:
         }
         std::fclose(f);
         reference_ = std::make_unique<safetensors::File>(reference);
-        backend_ = std::make_unique<CpuBackend>(ModelFile(dir), make_scalar_kernels());
+        backend_ = std::make_unique<CpuBackend>(ModelFile(dir), make_kernels());
         while (reference_->index().tensors.contains("p" + std::to_string(prompts_) + ".tokens")) {
             ++prompts_;
         }

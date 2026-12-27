@@ -4,6 +4,7 @@ add_library(miniserve STATIC
   core/json.cpp
   core/mapped_file.cpp
   core/utf8.cpp
+  kernels/dispatch.cpp
   kernels/scalar/scalar_kernels.cpp
   loader/config.cpp
   loader/model_file.cpp
@@ -14,6 +15,9 @@ add_library(miniserve STATIC
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
+  target_sources(miniserve PRIVATE kernels/avx2/avx2_kernels.cpp)
+endif()
 target_include_directories(miniserve PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(miniserve PRIVATE miniserve_options)
 target_link_libraries(miniserve PUBLIC Threads::Threads)

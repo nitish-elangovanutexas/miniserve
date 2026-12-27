@@ -1,0 +1,234 @@
+// AVX2 and FMA kernels. See the determinism contract in kernels.hpp: every
+// output element goes through the same operations in the same order however the
+// work around it is grouped.
+
+#include <algorithm>
+#include <cmath>
+
+#include "miniserve/model/kernels.hpp"
+#include "vector.hpp"
+
+namespace miniserve {
+namespace {
+
+using avx2::dot;
+using avx2::first_lanes;
+using avx2::horizontal_sum;
+using avx2::kWidth;
+
+// Dot products of one query with four rows at once, sharing the query loads.
+// Each row is accumulated exactly as avx2::dot does it.
+MINISERVE_AVX2 void dot4(const float* rows, std::size_t stride, const float* query, std::size_t n,
+                         float* out) {
+    const float* r0 = rows;
+    const float* r1 = rows + stride;
+    const float* r2 = rows + 2 * stride;
+    const float* r3 = rows + 3 * stride;
+    __m256 a0 = _mm256_setzero_ps();
+    __m256 a1 = _mm256_setzero_ps();
+    __m256 b0 = _mm256_setzero_ps();
+    __m256 b1 = _mm256_setzero_ps();
+    __m256 c0 = _mm256_setzero_ps();
+    __m256 c1 = _mm256_setzero_ps();
+    __m256 d0 = _mm256_setzero_ps();
+    __m256 d1 = _mm256_setzero_ps();
+    std::size_t i = 0;
+    for (; i + 2 * kWidth <= n; i += 2 * kWidth) {
+        const __m256 q0 = _mm256_loadu_ps(query + i);
+        const __m256 q1 = _mm256_loadu_ps(query + i + kWidth);
+        a0 = _mm256_fmadd_ps(_mm256_loadu_ps(r0 + i), q0, a0);
+        a1 = _mm256_fmadd_ps(_mm256_loadu_ps(r0 + i + kWidth), q1, a1);
+        b0 = _mm256_fmadd_ps(_mm256_loadu_ps(r1 + i), q0, b0);
+        b1 = _mm256_fmadd_ps(_mm256_loadu_ps(r1 + i + kWidth), q1, b1);
+        c0 = _mm256_fmadd_ps(_mm256_loadu_ps(r2 + i), q0, c0);
+        c1 = _mm256_fmadd_ps(_mm256_loadu_ps(r2 + i + kWidth), q1, c1);
+        d0 = _mm256_fmadd_ps(_mm256_loadu_ps(r3 + i), q0, d0);
+        d1 = _mm256_fmadd_ps(_mm256_loadu_ps(r3 + i + kWidth), q1, d1);
+    }
+    if (i + kWidth <= n) {
+        const __m256 q0 = _mm256_loadu_ps(query + i);
+        a0 = _mm256_fmadd_ps(_mm256_loadu_ps(r0 + i), q0, a0);
+        b0 = _mm256_fmadd_ps(_mm256_loadu_ps(r1 + i), q0, b0);
+        c0 = _mm256_fmadd_ps(_mm256_loadu_ps(r2 + i), q0, c0);
+        d0 = _mm256_fmadd_ps(_mm256_loadu_ps(r3 + i), q0, d0);
+        i += kWidth;
+    }
+    if (i < n) {
+        const __m256i mask = first_lanes(n - i);
+        const __m256 q1 = _mm256_maskload_ps(query + i, mask);
+        a1 = _mm256_fmadd_ps(_mm256_maskload_ps(r0 + i, mask), q1, a1);
+        b1 = _mm256_fmadd_ps(_mm256_maskload_ps(r1 + i, mask), q1, b1);
+        c1 = _mm256_fmadd_ps(_mm256_maskload_ps(r2 + i, mask), q1, c1);
+        d1 = _mm256_fmadd_ps(_mm256_maskload_ps(r3 + i, mask), q1, d1);
+    }
+    out[0] = horizontal_sum(_mm256_add_ps(a0, a1));
+    out[1] = horizontal_sum(_mm256_add_ps(b0, b1));
+    out[2] = horizontal_sum(_mm256_add_ps(c0, c1));
+    out[3] = horizontal_sum(_mm256_add_ps(d0, d1));
+}
+
+// out[t] = dot(rows[t], query) for `count` rows of length n.
+MINISERVE_AVX2 void dot_rows(const float* rows, std::size_t count, std::size_t n,
+                             const float* query, float* out) {
+    std::size_t t = 0;
+    for (; t + 4 <= count; t += 4) {
+        dot4(rows + t * n, n, query, n, out + t);
+    }
+    for (; t < count; ++t) {
+        out[t] = dot(rows + t * n, query, n);
+    }
+}
+
+class Avx2Linear final : public Linear {
+public:
+    Avx2Linear(SharedWeights weights, std::size_t out_dim, std::size_t in_dim)
+        : Linear(out_dim, in_dim), weights_(std::move(weights)) {}
+
+    void forward(const float* x, std::size_t rows, float* y) const override {
+        for (std::size_t r = 0; r < rows; ++r) {
+            dot_rows(weights_->data(), out(), in(), x + r * in(), y + r * out());
+        }
+    }
+
+private:
+    SharedWeights weights_;
+};
+
+class Avx2Kernels final : public Kernels {
+public:
+    std::string_view name() const noexcept override { return "avx2"; }
+
+    std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
+                                        std::size_t in) const override {
+        return std::make_unique<Avx2Linear>(std::move(weights), out, in);
+    }
+
+    MINISERVE_AVX2 void rms_norm(const float* x, const float* weight, float eps, float* y,
+                                 std::size_t n) const override {
+        const float mean_square = dot(x, x, n) / static_cast<float>(n);
+        const __m256 scale = _mm256_set1_ps(1.0F / std::sqrt(mean_square + eps));
+        std::size_t i = 0;
+        for (; i + kWidth <= n; i += kWidth) {
+            const __m256 scaled = _mm256_mul_ps(_mm256_loadu_ps(x + i), scale);
+            _mm256_storeu_ps(y + i, _mm256_mul_ps(scaled, _mm256_loadu_ps(weight + i)));
+        }
+        if (i < n) {
+            const __m256i mask = first_lanes(n - i);
+            const __m256 scaled = _mm256_mul_ps(_mm256_maskload_ps(x + i, mask), scale);
+            _mm256_maskstore_ps(y + i, mask,
+                                _mm256_mul_ps(scaled, _mm256_maskload_ps(weight + i, mask)));
+        }
+    }
+
+    MINISERVE_AVX2 void rope(float* x, const float* cos, const float* sin,
+                             std::size_t half) const override {
+        for (std::size_t i = 0; i < half; i += kWidth) {
+            const __m256i mask = first_lanes(half - i);
+            const __m256 a = _mm256_maskload_ps(x + i, mask);
+            const __m256 b = _mm256_maskload_ps(x + i + half, mask);
+            const __m256 c = _mm256_maskload_ps(cos + i, mask);
+            const __m256 s = _mm256_maskload_ps(sin + i, mask);
+            _mm256_maskstore_ps(x + i, mask, _mm256_fmsub_ps(a, c, _mm256_mul_ps(b, s)));
+            _mm256_maskstore_ps(x + i + half, mask, _mm256_fmadd_ps(b, c, _mm256_mul_ps(a, s)));
+        }
+    }
+
+    MINISERVE_AVX2 void attention_scores(const float* rows, std::size_t count, std::size_t dim,
+                                         const float* query, float scale,
+                                         float* out) const override {
+        dot_rows(rows, count, dim, query, out);
+        const __m256 factor = _mm256_set1_ps(scale);
+        for (std::size_t t = 0; t < count; t += kWidth) {
+            const __m256i mask = first_lanes(count - t);
+            _mm256_maskstore_ps(out + t, mask,
+                                _mm256_mul_ps(_mm256_maskload_ps(out + t, mask), factor));
+        }
+    }
+
+    MINISERVE_AVX2 void weighted_sum(const float* rows, std::size_t count, std::size_t dim,
+                                     const float* weights, float* acc) const override {
+        // Column blocks on the outside keep the accumulators in registers; each
+        // element still receives the rows in order t = 0, 1, ...
+        std::size_t i = 0;
+        for (; i + 4 * kWidth <= dim; i += 4 * kWidth) {
+            __m256 a0 = _mm256_loadu_ps(acc + i);
+            __m256 a1 = _mm256_loadu_ps(acc + i + kWidth);
+            __m256 a2 = _mm256_loadu_ps(acc + i + 2 * kWidth);
+            __m256 a3 = _mm256_loadu_ps(acc + i + 3 * kWidth);
+            for (std::size_t t = 0; t < count; ++t) {
+                const float* row = rows + t * dim + i;
+                const __m256 w = _mm256_broadcast_ss(weights + t);
+                a0 = _mm256_fmadd_ps(w, _mm256_loadu_ps(row), a0);
+                a1 = _mm256_fmadd_ps(w, _mm256_loadu_ps(row + kWidth), a1);
+                a2 = _mm256_fmadd_ps(w, _mm256_loadu_ps(row + 2 * kWidth), a2);
+                a3 = _mm256_fmadd_ps(w, _mm256_loadu_ps(row + 3 * kWidth), a3);
+            }
+            _mm256_storeu_ps(acc + i, a0);
+            _mm256_storeu_ps(acc + i + kWidth, a1);
+            _mm256_storeu_ps(acc + i + 2 * kWidth, a2);
+            _mm256_storeu_ps(acc + i + 3 * kWidth, a3);
+        }
+        for (; i < dim; i += kWidth) {
+            const __m256i mask = first_lanes(dim - i);
+            __m256 a = _mm256_maskload_ps(acc + i, mask);
+            for (std::size_t t = 0; t < count; ++t) {
+                const __m256 w = _mm256_broadcast_ss(weights + t);
+                a = _mm256_fmadd_ps(w, _mm256_maskload_ps(rows + t * dim + i, mask), a);
+            }
+            _mm256_maskstore_ps(acc + i, mask, a);
+        }
+    }
+
+    MINISERVE_AVX2 void softmax(float* x, std::size_t n) const override {
+        if (n == 0) {
+            return;
+        }
+        float largest = x[0];
+        for (std::size_t i = 1; i < n; ++i) {
+            largest = std::max(largest, x[i]);
+        }
+        const __m256 shift = _mm256_set1_ps(largest);
+        __m256 sum = _mm256_setzero_ps();
+        for (std::size_t i = 0; i < n; i += kWidth) {
+            const __m256i mask = first_lanes(n - i);
+            const __m256 e = avx2::exp(_mm256_sub_ps(_mm256_maskload_ps(x + i, mask), shift));
+            // Lanes past the end must not contribute to the sum.
+            sum = _mm256_add_ps(sum, _mm256_and_ps(e, _mm256_castsi256_ps(mask)));
+            _mm256_maskstore_ps(x + i, mask, e);
+        }
+        const __m256 total = _mm256_set1_ps(horizontal_sum(sum));
+        for (std::size_t i = 0; i < n; i += kWidth) {
+            const __m256i mask = first_lanes(n - i);
+            _mm256_maskstore_ps(x + i, mask, _mm256_div_ps(_mm256_maskload_ps(x + i, mask), total));
+        }
+    }
+
+    MINISERVE_AVX2 void silu_mul(const float* gate, const float* up, float* out,
+                                 std::size_t n) const override {
+        const __m256 one = _mm256_set1_ps(1.0F);
+        const __m256 sign = _mm256_set1_ps(-0.0F);
+        for (std::size_t i = 0; i < n; i += kWidth) {
+            const __m256i mask = first_lanes(n - i);
+            const __m256 g = _mm256_maskload_ps(gate + i, mask);
+            const __m256 denominator = _mm256_add_ps(one, avx2::exp(_mm256_xor_ps(g, sign)));
+            const __m256 activated = _mm256_div_ps(g, denominator);
+            _mm256_maskstore_ps(out + i, mask,
+                                _mm256_mul_ps(activated, _mm256_maskload_ps(up + i, mask)));
+        }
+    }
+
+    MINISERVE_AVX2 void exp(float* x, std::size_t n) const override {
+        for (std::size_t i = 0; i < n; i += kWidth) {
+            const __m256i mask = first_lanes(n - i);
+            _mm256_maskstore_ps(x + i, mask, avx2::exp(_mm256_maskload_ps(x + i, mask)));
+        }
+    }
+};
+
+}  // namespace
+
+std::unique_ptr<Kernels> make_avx2_kernels() {
+    return std::make_unique<Avx2Kernels>();
+}
+
+}  // namespace miniserve

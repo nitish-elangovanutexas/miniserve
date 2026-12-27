@@ -100,6 +100,12 @@ public:
             out[i] = gate[i] / (1.0F + std::exp(-gate[i])) * up[i];
         }
     }
+
+    void exp(float* x, std::size_t n) const override {
+        for (std::size_t i = 0; i < n; ++i) {
+            x[i] = std::exp(x[i]);
+        }
+    }
 };
 
 }  // namespace

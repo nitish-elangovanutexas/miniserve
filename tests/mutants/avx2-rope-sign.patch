@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/avx2_kernels.cpp
++++ b/src/kernels/avx2/avx2_kernels.cpp
+@@ -128,7 +128,7 @@
+             const __m256 b = _mm256_maskload_ps(x + i + half, mask);
+             const __m256 c = _mm256_maskload_ps(cos + i, mask);
+             const __m256 s = _mm256_maskload_ps(sin + i, mask);
+-            _mm256_maskstore_ps(x + i, mask, _mm256_fmsub_ps(a, c, _mm256_mul_ps(b, s)));
++            _mm256_maskstore_ps(x + i, mask, _mm256_fmadd_ps(a, c, _mm256_mul_ps(b, s)));
+             _mm256_maskstore_ps(x + i + half, mask, _mm256_fmadd_ps(b, c, _mm256_mul_ps(a, s)));
+         }
+     }

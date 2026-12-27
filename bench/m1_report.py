@@ -198,6 +198,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fuzz-seconds", type=int, default=600, help="per target")
     args = parser.parse_args()
+    # Milestone 1 is about the scalar reference kernels, whatever else is built.
+    os.environ["MINISERVE_KERNELS"] = "scalar"
     RESULTS.mkdir(parents=True, exist_ok=True)
 
     lines = ["# Milestone 1 measurements", "",

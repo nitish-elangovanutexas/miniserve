@@ -1,0 +1,11 @@
+--- a/src/kernels/avx2/vector.hpp
++++ b/src/kernels/avx2/vector.hpp
+@@ -71,7 +71,7 @@
+         s0 = _mm256_fmadd_ps(_mm256_loadu_ps(a + i), _mm256_loadu_ps(b + i), s0);
+         i += kWidth;
+     }
+-    if (i < n) {
++    if (i < n && n == 0) {
+         const __m256i mask = first_lanes(n - i);
+         s1 = _mm256_fmadd_ps(_mm256_maskload_ps(a + i, mask), _mm256_maskload_ps(b + i, mask), s1);
+     }

@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "miniserve/core/error.hpp"
@@ -20,10 +22,10 @@ namespace {
 
 constexpr testing::TinyModelSpec kSpec{};
 
-std::unique_ptr<CpuBackend> tiny_backend() {
+std::unique_ptr<CpuBackend> tiny_backend(std::string_view kernels = "scalar") {
     const testing::TempDir dir;
     testing::write_tiny_model(dir, kSpec);
-    return std::make_unique<CpuBackend>(ModelFile(dir.path()), make_scalar_kernels());
+    return std::make_unique<CpuBackend>(ModelFile(dir.path()), make_kernels(kernels));
 }
 
 std::vector<TokenId> tokens(std::size_t n, std::uint64_t seed) {
@@ -45,8 +47,17 @@ std::vector<float> run_alone(Backend& backend, const std::vector<TokenId>& seque
     return logits;
 }
 
-TEST(Forward, ChunkingDoesNotChangeAnyBit) {
-    const auto backend = tiny_backend();
+// The determinism guarantee holds for each kernel set separately.
+class Forward : public ::testing::TestWithParam<std::string_view> {
+protected:
+    std::unique_ptr<CpuBackend> backend_ = tiny_backend(GetParam());
+};
+
+INSTANTIATE_TEST_SUITE_P(Cpu, Forward, ::testing::ValuesIn(supported_kernels()),
+                         [](const auto& param_info) { return std::string(param_info.param); });
+
+TEST_P(Forward, ChunkingDoesNotChangeAnyBit) {
+    auto& backend = backend_;
     const auto sequence = tokens(23, 7);
     const auto whole = run_alone(*backend, sequence);
 
@@ -64,8 +75,8 @@ TEST(Forward, ChunkingDoesNotChangeAnyBit) {
     }
 }
 
-TEST(Forward, PagedAndScatteredBlocksDoNotChangeAnyBit) {
-    const auto backend = tiny_backend();
+TEST_P(Forward, PagedAndScatteredBlocksDoNotChangeAnyBit) {
+    auto& backend = backend_;
     const auto sequence = tokens(17, 3);
     const auto whole = run_alone(*backend, sequence);
 
@@ -84,8 +95,8 @@ TEST(Forward, PagedAndScatteredBlocksDoNotChangeAnyBit) {
     }
 }
 
-TEST(Forward, BatchingDoesNotChangeAnyBit) {
-    const auto backend = tiny_backend();
+TEST_P(Forward, BatchingDoesNotChangeAnyBit) {
+    auto& backend = backend_;
     const std::vector<std::vector<TokenId>> sequences = {tokens(9, 1), tokens(1, 2), tokens(14, 3),
                                                          tokens(4, 4)};
     std::vector<std::vector<float>> alone;
@@ -118,8 +129,8 @@ TEST(Forward, BatchingDoesNotChangeAnyBit) {
     }
 }
 
-TEST(Forward, LaterTokensDoNotAffectEarlierLogits) {
-    const auto backend = tiny_backend();
+TEST_P(Forward, LaterTokensDoNotAffectEarlierLogits) {
+    auto& backend = backend_;
     auto sequence = tokens(12, 5);
     const auto before = run_alone(*backend, sequence);
     sequence.back() = static_cast<TokenId>((sequence.back() + 1) % static_cast<int>(kSpec.vocab));
@@ -131,8 +142,8 @@ TEST(Forward, LaterTokensDoNotAffectEarlierLogits) {
         std::all_of(before.begin(), before.end(), [](float x) { return std::isfinite(x); }));
 }
 
-TEST(Forward, CopiedBlocksContinueTheSameSequence) {
-    const auto backend = tiny_backend();
+TEST_P(Forward, CopiedBlocksContinueTheSameSequence) {
+    auto& backend = backend_;
     const auto sequence = tokens(10, 11);
     const auto whole = run_alone(*backend, sequence);
 
@@ -149,8 +160,8 @@ TEST(Forward, CopiedBlocksContinueTheSameSequence) {
     EXPECT_TRUE(std::equal(logits.begin(), logits.end(), tail));
 }
 
-TEST(Forward, RejectsImpossibleBatches) {
-    const auto backend = tiny_backend();
+TEST_P(Forward, RejectsImpossibleBatches) {
+    auto& backend = backend_;
     const std::vector<TokenId> one = {1};
     const std::vector<BlockId> blocks = {0};
     std::vector<float> logits(kSpec.vocab);
@@ -165,6 +176,16 @@ TEST(Forward, RejectsImpossibleBatches) {
     EXPECT_THROW(run({blocks, 0, out_of_range, 1}), Error);
     const std::vector<BlockId> no_such_block = {1};
     EXPECT_THROW(run({no_such_block, 0, one, 1}), Error);
+}
+
+TEST_P(Forward, AgreesWithTheScalarKernels) {
+    const auto scalar = tiny_backend("scalar");
+    const auto sequence = tokens(19, 21);
+    const auto want = run_alone(*scalar, sequence);
+    const auto got = run_alone(*backend_, sequence);
+    for (std::size_t i = 0; i < want.size(); ++i) {
+        ASSERT_NEAR(got[i], want[i], 1e-4F) << "logit " << i;
+    }
 }
 
 TEST(Generate, IsReproducibleForASeedAndStopsAtTheLimit) {

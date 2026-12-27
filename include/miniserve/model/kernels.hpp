@@ -4,6 +4,7 @@
 #include <memory>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include "miniserve/core/aligned.hpp"
 
@@ -66,9 +67,20 @@ public:
 
     /// out[i] = silu(gate[i]) * up[i]
     virtual void silu_mul(const float* gate, const float* up, float* out, std::size_t n) const = 0;
+
+    /// x[i] = e^x[i], as used by softmax and silu_mul.
+    virtual void exp(float* x, std::size_t n) const = 0;
 };
 
 /// The portable reference implementation. Written for clarity, not speed.
 std::unique_ptr<Kernels> make_scalar_kernels();
+
+/// Names of the kernel sets this CPU can run, slowest first.
+std::vector<std::string_view> supported_kernels();
+
+/// The named set, or if `name` is empty the one in the MINISERVE_KERNELS
+/// environment variable, or else the fastest supported. Throws
+/// Error(unsupported) if this CPU or build cannot run it.
+std::unique_ptr<Kernels> make_kernels(std::string_view name = {});
 
 }  // namespace miniserve

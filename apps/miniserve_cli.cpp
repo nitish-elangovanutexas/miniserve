@@ -26,12 +26,14 @@ constexpr std::string_view kUsage =
     "  --top-k N                (default 0, off)\n"
     "  --top-p X                (default 1, off)\n"
     "  --repetition-penalty X   (default 1, off)\n"
-    "  --seed N                 (default 0)\n";
+    "  --seed N                 (default 0)\n"
+    "  --kernels NAME           scalar or avx2 (default: fastest available)\n";
 
 struct Options {
     std::string model;
     std::string prompt;
     bool raw = false;
+    std::string kernels;
     miniserve::GenerateOptions generate;
 };
 
@@ -61,6 +63,8 @@ Options parse_options(int argc, char** argv) {
         auto& sampling = options.generate.sampling;
         if (flag == "--model") {
             options.model = value;
+        } else if (flag == "--kernels") {
+            options.kernels = value;
         } else if (flag == "--prompt") {
             options.prompt = value;
         } else if (flag == "--max-tokens") {
@@ -93,9 +97,11 @@ void run(const Options& options) {
     const auto load_start = std::chrono::steady_clock::now();
     const miniserve::Tokenizer tokenizer =
         miniserve::Tokenizer::from_file(options.model + "/tokenizer.json");
-    miniserve::CpuBackend backend(miniserve::ModelFile(options.model),
-                                  miniserve::make_scalar_kernels());
-    std::fprintf(stderr, "loaded in %.1f s\n", seconds_since(load_start));
+    auto kernels = miniserve::make_kernels(options.kernels);
+    const std::string kernel_name(kernels->name());
+    miniserve::CpuBackend backend(miniserve::ModelFile(options.model), std::move(kernels));
+    std::fprintf(stderr, "loaded in %.1f s (%s kernels)\n", seconds_since(load_start),
+                 kernel_name.c_str());
 
     std::string text = options.prompt;
     if (!options.raw) {

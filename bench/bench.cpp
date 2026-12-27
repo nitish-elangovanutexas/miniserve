@@ -35,6 +35,7 @@ struct Options {
     std::string mode;
     std::string model;
     std::string filter;
+    std::string kernels;
     double min_seconds = 0.2;  // per sample
     int samples = 5;
 };
@@ -94,7 +95,7 @@ AlignedVector<float> random_floats(std::size_t n, std::uint64_t seed, float scal
 }
 
 void kernel_benchmarks(const Options& options) {
-    const auto kernels = miniserve::make_scalar_kernels();
+    const auto kernels = miniserve::make_kernels(options.kernels);
     constexpr std::size_t kHidden = 896;
     constexpr std::size_t kMlp = 4864;
     constexpr std::size_t kVocab = 151936;
@@ -157,7 +158,7 @@ void model_benchmarks(const Options& options) {
         throw Error(ErrorCode::invalid_argument, "model benchmarks need --model");
     }
     miniserve::CpuBackend backend(miniserve::ModelFile(options.model),
-                                  miniserve::make_scalar_kernels());
+                                  miniserve::make_kernels(options.kernels));
     const std::size_t vocab = backend.config().vocab_size;
     constexpr std::size_t kPrompt = 64;
     constexpr std::size_t kBatch = 8;
@@ -217,6 +218,8 @@ Options parse(std::span<char*> args) {
         };
         if (flag == "--model") {
             options.model = value;
+        } else if (flag == "--kernels") {
+            options.kernels = value;
         } else if (flag == "--filter") {
             options.filter = value;
         } else if (flag == "--samples") {
