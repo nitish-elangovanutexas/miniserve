@@ -1,12 +1,11 @@
---- a/src/model/cpu_backend.cpp
-+++ b/src/model/cpu_backend.cpp
-@@ -245,7 +245,8 @@
-             1.0F /
-             std::pow(config_.rope_theta, static_cast<float>(2 * i) / static_cast<float>(dim));
-         for (std::size_t r = 0; r < n; ++r) {
--            const float angle = static_cast<float>(rows_[r].position) * inverse_frequency;
-+            const float angle = static_cast<float>(rows_[r].position - batch[rows_[r].sequence].start) *
-+                                inverse_frequency;
-             rope_cos_[r * half + i] = std::cos(angle);
-             rope_sin_[r * half + i] = std::sin(angle);
+--- a/src/model/batch.cpp
++++ b/src/model/batch.cpp
+@@ -45,7 +45,7 @@
+             if (token < 0 || static_cast<std::size_t>(token) >= vocab) {
+                 bad_argument("token id out of range");
+             }
+-            rows.push_back({s, seq.start + i, token});
++            rows.push_back({s, i, token});
          }
+         logit_rows += seq.logit_rows;
+     }

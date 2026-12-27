@@ -1,11 +1,11 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -279,7 +279,7 @@
- std::vector<Scheduler::Slot> Scheduler::plan_step() {
-     std::vector<Slot> plan;
-     std::size_t budget = options_.step_tokens;
+@@ -304,7 +304,7 @@
+             {share, options_.step_tokens / 4, options_.step_tokens - (1 + options_.draft_tokens)});
+     }
+     std::size_t budget = options_.step_tokens - share;
 -    for (const bool decodes : {true, false}) {
 +    for (const bool decodes : {false, true}) {
-         // A copy: preemption changes running_.
-         std::vector<State*> candidates = running_;
-         if (draft_cache_) {
+         if (!decodes) {
+             budget += share;
+         }
