@@ -116,9 +116,43 @@ Speeds in tokens/s. Perplexity is on WikiText-2 test text, used raw, so compare 
 | 1.5B | int8 | 1640 | 3.33 | 95.8 | 24.0 | 66.3 | 13.25 | 97.1% |
 | 1.5B | int4 | 985 | 2.10 | 138.7 | 32.1 | 87.0 | 14.53 | 83.1% |
 
+### Serving under load
+
+`miniserve-server` with the 0.5B in FP32. Details: [m4.md](bench/results/m4.md).
+
+Three long prompts arrive while four requests are generating; gaps are between pieces of text on the four:
+
+|  | chunks of 64 | chunks of 16 | whole prompts |
+|-|-|-|-|
+| Gap p50, ms | 61 | 138 | 60 |
+| Gap p99, ms | 642 | 216 | 3444 |
+| Longest gap, ms | 654 | 219 | 3508 |
+| Long prompt's first token, s | 6.27 | 10.90 | 3.99 |
+
+One client sends 16 long prompts at once, then another sends 8 short ones:
+
+|  | round robin with aging | arrival order |
+|-|-|-|
+| Light client's first token p50, s | 20.81 | 40.79 |
+| Heavy client's first token p50, s | 23.51 | 21.71 |
+| All finished, s | 44.1 | 44.8 |
+
+Requests sharing their first 384 tokens:
+
+|  | prefix cache | no prefix cache |
+|-|-|-|
+| First request's first token, s | 2.08 | 2.12 |
+| Later requests' first token, s | 0.20 | 2.14 |
+
+Requests at once (64-token prompts, 64 output tokens):
+
+| Requests | 1 | 2 | 4 | 8 | 16 |
+|-|-|-|-|-|-|
+| Output tokens/s | 18.1 | 31.0 | 47.0 | 58.0 | 69.3 |
+| First token p50, s | 0.25 | 0.41 | 0.80 | 1.73 | 3.01 |
+
 ### Not yet measured
 
-- Serving under load: stalls, fairness, prefix caching, concurrency
 - Speculative decoding
 - Comparison with llama.cpp
 - The CUDA backend, and comparison with vLLM

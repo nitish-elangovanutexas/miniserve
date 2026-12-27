@@ -1,0 +1,83 @@
+{
+ "preliminary": false,
+ "stall": {
+  "chunks of 64": {
+   "gap_p50": 0.06063462400015851,
+   "gap_p99": 0.6416104125999663,
+   "gap_max": 0.6535213120000662,
+   "long_ttft": 6.26869138200027
+  },
+  "chunks of 16": {
+   "gap_p50": 0.13793921999968006,
+   "gap_p99": 0.21607640708003598,
+   "gap_max": 0.21857992399964132,
+   "long_ttft": 10.895592767999915
+  },
+  "whole prompts": {
+   "gap_p50": 0.05999885500023083,
+   "gap_p99": 3.4444767740400857,
+   "gap_max": 3.5081299399998898,
+   "long_ttft": 3.991421630000332
+  }
+ },
+ "fairness": {
+  "round robin with aging": {
+   "short_ttft_p50": 20.808304733000114,
+   "short_ttft_max": 31.39615635700011,
+   "flood_ttft_p50": 23.51437169899964,
+   "flood_ttft_max": 43.306628764999914,
+   "all_done": 44.112289175000114
+  },
+  "arrival order": {
+   "short_ttft_p50": 40.79139647250031,
+   "short_ttft_max": 42.17452428599972,
+   "flood_ttft_p50": 21.705854335999902,
+   "flood_ttft_max": 39.90380441199977,
+   "all_done": 44.754200741000204
+  }
+ },
+ "prefix": {
+  "prefix cache": {
+   "first_ttft": 2.078550424000241,
+   "later_ttft": 0.19870415000059438,
+   "reused_tokens": 1920.0
+  },
+  "no prefix cache": {
+   "first_ttft": 2.123637561000578,
+   "later_ttft": 2.140693721000389,
+   "reused_tokens": 0.0
+  }
+ },
+ "concurrency": {
+  "1": {
+   "tokens_per_second": 18.141540801926247,
+   "ttft_p50": 0.25138148899986845,
+   "per_token_p50": 0.05200688133334638,
+   "peak_rss_bytes": 4628684800
+  },
+  "2": {
+   "tokens_per_second": 31.04044022855833,
+   "ttft_p50": 0.4092089959999612,
+   "per_token_p50": 0.058400389214288195,
+   "peak_rss_bytes": 4628664320
+  },
+  "4": {
+   "tokens_per_second": 46.973847847286265,
+   "ttft_p50": 0.7979473324999162,
+   "per_token_p50": 0.07258689418253314,
+   "peak_rss_bytes": 4628508672
+  },
+  "8": {
+   "tokens_per_second": 57.962308504143714,
+   "ttft_p50": 1.7295419705001223,
+   "per_token_p50": 0.11106338107142691,
+   "peak_rss_bytes": 4628500480
+  },
+  "16": {
+   "tokens_per_second": 69.32435021904224,
+   "ttft_p50": 3.0114538115003597,
+   "per_token_p50": 0.18630727669841735,
+   "peak_rss_bytes": 4628725760
+  }
+ }
+}
