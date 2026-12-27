@@ -5,10 +5,13 @@ Run from the repository root with the venv, after
   tools/download_model.py qwen2.5-0.5b-instruct
   tools/download_corpus.py
   cmake --preset release && cmake --build --preset release
-Takes about an hour with the default fuzzing time.
+Takes about three hours with the default fuzzing time and all the planted bugs.
+Finished sections are kept in build/release/m1-state.json, so a run that is
+stopped carries on from there as long as the commit is the same.
 """
 
 import argparse
+import functools
 import json
 import os
 import pathlib
@@ -181,8 +184,9 @@ def fuzzing(seconds: int) -> list:
     rows = ["| Target | Seconds | Inputs run | Edges covered | Failures |", "|-|-|-|-|-|"]
     for m in re.finditer(r"(fuzz_\w+) ok: (\d+)s, (\d+) inputs, (\d+) edges", output):
         rows.append(f"| {m.group(1)} | {m.group(2)} | {int(m.group(3)):,} | {m.group(4)} | 0 |")
-    if len(rows) != 7:
-        raise Failed("expected five fuzz targets")
+    targets = len(list((ROOT / "fuzz").glob("fuzz_*.cpp")))
+    if len(rows) != 2 + targets:
+        raise Failed(f"expected results from {targets} fuzz targets")
     return rows
 
 
@@ -198,8 +202,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fuzz-seconds", type=int, default=600, help="per target")
     args = parser.parse_args()
-    # Milestone 1 is about the scalar reference kernels, whatever else is built.
-    os.environ["MINISERVE_KERNELS"] = "scalar"
     RESULTS.mkdir(parents=True, exist_ok=True)
 
     lines = ["# Milestone 1 measurements", "",
@@ -209,17 +211,31 @@ def main() -> None:
         ("Forward pass parity", parity),
         ("Tokenizer parity with Hugging Face `tokenizers`", tokenizer),
         ("Generation with the real model", generation),
-        ("Fuzzing (libFuzzer with ASan and UBSan)", lambda: fuzzing(args.fuzz_seconds)),
+        ("Fuzzing (libFuzzer with ASan and UBSan)",
+         functools.partial(fuzzing, args.fuzz_seconds)),
         ("Planted bugs", mutants),
     ]
-    # Timed sections run first, before the long ones heat the machine up.
     # The tests need the reference fixtures, so a fresh checkout makes them first.
     run([PYTHON, "tools/dump_reference.py", "--tiny", "tests/data/generated"])
     run(["cmake", "--preset", "release"])
     run(["cmake", "--build", "--preset", "release"])
-    results = {generation: generation(), tokenizer: tokenizer()}
+    head = run(["git", "rev-parse", "HEAD"]).strip()
+    state = common.Checkpoint(ROOT / "build" / "release" / "m1-state.json",
+                              {"commit": head, "fuzz_seconds": args.fuzz_seconds})
+
+    def take(title: str, section) -> list:
+        # Milestone 1 is about the scalar reference kernels, whatever else is
+        # built. The tests and planted bugs choose their own.
+        os.environ.pop("MINISERVE_KERNELS", None)
+        if section in (parity, tokenizer, generation):
+            os.environ["MINISERVE_KERNELS"] = "scalar"
+        return state.step(title, section)
+
+    # Timed sections run first, before the long ones heat the machine up.
+    titles = {section: title for title, section in sections}
+    results = {section: take(titles[section], section) for section in (generation, tokenizer)}
     for title, section in sections:
-        body = results[section] if section in results else section()
+        body = results[section] if section in results else take(title, section)
         lines += ["", f"## {title}", "", *body]
     OUTPUT.write_text("\n".join(lines) + "\n")
     print(f"wrote {OUTPUT.relative_to(ROOT)}")
