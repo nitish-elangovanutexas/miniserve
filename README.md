@@ -105,16 +105,16 @@ Qwen2.5-0.5B-Instruct in FP32, tokens/s. Each column adds one optimization; all 
 
 ### Quantization
 
-Speeds in tokens/s. Perplexity is on WikiText-2 test text, used raw, so compare rows rather than the absolute values; the last column is how often the most likely next token is the same as FP32's. Peak memory includes the model file's pages mapped while loading. Details: [m3.md](bench/results/m3.md). **Preliminary:** the machine was busy with other work during these timings.
+Speeds in tokens/s. Perplexity is on WikiText-2 test text, used raw, so compare rows rather than the absolute values; the last column is how often the most likely next token is the same as FP32's. Peak memory includes the model file's pages mapped while loading. Details: [m3.md](bench/results/m3.md).
 
 | Model | Format | Weights, MB | Peak memory, GiB | Reading a 64-token prompt | Generating, 1 request | Generating, 8 requests | Perplexity | Same next token |
 |-|-|-|-|-|-|-|-|-|
-| 0.5B | FP32 | 988 | 4.31 | 111.7 | 10.2 | 54.0 | 19.61 | - |
-| 0.5B | int8 | 525 | 1.14 | 169.2 | 19.7 | 75.8 | 19.69 | 97.0% |
-| 0.5B | int4 | 346 | 0.80 | 196.3 | 21.5 | 80.1 | 22.71 | 78.5% |
-| 1.5B | FP32 | 3087 | 9.93 | 37.4 | 4.4 | 20.4 | 13.20 | - |
-| 1.5B | int8 | 1640 | 3.33 | 57.2 | 8.8 | 35.9 | 13.25 | 97.1% |
-| 1.5B | int4 | 985 | 2.10 | 86.8 | 24.2 | 46.3 | 14.53 | 83.1% |
+| 0.5B | FP32 | 988 | 4.31 | 219.0 | 21.9 | 91.5 | 19.61 | - |
+| 0.5B | int8 | 525 | 1.14 | 316.0 | 73.0 | 206.6 | 19.69 | 97.0% |
+| 0.5B | int4 | 346 | 0.80 | 469.2 | 90.2 | 239.3 | 22.71 | 78.5% |
+| 1.5B | FP32 | 3087 | 9.93 | 60.9 | 6.7 | 29.0 | 13.20 | - |
+| 1.5B | int8 | 1640 | 3.33 | 95.8 | 24.0 | 66.3 | 13.25 | 97.1% |
+| 1.5B | int4 | 985 | 2.10 | 138.7 | 32.1 | 87.0 | 14.53 | 83.1% |
 
 ### Not yet measured
 
