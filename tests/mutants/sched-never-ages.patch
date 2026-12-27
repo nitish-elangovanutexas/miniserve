@@ -1,6 +1,6 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -89,7 +89,7 @@
+@@ -106,7 +106,7 @@
              oldest = head;
          }
      }

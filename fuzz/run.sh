@@ -1,5 +1,6 @@
 #!/bin/sh
 # Runs every fuzz target for the given number of seconds (default 60).
+# FUZZ_TARGETS="http api" runs only those.
 # New inputs go to build/fuzz/corpus; the committed seeds are only read.
 # Exits non-zero if any target finds a failure or does not run its full time.
 set -eu
@@ -8,7 +9,7 @@ seconds="${1:-60}"
 cmake --preset fuzz >/dev/null
 cmake --build --preset fuzz >/dev/null
 failed=0
-for name in json safetensors config tokenizer_file encode http api; do
+for name in ${FUZZ_TARGETS:-json safetensors config tokenizer_file encode http api}; do
     mkdir -p "build/fuzz/corpus/$name" build/fuzz/artifacts
     log="build/fuzz/$name.log"
     attempt=1

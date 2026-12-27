@@ -1,6 +1,6 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -108,7 +108,7 @@
+@@ -125,7 +125,7 @@
      }
      Client& client = clients_.at(state->client);
      client.queue.pop_front();

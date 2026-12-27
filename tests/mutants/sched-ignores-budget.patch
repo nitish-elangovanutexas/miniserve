@@ -1,11 +1,11 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -190,7 +190,7 @@
-             if (!state->running() || state->paused || is_decode != decodes) {
-                 continue;
-             }
--            const std::size_t count = std::min({pending, options_.prefill_chunk, budget});
-+            const std::size_t count = std::min(pending, options_.prefill_chunk);
-             const std::span<const TokenId> tokens =
-                 std::span(state->tokens).subspan(state->computed, count);
-             // Out of blocks: take them from paused requests, then from the
+@@ -235,7 +235,7 @@
+     // A decode that will draft needs exactly one token left over, so that a
+     // recomputed request goes on as an uninterrupted one does.
+     const std::size_t end = drafts > 0 ? length - 1 : length;
+-    slot.count = std::min({end - state.computed, options_.prefill_chunk, budget});
++    slot.count = std::min(end - state.computed, options_.prefill_chunk);
+     slot.logits = state.computed + slot.count == length;
+     if (draft_cache_) {
+         const std::size_t reach = std::min(length - 1, state.computed + slot.count);

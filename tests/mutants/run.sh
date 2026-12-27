@@ -1,6 +1,7 @@
 #!/bin/sh
 # Plants each bug in tests/mutants/*.patch in a copy of the tree and requires the
-# tests to fail. A surviving mutant means a test is missing.
+# tests to fail. A surviving mutant means a test is missing. Arguments name the
+# ones to run (without .patch); the default is all of them.
 #
 # Needs the parity fixtures (tools/dump_reference.py --tiny tests/data/generated)
 # and tokenizer.json (tools/download_model.py --tokenizer-only).
@@ -28,8 +29,11 @@ run_tests || { tail -40 test.log; echo "baseline tests fail"; exit 1; }
 total=0
 killed=0
 problems=""
-for patch in tests/mutants/*.patch; do
-    name=$(basename "$patch" .patch)
+if [ $# -eq 0 ]; then
+    set -- $(basename -s .patch -a tests/mutants/*.patch)
+fi
+for name in "$@"; do
+    patch="tests/mutants/$name.patch"
     total=$((total + 1))
     if ! git apply "$patch" 2>apply.log; then
         echo "STALE    $name (patch no longer applies)"
