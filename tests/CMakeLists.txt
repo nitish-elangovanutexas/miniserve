@@ -11,8 +11,13 @@ set(BUILD_GMOCK OFF)
 FetchContent_MakeAvailable(googletest)
 include(GoogleTest)
 
+add_library(miniserve_test_support STATIC support/test_model.cpp)
+target_include_directories(miniserve_test_support PUBLIC support)
+target_link_libraries(miniserve_test_support PUBLIC miniserve PRIVATE miniserve_options)
+
 add_executable(unit_tests
-  unit/core_test.cpp)
+  unit/core_test.cpp
+  unit/loader_test.cpp)
 target_link_libraries(unit_tests PRIVATE
-  miniserve miniserve_options GTest::gtest_main)
+  miniserve miniserve_test_support miniserve_options GTest::gtest_main)
 gtest_discover_tests(unit_tests PROPERTIES LABELS unit)
