@@ -5,7 +5,7 @@
      const double q = probability_of(draft, token);
      // u < p/q, written so that q = 0 needs no division.
 -    if (rng.uniform() * q < p) {
-+    if (q >= 0) {
++    if (rng.uniform() * q < p + 1) {
          return std::nullopt;
      }
      TokenId largest = 0;

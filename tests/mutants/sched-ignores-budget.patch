@@ -5,7 +5,7 @@
      // recomputed request goes on as an uninterrupted one does.
      const std::size_t end = drafts > 0 ? length - 1 : length;
 -    slot.count = std::min({end - state.computed, options_.prefill_chunk, budget});
-+    slot.count = std::min(end - state.computed, options_.prefill_chunk);
++    slot.count = std::min({end - state.computed, options_.prefill_chunk, budget + 1000});
      slot.logits = state.computed + slot.count == length;
      if (draft_cache_) {
          const std::size_t reach = std::min(length - 1, state.computed + slot.count);
