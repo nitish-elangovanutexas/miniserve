@@ -32,6 +32,7 @@ endif()
 
 add_subdirectory(src)
 add_subdirectory(apps)
+add_subdirectory(bench)
 
 if(MINISERVE_FUZZ)
   add_subdirectory(fuzz)
