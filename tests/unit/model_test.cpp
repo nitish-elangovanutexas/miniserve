@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -294,6 +295,30 @@ TEST(Sampler, GreedyTakesTheFirstMaximum) {
     Sampler sampler({.temperature = 0});
     const std::vector<float> logits = {0, 3, 1, 3};
     EXPECT_EQ(sampler.sample(logits), 1);
+}
+
+// Dividing by it would overflow to infinity and leave no distribution at all.
+TEST(Sampler, ATinyTemperatureIsGreedy) {
+    const std::vector<float> logits = {1, 30, 20, 30, 5};
+    Sampler sampler({.temperature = 1e-39F});
+    EXPECT_EQ(sampler.distribution(logits).size(), 1U);
+    for (int i = 0; i < 20; ++i) {
+        EXPECT_EQ(sampler.sample(logits), 1);
+    }
+}
+
+TEST(Sampler, SurvivesLogitsThatAreNotFinite) {
+    constexpr float kNan = std::numeric_limits<float>::quiet_NaN();
+    constexpr float kInfinity = std::numeric_limits<float>::infinity();
+    Sampler sampler({.seed = 1});
+    const std::vector<float> logits = {kNan, 1, kNan, 2, -kInfinity};
+    for (int i = 0; i < 100; ++i) {
+        const TokenId token = sampler.sample(logits);
+        EXPECT_TRUE(token == 1 || token == 3) << token;
+    }
+    for (const auto& c : sampler.distribution(std::vector<float>{kInfinity, 0, kInfinity})) {
+        EXPECT_TRUE(std::isfinite(c.probability));
+    }
 }
 
 TEST(Sampler, FiltersTopKThenTopP) {

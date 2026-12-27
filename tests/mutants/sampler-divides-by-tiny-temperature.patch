@@ -1,0 +1,11 @@
+--- a/src/model/sampler.cpp
++++ b/src/model/sampler.cpp
+@@ -12,7 +12,7 @@
+ 
+ // Below this, sampling is indistinguishable from greedy, and dividing a logit by
+ // the temperature would overflow.
+-constexpr float kGreedyTemperature = 1e-6F;
++constexpr float kGreedyTemperature = std::numeric_limits<float>::denorm_min();
+ 
+ // Keeps the softmax and the sort well defined whatever the model produced: no
+ // infinity to subtract from itself, and NaN ranks last.

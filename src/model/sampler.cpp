@@ -8,6 +8,20 @@
 #include "miniserve/core/error.hpp"
 
 namespace miniserve {
+namespace {
+
+// Below this, sampling is indistinguishable from greedy, and dividing a logit by
+// the temperature would overflow.
+constexpr float kGreedyTemperature = 1e-6F;
+
+// Keeps the softmax and the sort well defined whatever the model produced: no
+// infinity to subtract from itself, and NaN ranks last.
+float finite(float x) {
+    constexpr float kMax = std::numeric_limits<float>::max();
+    return std::isnan(x) ? -kMax : std::clamp(x, -kMax, kMax);
+}
+
+}  // namespace
 
 Rng::Rng(std::uint64_t seed) noexcept {
     for (std::uint64_t& word : state_) {
@@ -75,14 +89,15 @@ std::vector<TokenProbability> Sampler::distribution(std::span<const float> logit
     if (logits.empty()) {
         throw Error(ErrorCode::invalid_argument, "empty logits");
     }
-    if (params_.temperature == 0) {
+    if (params_.temperature < kGreedyTemperature) {
         return {{argmax(logits), 1.0F}};
     }
 
     std::vector<TokenProbability> candidates(logits.size());
     for (std::size_t i = 0; i < logits.size(); ++i) {
         // Holds the scaled logit until it is turned into a probability below.
-        candidates[i] = {static_cast<TokenId>(i), penalized(logits, i) / params_.temperature};
+        candidates[i] = {static_cast<TokenId>(i),
+                         finite(penalized(logits, i) / params_.temperature)};
     }
     // Ties break towards the lower id, so the result does not depend on the sort.
     const auto better = [](const TokenProbability& a, const TokenProbability& b) {
@@ -139,7 +154,7 @@ TokenId draw(std::span<const TokenProbability> distribution, double uniform) {
 
 TokenId Sampler::sample(std::span<const float> logits) {
     TokenId token = 0;
-    if (params_.temperature == 0) {
+    if (params_.temperature < kGreedyTemperature) {
         token = argmax(logits);
     } else {
         token = draw(distribution(logits), rng_.uniform());
