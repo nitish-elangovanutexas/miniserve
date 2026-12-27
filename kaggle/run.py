@@ -26,8 +26,11 @@ WORK = Path("/kaggle/working")
 SOURCE = Path("/tmp/miniserve")
 MODELS = Path("/tmp/models")
 NAMES = ["qwen2.5-0.5b-instruct", "qwen2.5-1.5b-instruct"]
+# The load generator's client, at the version tools/requirements.txt locks.
+OPENAI = "openai==3.76.1"
 # vLLM from 0.33 needs a driver that supports CUDA 13.
 VLLM_FOR_OLD_DRIVERS = "vllm==0.32.0"
+REPEATS = 3  # of each serving workload
 
 report: dict = {"steps": {}, "results": {}}
 
@@ -63,6 +66,7 @@ def step(name: str, action) -> bool:
 
 def unpack() -> None:
     inputs = Path("/kaggle/input")
+    report["commit"] = next(inputs.rglob("commit.txt")).read_text().strip()
     archives = list(inputs.rglob("source.tar.gz"))
     if archives:
         with tarfile.open(archives[0]) as tar:
@@ -88,6 +92,10 @@ def models() -> None:
     env = {"MINISERVE_MODEL_DIR": str(MODELS)}
     for name in NAMES:
         run([sys.executable, "tools/download_model.py", name], f"download-{name}", env)
+
+
+def load_generator() -> None:
+    run([sys.executable, "-m", "pip", "install", "-q", OPENAI], "pip-openai")
 
 
 def build() -> None:
@@ -170,6 +178,24 @@ def wait_healthy(url: str, process: subprocess.Popen) -> None:
     raise RuntimeError("server was not ready in time")
 
 
+def summary(results: list) -> dict:
+    """The figures of one run of the workload; a failed request fails the step."""
+    import load
+
+    failed = [r.error for r in results if r.error]
+    if failed:
+        raise RuntimeError(f"{len(failed)} requests failed: {failed[0]}")
+    span = max(r.last for r in results) - min(r.sent for r in results)
+    return {
+        "output_tokens": sum(r.tokens for r in results),
+        "tokens_per_second": sum(r.tokens for r in results) / span,
+        "ttft_p50": load.percentile([r.ttft for r in results], 50),
+        "ttft_p99": load.percentile([r.ttft for r in results], 99),
+        "per_token_p50": load.percentile([r.per_token for r in results], 50),
+        "per_token_p99": load.percentile([r.per_token for r in results], 99),
+    }
+
+
 def serve(system: str, name: str, rate: float) -> None:
     """One Poisson workload against one server, both on the first GPU."""
     sys.path.insert(0, str(SOURCE / "bench"))
@@ -217,6 +243,7 @@ def serve(system: str, name: str, rate: float) -> None:
         for at in load.poisson_times(64, rate, seed=99)
     ]
     url = f"http://127.0.0.1:{port}"
+    runs = []
     with (WORK / f"server-{system}-{name}-{rate}.log").open("w") as log:
         process = subprocess.Popen(
             command,
@@ -227,22 +254,12 @@ def serve(system: str, name: str, rate: float) -> None:
         )
         try:
             wait_healthy(url, process)
-            results = load.run(url, "m", specs)
+            for _ in range(REPEATS):
+                runs.append(summary(load.run(url, "m", specs)))
         finally:
             process.terminate()
             process.wait(timeout=120)
-    failed = [r.error for r in results if r.error]
-    if failed:
-        raise RuntimeError(f"{len(failed)} requests failed: {failed[0]}")
-    span = max(r.last for r in results) - min(r.sent for r in results)
-    report["results"][f"serve {system} {name} {rate}"] = {
-        "output_tokens": sum(r.tokens for r in results),
-        "tokens_per_second": sum(r.tokens for r in results) / span,
-        "ttft_p50": load.percentile([r.ttft for r in results], 50),
-        "ttft_p99": load.percentile([r.ttft for r in results], 99),
-        "per_token_p50": load.percentile([r.per_token for r in results], 50),
-        "per_token_p99": load.percentile([r.per_token for r in results], 99),
-    }
+    report["results"][f"serve {system} {name} {rate}"] = runs
 
 
 def main() -> None:
@@ -254,6 +271,7 @@ def main() -> None:
     for name in NAMES:
         step(f"parity {name}", lambda name=name: parity(name))
     step("kernels", kernels)
+    step("load generator", load_generator)
     vllm = step("install vllm", install_vllm)
     for name in NAMES:
         for rate in (1.0, 8.0, 32.0):

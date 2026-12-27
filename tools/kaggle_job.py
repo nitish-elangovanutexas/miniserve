@@ -52,6 +52,10 @@ def upload_source(user: str, work: Path) -> None:
         cwd=ROOT,
         check=True,
     )
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True
+    )
+    (folder / "commit.txt").write_text(commit.stdout)
     metadata = {
         "title": "miniserve source",
         "id": f"{user}/{DATASET}",
