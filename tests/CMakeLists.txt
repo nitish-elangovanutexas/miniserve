@@ -32,3 +32,43 @@ target_compile_definitions(unit_tests PRIVATE
   MINISERVE_NORMALIZATION_TEST="${normalization_test}"
   MINISERVE_TINY_TOKENIZER="${CMAKE_CURRENT_SOURCE_DIR}/data/tiny_tokenizer.json")
 gtest_discover_tests(unit_tests PROPERTIES LABELS unit)
+
+# Parity with Hugging Face. The fixtures come from tools/dump_reference.py; a
+# missing fixture skips the test unless MINISERVE_REQUIRE_FIXTURES is set.
+set(MINISERVE_FIXTURES ${PROJECT_SOURCE_DIR}/tests/data/generated)
+set(model_root "$ENV{HOME}/models/miniserve")
+if(DEFINED ENV{MINISERVE_MODEL_DIR})
+  set(model_root "$ENV{MINISERVE_MODEL_DIR}")
+endif()
+set(MINISERVE_REAL_MODEL "${model_root}/qwen2.5-0.5b-instruct" CACHE PATH
+  "Model directory for the tests that need real model files")
+
+add_executable(model_parity_tests parity/model_parity_test.cpp)
+target_link_libraries(model_parity_tests PRIVATE miniserve miniserve_options GTest::gtest_main)
+target_include_directories(model_parity_tests PRIVATE support)
+add_executable(sampler_parity_tests parity/sampler_parity_test.cpp)
+target_link_libraries(sampler_parity_tests PRIVATE miniserve miniserve_options GTest::gtest_main)
+target_include_directories(sampler_parity_tests PRIVATE support)
+
+foreach(name tiny tiny-untied)
+  add_test(NAME parity.${name} COMMAND model_parity_tests)
+  set_tests_properties(parity.${name} PROPERTIES
+    ENVIRONMENT MINISERVE_PARITY_MODEL=${MINISERVE_FIXTURES}/${name}
+    LABELS parity
+    SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+endforeach()
+
+add_test(NAME parity.sampler COMMAND sampler_parity_tests)
+set_tests_properties(parity.sampler PROPERTIES
+  ENVIRONMENT MINISERVE_FIXTURES=${MINISERVE_FIXTURES}
+  LABELS parity
+  SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+
+# The real 0.5B model: slow with the scalar kernels, so only when asked for
+# (ctest -C real -L real).
+add_test(NAME parity.real CONFIGURATIONS real COMMAND model_parity_tests)
+set_tests_properties(parity.real PROPERTIES
+  ENVIRONMENT MINISERVE_PARITY_MODEL=${MINISERVE_REAL_MODEL}
+  LABELS real
+  TIMEOUT 3600
+  SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
