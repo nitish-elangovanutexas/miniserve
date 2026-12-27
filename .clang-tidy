@@ -1,0 +1,13 @@
+Checks: >
+  bugprone-*,
+  concurrency-*,
+  performance-*,
+  modernize-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity,
+  -modernize-use-nodiscard
+HeaderFilterRegex: '(include|src)/.*'

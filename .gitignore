@@ -1,0 +1,8 @@
+/build/
+/.venv/
+__pycache__/
+*.safetensors
+*.gguf
+*.bin
+/fuzz/artifacts/
+/tests/data/generated/
