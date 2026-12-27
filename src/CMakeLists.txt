@@ -25,6 +25,7 @@ add_library(miniserve STATIC
   server/metrics.cpp
   server/server.cpp
   server/stop_matcher.cpp
+  spec/speculative.cpp
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)

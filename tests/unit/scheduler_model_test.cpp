@@ -23,9 +23,10 @@ namespace {
 constexpr testing::TinyModelSpec kSpec{};
 constexpr std::size_t kNewTokens = 24;
 
-std::unique_ptr<CpuBackend> backend_with(std::string_view kernels, ThreadPool* pool) {
+std::unique_ptr<CpuBackend> backend_with(std::string_view kernels, ThreadPool* pool,
+                                         const testing::TinyModelSpec& spec = kSpec) {
     const testing::TempDir dir;
-    testing::write_tiny_model(dir, kSpec);
+    testing::write_tiny_model(dir, spec);
     return std::make_unique<CpuBackend>(ModelFile(dir.path()),
                                         make_kernels(kernels, {.pool = pool}));
 }
@@ -63,8 +64,8 @@ struct Outcome {
     SchedulerStats stats;
 };
 
-Outcome schedule(Backend& backend, const SchedulerOptions& options) {
-    Scheduler scheduler(backend, options);
+Outcome schedule(Backend& backend, const SchedulerOptions& options, Backend* draft = nullptr) {
+    Scheduler scheduler(backend, options, draft);
     const std::vector<Case> requests = cases();
     std::map<RequestId, std::size_t> index;
     Outcome out;
@@ -149,6 +150,49 @@ TEST_P(SchedulerModel, EveryScheduleGivesTheSameTokens) {
     EXPECT_GT(preempted.stats.prefix_reused_tokens, 0U);
     EXPECT_GT(together.stats.prefix_reused_tokens, 0U);
     EXPECT_EQ(alone.stats.prefix_reused_tokens, 0U);
+}
+
+// The draft is the model itself, which is nearly always right, or an unrelated
+// one, which nearly never is.
+TEST_P(SchedulerModel, SpeculationKeepsGreedyOutputAndReproducesSampled) {
+    ThreadPool pool(3);
+    const auto backend = backend_with(GetParam(), &pool);
+    const auto single = backend_with(GetParam(), nullptr);
+    testing::TinyModelSpec other = kSpec;
+    other.seed = kSpec.seed + 1;
+
+    for (const testing::TinyModelSpec& spec : {kSpec, other}) {
+        const auto draft = backend_with(GetParam(), &pool, spec);
+        SchedulerOptions roomy;
+        roomy.block_tokens = 4;
+        roomy.draft_tokens = 3;
+        SchedulerOptions one_at_a_time = roomy;
+        one_at_a_time.max_running = 1;
+        one_at_a_time.prefix_caching = false;
+        const Outcome alone = schedule(*backend, one_at_a_time, draft.get());
+        SchedulerOptions tight = roomy;
+        tight.num_blocks = 24;  // barely more than the longest request needs
+        tight.reserve_blocks = 0;
+        tight.step_tokens = 13;
+        tight.prefill_chunk = 5;
+        const Outcome squeezed = schedule(*backend, tight, draft.get());
+
+        EXPECT_EQ(squeezed.tokens, alone.tokens);
+        EXPECT_GT(squeezed.stats.preemptions, 0U);
+        EXPECT_GT(alone.stats.drafted_tokens, 0U);
+        const std::vector<Case> requests = cases();
+        for (std::size_t i = 0; i < requests.size(); ++i) {
+            if (requests[i].sampling.temperature != 0) {
+                continue;
+            }
+            const auto expected =
+                generate(*single, requests[i].prompt,
+                         {.sampling = requests[i].sampling, .max_new_tokens = kNewTokens});
+            for (std::size_t t = 0; t < expected.size(); ++t) {
+                ASSERT_EQ(alone.tokens[i][t], expected[t]) << "request " << i << " token " << t;
+            }
+        }
+    }
 }
 
 INSTANTIATE_TEST_SUITE_P(Kernels, SchedulerModel, ::testing::ValuesIn(supported_kernels()),

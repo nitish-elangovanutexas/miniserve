@@ -9,6 +9,12 @@
 // for a prefill a chunk of the prompt. When a request has computed everything
 // it knows, the logits at the last position give its next token. Preemption
 // just frees the blocks and sets the computed count back to zero.
+//
+// With a draft model (speculative decoding), a decode drafts several tokens with
+// it, batched across requests, and the target checks them all in one pass.
+// Each model has its own KV cache. Greedy output is the same with and without;
+// sampled output has the same distribution, and for a given seed does not
+// depend on what else is running.
 
 #include <cstddef>
 #include <cstdint>
@@ -44,6 +50,8 @@ struct SchedulerOptions {
     /// A request that has waited this long goes next, whoever's turn it is.
     double aging_seconds = 10.0;
     bool prefix_caching = true;
+    /// Tokens drafted per decode, when there is a draft model.
+    std::size_t draft_tokens = 4;
 };
 
 struct Request {
@@ -82,12 +90,16 @@ struct SchedulerStats {
     std::uint64_t generated_tokens = 0;
     std::uint64_t prefix_lookup_tokens = 0;  // of the prompts admitted
     std::uint64_t prefix_reused_tokens = 0;  // of those, served from the cache
+    std::uint64_t drafted_tokens = 0;        // put to the target for checking
+    std::uint64_t accepted_tokens = 0;       // of those, kept
 };
 
 class Scheduler {
 public:
-    /// The backend must outlive the scheduler, which owns its KV memory.
-    Scheduler(Backend& backend, const SchedulerOptions& options);
+    /// The backends must outlive the scheduler, which owns their KV memory.
+    /// `draft`, if given, must have the same vocabulary; its pool has the same
+    /// number and size of blocks.
+    Scheduler(Backend& backend, const SchedulerOptions& options, Backend* draft = nullptr);
 
     /// On kAccepted, `id` names the request in events.
     Admission submit(Request request, double now, RequestId& id);
@@ -125,13 +137,21 @@ private:
         Sampler sampler;
         SequenceId sequence = kNotRunning;
         std::size_t computed = 0;  // tokens whose KV is written
+        SequenceId draft_sequence = kNotRunning;
+        std::size_t draft_computed = 0;
+        std::uint64_t last_step = 0;  // the last step it was part of
+        Rng draft_rng{0};
         bool running() const noexcept { return sequence != kNotRunning; }
     };
     // One running request's share of the current step.
     struct Slot {
-        State* state;
-        std::size_t count;
-        bool logits;
+        State* state = nullptr;
+        std::size_t count = 0;     // known tokens the target computes
+        bool logits = false;       // and whether the last one's logits are wanted
+        std::size_t drafts = 0;    // tokens to draft and check; 0 is a plain pass
+        std::size_t catch_up = 0;  // known tokens the draft computes
+        std::vector<TokenId> drafted;
+        std::vector<std::vector<TokenProbability>> drafted_from;  // q for each
     };
 
     std::size_t blocks_for(std::size_t tokens) const noexcept;
@@ -140,12 +160,23 @@ private:
     void take_waiting(State* state);
     bool start(State& state);
     void preempt(State& state);
+    std::size_t draft_length(const State& state) const noexcept;
+    Slot wanted(State& state, std::size_t budget) const;
+    bool reserve(const Slot& slot);
     std::vector<Slot> plan_step();
+    void draft(std::vector<Slot>& plan);
+    void verify(Slot& slot, std::span<const float> logits, std::vector<Event>& events);
+    bool emit(State& state, TokenId token, std::vector<Event>& events);
     void remove(State& state);
 
     Backend* backend_;
     SchedulerOptions options_;
     KvCache cache_;
+    Backend* draft_backend_ = nullptr;
+    std::unique_ptr<KvCache> draft_cache_;  // null without a draft
+    std::uint64_t step_ = 0;
+    std::uint64_t drafted_tokens_ = 0;
+    std::uint64_t accepted_tokens_ = 0;
     RequestId next_id_ = 1;
     std::unordered_map<RequestId, std::unique_ptr<State>> requests_;
     std::vector<State*> running_;   // oldest admission first

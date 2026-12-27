@@ -43,9 +43,10 @@ struct EngineEvent {
 
 class Engine {
 public:
-    /// Starts the thread. The backend and tokenizer must outlive the engine.
+    /// Starts the thread. The backends and tokenizer must outlive the engine;
+    /// `draft`, if given, makes generation speculative.
     Engine(Backend& backend, const Tokenizer& tokenizer, const SchedulerOptions& scheduling,
-           const EngineOptions& options = {});
+           const EngineOptions& options = {}, Backend* draft = nullptr);
     ~Engine();
     Engine(const Engine&) = delete;
     Engine& operator=(const Engine&) = delete;

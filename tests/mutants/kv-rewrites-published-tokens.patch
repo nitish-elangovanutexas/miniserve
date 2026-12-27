@@ -1,0 +1,11 @@
+--- a/src/kvcache/kv_cache.cpp
++++ b/src/kvcache/kv_cache.cpp
+@@ -244,7 +244,7 @@
+ 
+ void KvCache::set_tokens(SequenceId sequence, std::size_t from, std::span<const TokenId> tokens) {
+     Sequence& s = at(sequence);
+-    if (from < s.chains.size() * block_tokens_ || from > s.tokens.size() ||
++    if (from > s.tokens.size() ||
+         tokens.size() > s.tokens.size() - from) {
+         bad_argument("cannot rewrite published or absent positions");
+     }

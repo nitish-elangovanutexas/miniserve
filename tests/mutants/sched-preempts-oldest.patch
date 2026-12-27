@@ -1,11 +1,11 @@
 --- a/src/sched/scheduler.cpp
 +++ b/src/sched/scheduler.cpp
-@@ -199,7 +199,7 @@
+@@ -308,7 +308,7 @@
                  const auto paused =
                      std::find_if(running_.rbegin(), running_.rend(),
                                   [&](const State* s) { return s->paused && s != state; });
 -                State* victim = paused != running_.rend() ? *paused : running_.back();
 +                State* victim = paused != running_.rend() ? *paused : running_.front();
-                 std::erase_if(plan, [&](const Slot& slot) {
-                     if (slot.state != victim) {
+                 std::erase_if(plan, [&](const Slot& other) {
+                     if (other.state != victim) {
                          return false;

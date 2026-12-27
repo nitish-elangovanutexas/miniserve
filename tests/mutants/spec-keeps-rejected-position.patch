@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -424,7 +424,7 @@
+ 
+     // Before the tokens are emitted: that may end the request, and what it
+     // computed is worth keeping for the next one.
+-    state.computed = length + accepted;
++    state.computed = length + std::min(accepted + 1, slot.drafts);
+     cache_.truncate(state.sequence, state.computed);
+     state.draft_computed = length + std::min(accepted, slot.drafts - 1);
+     draft_cache_->truncate(state.draft_sequence, state.draft_computed);

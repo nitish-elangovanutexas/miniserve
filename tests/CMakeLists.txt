@@ -49,6 +49,7 @@ add_executable(unit_tests
   unit/scheduler_test.cpp
   unit/server_test.cpp
   unit/server_protocol_test.cpp
+  unit/speculative_test.cpp
   unit/thread_pool_test.cpp
   unit/tokenizer_test.cpp)
 target_link_libraries(unit_tests PRIVATE

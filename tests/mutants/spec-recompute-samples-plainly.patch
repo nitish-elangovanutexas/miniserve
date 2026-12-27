@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -234,7 +234,7 @@
+     }
+     // A decode that will draft needs exactly one token left over, so that a
+     // recomputed request goes on as an uninterrupted one does.
+-    const std::size_t end = drafts > 0 ? length - 1 : length;
++    const std::size_t end = length;
+     slot.count = std::min({end - state.computed, options_.prefill_chunk, budget});
+     slot.logits = state.computed + slot.count == length;
+     if (draft_cache_) {

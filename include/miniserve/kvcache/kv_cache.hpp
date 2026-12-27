@@ -47,6 +47,10 @@ public:
     /// published, the sequence switches to it and its own copy is freed.
     void publish(SequenceId sequence);
 
+    /// Replaces the ids recorded from position `from` on, for tokens appended
+    /// before they were known. The positions must not have been published.
+    void set_tokens(SequenceId sequence, std::size_t from, std::span<const TokenId> tokens);
+
     /// Drops all but the first `length` tokens, to roll back speculation.
     void truncate(SequenceId sequence, std::size_t length);
 

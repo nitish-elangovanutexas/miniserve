@@ -242,6 +242,15 @@ void KvCache::publish(SequenceId sequence) {
     }
 }
 
+void KvCache::set_tokens(SequenceId sequence, std::size_t from, std::span<const TokenId> tokens) {
+    Sequence& s = at(sequence);
+    if (from < s.chains.size() * block_tokens_ || from > s.tokens.size() ||
+        tokens.size() > s.tokens.size() - from) {
+        bad_argument("cannot rewrite published or absent positions");
+    }
+    std::ranges::copy(tokens, s.tokens.begin() + static_cast<std::ptrdiff_t>(from));
+}
+
 void KvCache::truncate(SequenceId sequence, std::size_t length) {
     Sequence& s = at(sequence);
     if (length > s.tokens.size()) {

@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -426,7 +426,7 @@
+     // computed is worth keeping for the next one.
+     state.computed = length + accepted;
+     cache_.truncate(state.sequence, state.computed);
+-    state.draft_computed = length + std::min(accepted, slot.drafts - 1);
++    state.draft_computed = length + std::min(slot.drafts - 1, slot.drafts);
+     draft_cache_->truncate(state.draft_sequence, state.draft_computed);
+     if (options_.prefix_caching) {
+         cache_.publish(state.sequence);

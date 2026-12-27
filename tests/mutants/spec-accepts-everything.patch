@@ -1,0 +1,11 @@
+--- a/src/spec/speculative.cpp
++++ b/src/spec/speculative.cpp
+@@ -22,7 +22,7 @@
+     const double p = probability_of(target, token);
+     const double q = probability_of(draft, token);
+     // u < p/q, written so that q = 0 needs no division.
+-    if (rng.uniform() * q < p) {
++    if (q >= 0) {
+         return std::nullopt;
+     }
+     TokenId largest = 0;

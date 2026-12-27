@@ -2,7 +2,9 @@
 """Drive miniserve-server with the official `openai` client.
 
 With no --model, a small random-weight Qwen2 is written with transformers
-beside the test tokenizer, so this runs without downloads.
+beside the test tokenizer, so this runs without downloads. With --draft-model
+the server decodes speculatively, and its greedy replies are compared with
+those of a server that does not.
 """
 
 from __future__ import annotations
@@ -99,12 +101,16 @@ def ask_streaming(client: openai.OpenAI, text: str) -> tuple[str, str, int]:
     return content, reason, tokens
 
 
-def check(url: str) -> None:
+PROMPTS = [f"request number {i}: tell me something" for i in range(8)]
+
+
+def check(url: str) -> list[tuple[str, str, int]]:
+    """Runs every check and returns the replies to PROMPTS."""
     client = openai.OpenAI(base_url=f"{url}/v1", api_key="unused", max_retries=0, timeout=120)
     assert [model.id for model in client.models.list()] == ["m"]
     assert client.models.retrieve("m").id == "m"
 
-    prompts = [f"request number {i}: tell me something" for i in range(8)]
+    prompts = PROMPTS
     alone = [ask(client, prompt) for prompt in prompts]
     assert any(text for text, _, _ in alone), "every reply was empty"
     for prompt, expected in zip(prompts, alone, strict=True):
@@ -174,6 +180,7 @@ def check(url: str) -> None:
         assert time.monotonic() < deadline, "the abandoned request is still running"
         time.sleep(0.05)
     print("disconnect cancels")
+    return alone
 
 
 def main() -> None:
@@ -182,14 +189,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=REPO / "build/release/apps/miniserve-server")
     parser.add_argument("--model", type=Path, help="a model directory (default: a tiny one)")
+    parser.add_argument("--draft-model", type=Path, help="decode speculatively with this one")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temporary:
         model = args.model
         if model is None:
             model = Path(temporary)
             make_tiny_model(model)
-        with server(args.server, model) as url:
-            check(url)
+        draft = [] if args.draft_model is None else ["--draft-model", str(args.draft_model)]
+        with server(args.server, model, *draft) as url:
+            replies = check(url)
+            if draft:
+                with urllib.request.urlopen(f"{url}/metrics") as response:
+                    metrics = response.read().decode()
+                counts = dict(re.findall(r"^miniserve_(\w+_tokens)_total (\d+)$", metrics, re.M))
+                print(f"drafted {counts['drafted_tokens']}, kept {counts['accepted_tokens']}")
+        if draft:
+            with server(args.server, model) as url:
+                client = openai.OpenAI(base_url=f"{url}/v1", api_key="unused", timeout=600)
+                assert [ask(client, p) for p in PROMPTS] == replies, "the draft changed a reply"
+            print("speculative replies equal the plain ones")
     print("openai client: ok")
 
 

@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -400,7 +400,7 @@
+     const std::size_t vocab = backend_->config().vocab_size;
+     const std::size_t length = state.tokens.size();
+     // The ids are not published, and the blocks hold these tokens' keys.
+-    cache_.set_tokens(state.sequence, length, slot.drafted);
++    
+     draft_cache_->set_tokens(state.draft_sequence, length,
+                              std::span(slot.drafted).first(slot.drafts - 1));
+     drafted_tokens_ += slot.drafts;

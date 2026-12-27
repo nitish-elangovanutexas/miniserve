@@ -26,6 +26,16 @@ public:
         config_.eos_token_ids = {0};
     }
 
+    /// Spreads probability over the whole vocabulary, differently for every
+    /// history, instead of putting it on one token. `salt` other than 0 gives a
+    /// model that is near this one but not it, for drafting.
+    void set_soft(std::uint64_t salt = 0) {
+        soft_ = true;
+        salt_ = salt;
+    }
+    /// Disagrees with a plain FakeBackend on about one history in `n`.
+    void set_wrong_one_in(std::uint64_t n) { wrong_one_in_ = n; }
+
     const ModelConfig& config() const noexcept override { return config_; }
     void reset_kv(std::size_t num_blocks, std::size_t block_tokens) override {
         block_tokens_ = block_tokens;
@@ -52,12 +62,11 @@ public:
             for (std::size_t p = end - s.logit_rows; p < end; ++p, ++row) {
                 const std::size_t vocab = config_.vocab_size;
                 const std::span<float> out = logits.subspan(row * vocab, vocab);
-                std::fill(out.begin(), out.end(), 0.0F);
                 std::uint64_t hash = kSeed;
                 for (std::size_t q = 0; q <= p; ++q) {
                     hash = mix(hash, blocks_.at(s.blocks[q / block_tokens_]).at(q % block_tokens_));
                 }
-                out[hash % vocab] = 1.0F;
+                fill(out, hash);
             }
         }
         step_tokens_.push_back(tokens);
@@ -76,6 +85,24 @@ public:
     const std::vector<std::size_t>& step_tokens() const { return step_tokens_; }
 
 private:
+    void fill(std::span<float> out, std::uint64_t hash) const {
+        if (soft_) {
+            for (std::size_t i = 0; i < out.size(); ++i) {
+                const auto token = static_cast<TokenId>(i);
+                auto value = static_cast<float>(mix(mix(hash, token), token) % 1000) / 500.0F;
+                if (salt_ != 0) {
+                    value +=
+                        static_cast<float>(mix(mix(hash ^ salt_, token), token) % 1000) / 700.0F;
+                }
+                out[i] = value;
+            }
+            return;
+        }
+        std::fill(out.begin(), out.end(), 0.0F);
+        const bool wrong = wrong_one_in_ != 0 && (hash >> 7U) % wrong_one_in_ == 0;
+        out[(hash + (wrong ? 1 : 0)) % out.size()] = 1.0F;
+    }
+
     static constexpr std::uint64_t kSeed = 0xcbf29ce484222325ULL;
     static std::uint64_t mix(std::uint64_t hash, TokenId token) {
         hash = (hash ^ static_cast<std::uint32_t>(token)) * 0x100000001b3ULL;
@@ -83,6 +110,9 @@ private:
     }
 
     ModelConfig config_;
+    bool soft_ = false;
+    std::uint64_t salt_ = 0;
+    std::uint64_t wrong_one_in_ = 0;
     std::chrono::microseconds delay_{0};
     std::size_t block_tokens_ = 1;
     std::vector<std::vector<TokenId>> blocks_;

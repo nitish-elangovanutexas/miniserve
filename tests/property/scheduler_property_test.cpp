@@ -1,6 +1,7 @@
 // Random arrivals, cancellations, pauses and memory pressure against the fake
-// backend: every accepted request ends exactly once with the tokens it would
-// have produced alone, no block leaks, and every step stays within budget.
+// backend, with and without speculative decoding: every accepted request ends
+// exactly once with the tokens it would have produced alone, no block leaks,
+// and every step stays within budget.
 
 #include <gtest/gtest.h>
 #include <rapidcheck.h>
@@ -29,19 +30,28 @@ struct Live {
 RC_GTEST_PROP(SchedulerProperty, EveryRequestEndsOnceWithItsOwnTokens, ()) {
     const std::size_t block_tokens = *rc::gen::inRange<std::size_t>(1, 6);
     const std::size_t num_blocks = *rc::gen::inRange<std::size_t>(8, 40);
-    const SchedulerOptions options{
-        .num_blocks = num_blocks,
-        .block_tokens = block_tokens,
-        .max_running = *rc::gen::inRange<std::size_t>(1, 6),
-        .step_tokens = *rc::gen::inRange<std::size_t>(1, 24),
-        .prefill_chunk = *rc::gen::inRange<std::size_t>(1, 12),
-        .max_waiting = *rc::gen::inRange<std::size_t>(1, 6),
-        .reserve_blocks = *rc::gen::inRange<std::size_t>(0, num_blocks / 2),
-        .quantum_tokens = *rc::gen::inRange<std::size_t>(1, 16),
-        .aging_seconds = static_cast<double>(*rc::gen::inRange(1, 50)),
-        .prefix_caching = *rc::gen::arbitrary<bool>()};
+    // 0: no draft. Otherwise the draft disagrees on about one history in
+    // `wrong_one_in`, or never.
+    const std::size_t draft_tokens = *rc::gen::inRange<std::size_t>(0, 5);
+    const auto wrong_one_in = *rc::gen::inRange<std::uint64_t>(0, 5);
+    SchedulerOptions options{.num_blocks = num_blocks,
+                             .block_tokens = block_tokens,
+                             .max_running = *rc::gen::inRange<std::size_t>(1, 6),
+                             .step_tokens = *rc::gen::inRange<std::size_t>(1, 24),
+                             .prefill_chunk = *rc::gen::inRange<std::size_t>(1, 12),
+                             .max_waiting = *rc::gen::inRange<std::size_t>(1, 6),
+                             .reserve_blocks = *rc::gen::inRange<std::size_t>(0, num_blocks / 2),
+                             .quantum_tokens = *rc::gen::inRange<std::size_t>(1, 16),
+                             .aging_seconds = static_cast<double>(*rc::gen::inRange(1, 50)),
+                             .prefix_caching = *rc::gen::arbitrary<bool>()};
     FakeBackend backend;
-    Scheduler scheduler(backend, options);
+    FakeBackend draft;
+    draft.set_wrong_one_in(wrong_one_in);
+    if (draft_tokens != 0) {
+        options.draft_tokens = draft_tokens;
+        options.step_tokens = std::max(options.step_tokens, draft_tokens + 1);
+    }
+    Scheduler scheduler(backend, options, draft_tokens != 0 ? &draft : nullptr);
     std::map<RequestId, Live> live;
     double now = 0;
 
@@ -137,6 +147,9 @@ RC_GTEST_PROP(SchedulerProperty, EveryRequestEndsOnceWithItsOwnTokens, ()) {
         RC_ASSERT(tokens <= options.step_tokens);
     }
     RC_CLASSIFY(scheduler.stats().preemptions > 0, "preempted");
+    RC_CLASSIFY(scheduler.stats().accepted_tokens > 0, "kept a draft token");
+    RC_CLASSIFY(scheduler.stats().accepted_tokens < scheduler.stats().drafted_tokens,
+                "rejected a draft token");
     RC_CLASSIFY(scheduler.stats().prefix_reused_tokens > 0, "reused a prefix");
 }
 

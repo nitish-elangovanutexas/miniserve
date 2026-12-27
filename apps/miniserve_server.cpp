@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
@@ -37,10 +38,13 @@ constexpr std::string_view kUsage =
     "  --max-waiting N        queue length before 429 (default 128)\n"
     "  --quantum-tokens N     prompt tokens a client is credited per turn (default 256)\n"
     "  --aging-seconds X      a request waiting this long goes next (default 10)\n"
-    "  --no-prefix-cache      do not share KV blocks between prompts\n";
+    "  --no-prefix-cache      do not share KV blocks between prompts\n"
+    "  --draft-model DIR      decode speculatively with this smaller model\n"
+    "  --draft-tokens N       tokens drafted per step (default 4)\n";
 
 struct Options {
     std::string model;
+    std::string draft_model;
     std::string kernels;
     std::size_t threads = 0;
     miniserve::SchedulerOptions scheduler;
@@ -75,6 +79,10 @@ Options parse_options(int argc, char** argv) {
         };
         if (flag == "--model") {
             options.model = value;
+        } else if (flag == "--draft-model") {
+            options.draft_model = value;
+        } else if (flag == "--draft-tokens") {
+            options.scheduler.draft_tokens = count(1);
         } else if (flag == "--host") {
             options.server.host = value;
         } else if (flag == "--port") {
@@ -133,7 +141,13 @@ void run(const Options& options) {
     auto kernels = miniserve::make_kernels(options.kernels, {.pool = &pool});
     const std::string kernel_name(kernels->name());
     miniserve::CpuBackend backend(miniserve::ModelFile(options.model), std::move(kernels));
-    miniserve::server::Engine engine(backend, tokenizer, options.scheduler);
+    std::optional<miniserve::CpuBackend> draft;
+    if (!options.draft_model.empty()) {
+        draft.emplace(miniserve::ModelFile(options.draft_model),
+                      miniserve::make_kernels(options.kernels, {.pool = &pool}));
+    }
+    miniserve::server::Engine engine(backend, tokenizer, options.scheduler, {},
+                                     draft ? &*draft : nullptr);
     miniserve::server::Server server(engine, options.server);
 
     running_server = &server;

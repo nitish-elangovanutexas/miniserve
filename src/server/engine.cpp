@@ -25,11 +25,11 @@ const std::vector<double> kLatencyBuckets = {0.005, 0.01, 0.025, 0.05, 0.1, 0.25
 }  // namespace
 
 Engine::Engine(Backend& backend, const Tokenizer& tokenizer, const SchedulerOptions& scheduling,
-               const EngineOptions& options)
+               const EngineOptions& options, Backend* draft)
     : backend_(&backend),
       tokenizer_(&tokenizer),
       options_(options),
-      scheduler_(backend, scheduling),
+      scheduler_(backend, scheduling, draft),
       first_token_seconds_(kLatencyBuckets),
       between_tokens_seconds_(kLatencyBuckets),
       request_seconds_(kLatencyBuckets),
@@ -288,6 +288,10 @@ void Engine::publish_metrics() {
                 "Prompt tokens computed, recomputation included.", stats.prompt_tokens_computed);
     write_value(out, "miniserve_generated_tokens_total", "counter", "Tokens generated.",
                 stats.generated_tokens);
+    write_value(out, "miniserve_drafted_tokens_total", "counter",
+                "Draft tokens checked by the target model.", stats.drafted_tokens);
+    write_value(out, "miniserve_accepted_tokens_total", "counter", "Draft tokens kept.",
+                stats.accepted_tokens);
     first_token_seconds_.write(out, "miniserve_time_to_first_token_seconds",
                                "From submission to the first token.");
     between_tokens_seconds_.write(out, "miniserve_inter_token_seconds",

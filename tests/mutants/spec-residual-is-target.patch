@@ -1,0 +1,11 @@
+--- a/src/spec/speculative.cpp
++++ b/src/spec/speculative.cpp
+@@ -39,7 +39,7 @@
+         const float q_of =
+             entry.token <= largest ? covered[static_cast<std::size_t>(entry.token)] : 0.0F;
+         if (entry.probability > q_of) {
+-            residual.push_back({entry.token, entry.probability - q_of});
++            residual.push_back({entry.token, entry.probability});
+             total += static_cast<double>(entry.probability - q_of);
+         }
+     }
