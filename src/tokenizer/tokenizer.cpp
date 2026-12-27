@@ -253,17 +253,26 @@ Tokenizer Tokenizer::from_json(std::string_view json_text, std::size_t word_cach
     return t;
 }
 
-std::vector<TokenId> Tokenizer::encode(std::string_view text) const {
+std::vector<TokenId> Tokenizer::encode(std::string_view text, std::size_t max_tokens,
+                                       std::span<const ByteRange> literal) const {
     if (!utf8::is_valid(text)) {
         throw Error(ErrorCode::invalid_argument, "tokenizer: input is not valid UTF-8");
     }
     std::vector<TokenId> out;
     std::size_t segment = 0;  // start of the text since the last added token
     std::size_t pos = 0;
-    while (pos < text.size()) {
+    auto range = literal.begin();  // the first that does not end before pos
+    while (pos < text.size() && out.size() <= max_tokens) {
+        while (range != literal.end() && range->end <= pos) {
+            ++range;
+        }
+        const bool as_text = range != literal.end() && range->begin <= pos;
         const AddedToken* found = nullptr;
         if (added_first_byte_[static_cast<unsigned char>(text[pos])]) {
             for (const AddedToken& token : added_) {  // longest first
+                if (as_text && is_special(token.id)) {
+                    continue;
+                }
                 if (text.substr(pos, token.content.size()) == token.content) {
                     found = &token;
                     break;
@@ -274,22 +283,26 @@ std::vector<TokenId> Tokenizer::encode(std::string_view text) const {
             ++pos;
             continue;
         }
-        encode_segment(text.substr(segment, pos - segment), out);
+        encode_segment(text.substr(segment, pos - segment), max_tokens, out);
         out.push_back(found->id);
         pos += found->content.size();
         segment = pos;
     }
-    encode_segment(text.substr(segment), out);
+    encode_segment(text.substr(segment), max_tokens, out);
     return out;
 }
 
-void Tokenizer::encode_segment(std::string_view segment, std::vector<TokenId>& out) const {
-    if (segment.empty()) {
+void Tokenizer::encode_segment(std::string_view segment, std::size_t max_tokens,
+                               std::vector<TokenId>& out) const {
+    if (segment.empty() || out.size() > max_tokens) {
         return;
     }
     const std::string normalized = unicode::nfc(segment);
     for (const std::string_view word : split_words(normalized)) {
         encode_word(word, out);
+        if (out.size() > max_tokens) {
+            return;
+        }
     }
 }
 
@@ -426,7 +439,8 @@ std::string StreamDecoder::flush() {
     return out;
 }
 
-std::string apply_chat_template(std::span<const ChatMessage> messages, bool add_generation_prompt) {
+std::string apply_chat_template(std::span<const ChatMessage> messages, bool add_generation_prompt,
+                                std::vector<ByteRange>* contents) {
     if (messages.empty()) {
         throw Error(ErrorCode::invalid_argument, "chat template: no messages");
     }
@@ -447,11 +461,22 @@ std::string apply_chat_template(std::span<const ChatMessage> messages, bool add_
                         "chat template: unsupported role \"" + message.role + "\"");
         }
         turn(message.role, message.content);
+        if (contents != nullptr) {
+            const std::size_t end = out.size() - std::string_view("<|im_end|>\n").size();
+            contents->push_back({end - message.content.size(), end});
+        }
     }
     if (add_generation_prompt) {
         out += "<|im_start|>assistant\n";
     }
     return out;
+}
+
+std::vector<TokenId> encode_chat(const Tokenizer& tokenizer, std::span<const ChatMessage> messages,
+                                 std::size_t max_tokens) {
+    std::vector<ByteRange> contents;
+    const std::string text = apply_chat_template(messages, true, &contents);
+    return tokenizer.encode(text, max_tokens, contents);
 }
 
 }  // namespace miniserve

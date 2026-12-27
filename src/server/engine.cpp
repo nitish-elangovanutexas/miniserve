@@ -161,12 +161,14 @@ void Engine::apply(Command& command) {
 
 void Engine::start(std::uint64_t key, const api::GenerationRequest& request) {
     Request scheduled;
+    // A prompt past this is refused, so it is not tokenized any further.
+    const std::size_t limit = scheduler_.max_request_tokens();
     if (request.chat) {
-        scheduled.prompt = tokenizer_->encode(apply_chat_template(request.messages));
+        scheduled.prompt = encode_chat(*tokenizer_, request.messages, limit);
     } else if (!request.prompt_tokens.empty()) {
         scheduled.prompt = request.prompt_tokens;
     } else {
-        scheduled.prompt = tokenizer_->encode(request.prompt);
+        scheduled.prompt = tokenizer_->encode(request.prompt, limit);
     }
     scheduled.client = std::hash<std::string>{}(request.user);
     scheduled.sampling = request.sampling;
@@ -174,14 +176,10 @@ void Engine::start(std::uint64_t key, const api::GenerationRequest& request) {
     scheduled.ignore_eos = request.ignore_eos;
 
     const std::size_t length = scheduled.prompt.size();
-    const std::size_t context = backend_->config().max_position_embeddings;
-    const std::size_t pool =
-        scheduler_.options().num_blocks * scheduler_.options().block_tokens + 1;
     if (request.max_tokens) {
         scheduled.max_new_tokens = *request.max_tokens;
     } else {
         // The default never asks for more than there is room for.
-        const std::size_t limit = std::min(context, pool);
         const std::size_t room = length < limit ? limit - length : 1;
         scheduled.max_new_tokens = std::min(
             room, request.chat ? options_.default_chat_tokens : options_.default_completion_tokens);

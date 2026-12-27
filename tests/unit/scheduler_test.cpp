@@ -146,6 +146,8 @@ TEST(Scheduler, PreemptsTheYoungestAndStillGetsItRight) {
     const RequestId c = submit(scheduler, request_of(third, 24));
     const auto got = drain(scheduler);
     EXPECT_GT(scheduler.stats().preemptions, 0U);
+    // Three prompts of 6 tokens, however often they came back.
+    EXPECT_EQ(scheduler.stats().prefix_lookup_tokens, 18U);
     // The oldest is never the one to give way: a token every step, start to end.
     EXPECT_EQ(got.at(a).last_step - got.at(a).first_step, 23U);
     EXPECT_EQ(got.at(a).tokens, greedy_continuation(first, 24, true).tokens);
@@ -176,6 +178,7 @@ TEST(Scheduler, ReportsEndOfSequenceWithoutAToken) {
 TEST(Scheduler, RejectsWhatCanNeverRunAndBoundsTheQueue) {
     FakeBackend backend;
     Scheduler scheduler(backend, small_options());  // 128 tokens of KV
+    EXPECT_EQ(scheduler.max_request_tokens(), 129U);
     RequestId id = 0;
     EXPECT_EQ(scheduler.submit(request_of({}, 4), 0, id), Admission::kInvalid);
     EXPECT_EQ(scheduler.submit(request_of({64}, 4), 0, id), Admission::kInvalid);

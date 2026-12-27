@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -168,7 +168,7 @@
+     state.sequence = sequence;
+     state.computed = reused;
+     // Once per request: coming back after a preemption is not a new prompt.
+-    if (!state.counted) {
++    if (true) {
+         state.counted = true;
+         prefix_lookup_tokens_ += state.prompt_length;
+         prefix_reused_tokens_ += reused;

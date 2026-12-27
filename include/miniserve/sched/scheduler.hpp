@@ -101,6 +101,10 @@ public:
     /// number and size of blocks.
     Scheduler(Backend& backend, const SchedulerOptions& options, Backend* draft = nullptr);
 
+    /// The most tokens a request can ever hold, its prompt and its output
+    /// together: the shorter context, or what the KV pool has room for.
+    std::size_t max_request_tokens() const noexcept;
+
     /// On kAccepted, `id` names the request in events.
     Admission submit(Request request, double now, RequestId& id);
 
@@ -133,6 +137,7 @@ private:
         std::size_t max_new_tokens = 0;
         bool ignore_eos = false;
         bool paused = false;
+        bool counted = false;  // in the prefix cache figures
         double submitted = 0;
         Sampler sampler;
         SequenceId sequence = kNotRunning;

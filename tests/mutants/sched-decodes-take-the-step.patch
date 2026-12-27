@@ -1,0 +1,10 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -303,6 +303,7 @@
+         share = std::min(
+             {share, options_.step_tokens / 4, options_.step_tokens - (1 + options_.draft_tokens)});
+     }
++    share = 0;
+     std::size_t budget = options_.step_tokens - share;
+     for (const bool decodes : {true, false}) {
+         if (!decodes) {

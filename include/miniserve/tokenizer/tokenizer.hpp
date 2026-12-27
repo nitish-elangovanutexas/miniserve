@@ -16,6 +16,15 @@ namespace miniserve {
 
 class WordCache;
 
+/// A half-open range of bytes of a text.
+struct ByteRange {
+    std::size_t begin = 0;
+    std::size_t end = 0;
+};
+
+/// No limit on the number of tokens encode() returns.
+inline constexpr std::size_t kNoTokenLimit = static_cast<std::size_t>(-1);
+
 /// Words remembered by default, so that repeated words skip the merge loop.
 inline constexpr std::size_t kDefaultWordCacheEntries = 1U << 16U;
 
@@ -36,7 +45,13 @@ public:
     ~Tokenizer();
 
     /// Throws Error(invalid_argument) if `text` is not valid UTF-8.
-    std::vector<TokenId> encode(std::string_view text) const;
+    ///
+    /// Stops early once there are more than `max_tokens` ids, so that a caller
+    /// that will refuse such a text does not pay for all of it. Inside the
+    /// `literal` ranges, which are in order and do not overlap, the name of a
+    /// special token is ordinary text.
+    std::vector<TokenId> encode(std::string_view text, std::size_t max_tokens = kNoTokenLimit,
+                                std::span<const ByteRange> literal = {}) const;
 
     /// Unknown ids are ignored. Invalid UTF-8 (a character cut between tokens)
     /// becomes U+FFFD.
@@ -61,7 +76,8 @@ private:
     };
 
     Tokenizer();
-    void encode_segment(std::string_view segment, std::vector<TokenId>& out) const;
+    void encode_segment(std::string_view segment, std::size_t max_tokens,
+                        std::vector<TokenId>& out) const;
     void encode_word(std::string_view word, std::vector<TokenId>& out) const;
     void merge_word(std::string_view word, std::vector<TokenId>& out) const;
 
@@ -101,8 +117,15 @@ struct ChatMessage {
 };
 
 /// Qwen's ChatML template (without tool calling). As in Hugging Face, special
-/// token text inside a message is not escaped.
+/// token text inside a message is not escaped. `contents`, if given, receives
+/// where each message's content is in the result.
 std::string apply_chat_template(std::span<const ChatMessage> messages,
-                                bool add_generation_prompt = true);
+                                bool add_generation_prompt = true,
+                                std::vector<ByteRange>* contents = nullptr);
+
+/// The ids of a chat, ready for generation. Unlike encoding the template's text,
+/// a message cannot forge turns: "<|im_end|>" written inside it stays text.
+std::vector<TokenId> encode_chat(const Tokenizer& tokenizer, std::span<const ChatMessage> messages,
+                                 std::size_t max_tokens = kNoTokenLimit);
 
 }  // namespace miniserve

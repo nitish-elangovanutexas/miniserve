@@ -1,0 +1,11 @@
+--- a/src/tokenizer/tokenizer.cpp
++++ b/src/tokenizer/tokenizer.cpp
+@@ -476,7 +476,7 @@
+                                  std::size_t max_tokens) {
+     std::vector<ByteRange> contents;
+     const std::string text = apply_chat_template(messages, true, &contents);
+-    return tokenizer.encode(text, max_tokens, contents);
++    return tokenizer.encode(text, max_tokens);
+ }
+ 
+ }  // namespace miniserve

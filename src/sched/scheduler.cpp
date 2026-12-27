@@ -42,6 +42,15 @@ std::size_t Scheduler::blocks_for(std::size_t tokens) const noexcept {
     return (tokens + options_.block_tokens - 1) / options_.block_tokens;
 }
 
+std::size_t Scheduler::max_request_tokens() const noexcept {
+    std::size_t limit = backend_->config().max_position_embeddings;
+    if (draft_backend_ != nullptr) {
+        limit = std::min(limit, draft_backend_->config().max_position_embeddings);
+    }
+    // The newest token is never written to the cache.
+    return std::min(limit, options_.num_blocks * options_.block_tokens + 1);
+}
+
 Admission Scheduler::submit(Request request, double now, RequestId& id) {
     const ModelConfig& config = backend_->config();
     const bool bad_token = std::any_of(
@@ -53,13 +62,9 @@ Admission Scheduler::submit(Request request, double now, RequestId& id) {
         return Admission::kInvalid;
     }
     // Everything it may ever hold must fit, or it could run forever into
-    // preemption. The newest token is never written to the cache.
-    std::size_t limit = config.max_position_embeddings;
-    if (draft_backend_ != nullptr) {
-        limit = std::min(limit, draft_backend_->config().max_position_embeddings);
-    }
-    if (request.prompt.size() >= limit || request.max_new_tokens > limit - request.prompt.size() ||
-        blocks_for(request.prompt.size() + request.max_new_tokens - 1) > options_.num_blocks) {
+    // preemption.
+    const std::size_t limit = max_request_tokens();
+    if (request.prompt.size() >= limit || request.max_new_tokens > limit - request.prompt.size()) {
         ++rejected_;
         return Admission::kTooLarge;
     }
@@ -162,8 +167,12 @@ bool Scheduler::start(State& state) {
     }
     state.sequence = sequence;
     state.computed = reused;
-    prefix_lookup_tokens_ += state.tokens.size();
-    prefix_reused_tokens_ += reused;
+    // Once per request: coming back after a preemption is not a new prompt.
+    if (!state.counted) {
+        state.counted = true;
+        prefix_lookup_tokens_ += state.prompt_length;
+        prefix_reused_tokens_ += reused;
+    }
     return true;
 }
 
@@ -278,8 +287,27 @@ bool Scheduler::reserve(const Slot& slot) {
 // then prompt chunks in admission order within what is left of the budget.
 std::vector<Scheduler::Slot> Scheduler::plan_step() {
     std::vector<Slot> plan;
-    std::size_t budget = options_.step_tokens;
+    const auto decoding = [](const State& s) {
+        return s.computed >= s.prompt_length && s.tokens.size() - s.computed == 1;
+    };
+    // With a draft model a decode costs several tokens, and enough of them would
+    // leave a new prompt almost nothing. So while prompts wait, decodes leave
+    // them up to a quarter of the step, but always room for one decode.
+    std::size_t share = 0;
+    if (draft_cache_) {
+        for (const State* s : running_) {
+            if (!s->paused && !decoding(*s)) {
+                share += std::min(s->tokens.size() - s->computed, options_.prefill_chunk);
+            }
+        }
+        share = std::min(
+            {share, options_.step_tokens / 4, options_.step_tokens - (1 + options_.draft_tokens)});
+    }
+    std::size_t budget = options_.step_tokens - share;
     for (const bool decodes : {true, false}) {
+        if (!decodes) {
+            budget += share;
+        }
         // A copy: preemption changes running_.
         std::vector<State*> candidates = running_;
         if (draft_cache_) {
@@ -293,9 +321,7 @@ std::vector<Scheduler::Slot> Scheduler::plan_step() {
             if (budget == 0) {
                 break;
             }
-            const std::size_t pending = state->tokens.size() - state->computed;
-            const bool is_decode = state->computed >= state->prompt_length && pending == 1;
-            if (!state->running() || state->paused || is_decode != decodes) {
+            if (!state->running() || state->paused || decoding(*state) != decodes) {
                 continue;
             }
             Slot slot = wanted(*state, budget);

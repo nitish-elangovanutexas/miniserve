@@ -114,12 +114,9 @@ void run(const Options& options) {
     std::fprintf(stderr, "loaded in %.1f s (%s, %zu threads)\n", seconds_since(load_start),
                  loaded.description.c_str(), pool.size());
 
-    std::string text = options.prompt;
-    if (!options.raw) {
-        const miniserve::ChatMessage message{"user", options.prompt};
-        text = miniserve::apply_chat_template({&message, 1});
-    }
-    const auto prompt = tokenizer.encode(text);
+    const miniserve::ChatMessage message{"user", options.prompt};
+    const auto prompt = options.raw ? tokenizer.encode(options.prompt)
+                                    : miniserve::encode_chat(tokenizer, {&message, 1});
 
     miniserve::StreamDecoder decoder(tokenizer);
     const auto start = std::chrono::steady_clock::now();

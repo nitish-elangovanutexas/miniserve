@@ -98,6 +98,8 @@ stall others' tokens.
   request that has waited too long goes next regardless.
 - When blocks run out, the youngest request is preempted, so the oldest always
   finishes.
+- With a draft model a decode costs several tokens of the budget, so while
+  prompts wait, decodes leave them up to a quarter of the step.
 - The scheduler has no clock, socket or thread of its own; the caller passes
   the time. That is what makes it testable with random arrivals and
   cancellations.
@@ -125,6 +127,11 @@ computing.
 
 - A client that reads slowly pauses its own generation once enough bytes are
   queued for it, and a disconnect cancels it.
+- In a chat message, the name of a special token such as `<|im_end|>` is
+  ordinary text, so a user cannot forge a system turn. Hugging Face would read
+  it as the token; this is the one place the ids deliberately differ. A raw
+  `/v1/completions` prompt is encoded as Hugging Face does it.
+- A prompt is tokenized only up to the length that could be accepted.
 - The HTTP parser and the request JSON are fuzzed, and both have hard limits.
 - There is no runtime third-party code: the JSON parser is needed for model
   files anyway, and the HTTP subset needed is small. The cost is that the

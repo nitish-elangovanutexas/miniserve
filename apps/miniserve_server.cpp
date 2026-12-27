@@ -108,7 +108,7 @@ Options parse_options(int argc, char** argv) {
         } else if (flag == "--prefill-chunk") {
             options.scheduler.prefill_chunk = count(1);
         } else if (flag == "--max-waiting") {
-            options.scheduler.max_waiting = count(0);
+            options.scheduler.max_waiting = count(1);  // 0 would refuse everything
         } else if (flag == "--quantum-tokens") {
             options.scheduler.quantum_tokens = count(1);
         } else if (flag == "--aging-seconds") {

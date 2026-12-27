@@ -170,6 +170,44 @@ TEST(SpeculativeScheduler, ADraftThatIsRightSavesTargetPasses) {
     EXPECT_EQ(target.step_tokens().size(), 9U);
 }
 
+// Four decodes that draft three tokens each would fill a step of 16 by
+// themselves, and a new prompt would wait for one of them to finish.
+TEST(SpeculativeScheduler, DecodesLeaveWaitingPromptsAShareOfTheStep) {
+    FakeBackend target;
+    FakeBackend draft;
+    SchedulerOptions options;
+    options.num_blocks = 128;
+    options.block_tokens = 4;
+    options.step_tokens = 16;
+    options.draft_tokens = 3;
+    Scheduler scheduler(target, options, &draft);
+    const auto submit = [&](std::vector<TokenId> prompt, std::size_t max_new) {
+        RequestId id = 0;
+        EXPECT_EQ(scheduler.submit({.prompt = std::move(prompt),
+                                    .max_new_tokens = max_new,
+                                    .sampling = {.temperature = 0},
+                                    .ignore_eos = true},
+                                   0, id),
+                  Admission::kAccepted);
+        return id;
+    };
+    for (TokenId i = 1; i <= 4; ++i) {
+        submit({i, 2, 3}, 200);
+    }
+    for (int step = 0; step < 4; ++step) {
+        scheduler.step(0);
+    }
+    const RequestId late = submit(std::vector<TokenId>(40, 7), 1);
+    int steps = 0;
+    for (bool answered = false; !answered && steps < 100; ++steps) {
+        for (const Event& event : scheduler.step(0)) {
+            answered = answered || event.id == late;
+        }
+    }
+    // A quarter of 16 is 4 tokens a step: 10 steps for the prompt's 40.
+    EXPECT_LE(steps, 11);
+}
+
 // Blocks filled by drafted tokens must be listed under the tokens they hold.
 TEST(SpeculativeScheduler, LaterRequestsReuseWhatWasGeneratedSpeculatively) {
     FakeBackend target;

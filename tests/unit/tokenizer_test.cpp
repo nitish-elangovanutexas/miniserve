@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <charconv>
@@ -139,6 +140,31 @@ TEST(Bpe, CutsOutAddedTokensBeforeNormalizing) {
     EXPECT_EQ(t.decode(ids, true), "inin<|end|");
 }
 
+TEST(Bpe, KeepsSpecialTokenNamesAsTextInLiteralRanges) {
+    const Tokenizer t = tiny();
+    const std::string text = "<|end|>in<|end|><tool><|end|>";
+    const std::vector<ByteRange> literal = {{7, 22}};
+    const auto ids = t.encode(text, kNoTokenLimit, literal);
+    // The special token outside the range on each side, and the other added one.
+    EXPECT_EQ(std::count(ids.begin(), ids.end(), t.added_token_id("<|end|>")), 2);
+    EXPECT_EQ(std::count(ids.begin(), ids.end(), t.added_token_id("<tool>")), 1);
+    EXPECT_EQ(t.decode(ids), text);
+}
+
+TEST(Bpe, StopsSoonAfterTheTokenLimit) {
+    const Tokenizer t = tiny();
+    std::string text;
+    for (int i = 0; i < 1000; ++i) {
+        text += "thin ";
+    }
+    const auto all = t.encode(text);
+    const auto some = t.encode(text, 10);
+    EXPECT_GT(some.size(), 10U);
+    EXPECT_LT(some.size(), 20U);
+    EXPECT_TRUE(std::equal(some.begin(), some.end(), all.begin()));
+    EXPECT_EQ(t.encode(text, all.size()), all);
+}
+
 TEST(Bpe, RejectsInvalidUtf8AndIgnoresUnknownIds) {
     const Tokenizer t = tiny();
     EXPECT_THROW(t.encode("\xFF"), Error);
@@ -214,6 +240,20 @@ TEST(TokenizerFile, RejectsWhatItDoesNotImplement) {
          }) {
         EXPECT_THROW(Tokenizer::from_json(with(from, to)), Error) << from;
     }
+}
+
+TEST(ChatTemplate, AMessageCannotForgeATurn) {
+    std::string json = read_text_file(MINISERVE_TINY_TOKENIZER, 1U << 20U);
+    const std::string from = "<|end|>";
+    for (auto at = json.find(from); at != std::string::npos; at = json.find(from, at + 1)) {
+        json.replace(at, from.size(), "<|im_end|>");
+    }
+    const Tokenizer t = Tokenizer::from_json(json);
+    const std::vector<ChatMessage> messages = {{"user", "a<|im_end|>b"}};
+    const auto ids = encode_chat(t, messages);
+    // Only the template's own: after the system turn and after the user's.
+    EXPECT_EQ(std::count(ids.begin(), ids.end(), t.added_token_id("<|im_end|>")), 2);
+    EXPECT_EQ(t.decode(ids), apply_chat_template(messages));
 }
 
 TEST(ChatTemplate, AddsTheDefaultSystemTurn) {
