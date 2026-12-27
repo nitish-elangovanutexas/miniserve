@@ -63,6 +63,10 @@ double relative_l2(std::span<const float> got, const std::vector<float>& want) {
     return norm > 0 ? std::sqrt(error / norm) : std::sqrt(error);
 }
 
+bool all_finite(const std::vector<float>& values) {
+    return std::all_of(values.begin(), values.end(), [](float v) { return std::isfinite(v); });
+}
+
 // The largest logit of one position.
 std::size_t top_token(std::span<const float> logits, std::size_t position, std::size_t vocab) {
     const auto row = logits.subspan(position * vocab, vocab);
@@ -134,9 +138,12 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
                     worst_relative = error;
                     worst_name = key;
                 }
-                const double allowed =
-                    fp16_ ? kFp16Spread * relative_l2(floats(*fp16_, key), want) + kFp16Floor
-                          : kMaxRelativeL2;
+                double allowed = kMaxRelativeL2;
+                if (fp16_) {
+                    const auto half = floats(*fp16_, key);
+                    ASSERT_TRUE(all_finite(half)) << key << " is no yardstick";
+                    allowed = kFp16Spread * relative_l2(half, want) + kFp16Floor;
+                }
                 EXPECT_LE(error, allowed) << key;
                 ++compared;
             });
@@ -156,6 +163,7 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
         if (fp16_) {
             const auto half = floats(*fp16_, prefix + "logits");
             ASSERT_EQ(half.size(), want.size());
+            ASSERT_TRUE(all_finite(half)) << prefix << "logits are no yardstick";
             for (std::size_t i = 0; i < want.size(); ++i) {
                 fp16_worst_logit = std::max(fp16_worst_logit, double{std::fabs(half[i] - want[i])});
             }

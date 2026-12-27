@@ -2,7 +2,9 @@
 """Sends the committed source to Kaggle, runs kaggle/run.py on a T4 and fetches
 what it wrote.
 
-    tools/kaggle_job.py [--out DIR]
+    tools/kaggle_job.py [--out DIR]            send, wait and fetch
+    tools/kaggle_job.py [--out DIR] --no-wait  send only
+    tools/kaggle_job.py [--out DIR] --fetch    fetch what was sent earlier
 
 Needs the Kaggle CLI and a token in ~/.kaggle (never read or printed here), and
 a phone-verified account: without one Kaggle silently gives no GPU and no
@@ -101,19 +103,36 @@ def push_kernel(user: str, work: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "kaggle")
+    phase = parser.add_mutually_exclusive_group()
+    phase.add_argument("--no-wait", action="store_true")
+    phase.add_argument("--fetch", action="store_true")
     args = parser.parse_args()
-    if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=ROOT).returncode != 0:
-        raise SystemExit("commit first: the job runs the committed source")
+    sent = args.out / "sent.txt"  # the commit the latest job was given
     user = account()
-    with tempfile.TemporaryDirectory() as work:
-        commit = upload_source(user, Path(work))
-        push_kernel(user, Path(work))
+    if args.fetch:
+        if not sent.exists():
+            raise SystemExit("nothing was sent")
+        commit = sent.read_text().strip()
+    else:
+        if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=ROOT).returncode != 0:
+            raise SystemExit("commit first: the job runs the committed source")
+        with tempfile.TemporaryDirectory() as work:
+            commit = upload_source(user, Path(work))
+            push_kernel(user, Path(work))
+        args.out.mkdir(parents=True, exist_ok=True)
+        sent.write_text(commit + "\n")
+        (args.out / "report.json").unlink(missing_ok=True)
+        if args.no_wait:
+            print(f"sent {commit}")
+            return
     while True:
-        time.sleep(60)
         status = kaggle("kernels", "status", f"{user}/{KERNEL}")
         print(status.strip().replace(user, "<user>"), flush=True)
         if not re.search(r"RUNNING|QUEUED", status):
             break
+        if args.fetch:
+            raise SystemExit("not finished yet")
+        time.sleep(60)
     args.out.mkdir(parents=True, exist_ok=True)
     kaggle("kernels", "output", f"{user}/{KERNEL}", "-p", str(args.out), "-o")
     print(f"wrote {args.out}")

@@ -158,8 +158,13 @@ def kernels() -> None:
 def install_vllm() -> None:
     major = int(report["machine"]["cuda_driver"].split(".")[0])
     package = "vllm" if major >= 13 else VLLM_FOR_OLD_DRIVERS
-    run([sys.executable, "-m", "venv", "/tmp/vllm"], "venv")
-    run(["/tmp/vllm/bin/pip", "install", "-q", package], "pip-vllm")
+    # Kaggle's Python cannot bootstrap pip into a new environment (ensurepip
+    # fails there), so this one's pip installs into it from outside.
+    run([sys.executable, "-m", "venv", "--without-pip", "/tmp/vllm"], "venv")
+    run(
+        [sys.executable, "-m", "pip", "--python", "/tmp/vllm/bin/python", "install", "-q", package],
+        "pip-vllm",
+    )
     report["machine"]["vllm"] = run(
         ["/tmp/vllm/bin/python", "-c", "import vllm; print(vllm.__version__)"], "vllm-version"
     ).strip()

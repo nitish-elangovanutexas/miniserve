@@ -9,6 +9,8 @@ a greedy continuation for fixed prompts.
 
 With --dtype float16 (on a GPU) it writes reference_fp16.safetensors instead:
 what Transformers itself computes in FP16, the yardstick for the CUDA backend.
+Eager attention forms query-key products before scaling them, which overflows
+FP16 for some models; SDPA, Transformers' default, is used for those.
 """
 
 import argparse
@@ -88,6 +90,8 @@ def dump(model, prompts: list, eos: list, path: pathlib.Path) -> None:
         prefix = f"p{index}."
         tensors[prefix + "tokens"] = batch[0].cpu().to(torch.int32).contiguous()
         for name, value in capture(model, batch).items():
+            if not torch.isfinite(value).all():
+                raise SystemExit(f"{prefix}{name} is not finite: no use as a reference")
             tensors[prefix + name] = value
         tensors[prefix + "greedy"] = torch.tensor(greedy(model, batch, eos), dtype=torch.int32)
     save_file(tensors, str(path))
@@ -163,12 +167,22 @@ def dump_sampler(path: pathlib.Path) -> None:
 
 def dump_real(directory: pathlib.Path, dtype: str) -> None:
     tokenizer = AutoTokenizer.from_pretrained(directory)
-    model = Qwen2ForCausalLM.from_pretrained(
-        directory, dtype=getattr(torch, dtype), attn_implementation="eager"
-    ).eval()
-    if dtype == "float16":
-        model.to("cuda")
     prompts = [tokenizer(text, add_special_tokens=False).input_ids for text in PROMPTS]
+
+    def load(attention: str):
+        model = Qwen2ForCausalLM.from_pretrained(
+            directory, dtype=getattr(torch, dtype), attn_implementation=attention
+        ).eval()
+        return model.to("cuda") if dtype == "float16" else model
+
+    model = load("eager")
+    if dtype == "float16" and not all(
+        torch.isfinite(capture(model, torch.tensor([ids], device="cuda"))["logits"]).all()
+        for ids in prompts
+    ):
+        print("eager attention overflows in float16; the reference uses sdpa")
+        del model
+        model = load("sdpa")
     eos = model.generation_config.eos_token_id
     eos = eos if isinstance(eos, list) else [eos]
     name = "reference.safetensors" if dtype == "float32" else "reference_fp16.safetensors"
