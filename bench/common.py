@@ -1,0 +1,97 @@
+"""Shared by the benchmark scripts: the machine-wide lock, and a record of the
+machine's state so that a disturbed measurement is never reported as clean."""
+
+import contextlib
+import fcntl
+import os
+import pathlib
+import platform
+import shutil
+import subprocess
+import time
+
+# Other projects on the same machine take this lock around their own benchmarks.
+LOCK_PATH = pathlib.Path(os.environ.get(
+    "MINISERVE_BENCH_LOCK", pathlib.Path.home() / "projects" / ".benchmark.lock"))
+# Above this share of all CPUs in use before or after a measurement, something
+# else was running and the numbers are preliminary.
+MAX_BUSY = 0.10
+
+
+def cpu_busy(seconds: float = 3.0) -> float:
+    """Share of all CPU time spent working over the next `seconds`."""
+    def sample() -> tuple:
+        fields = [int(x) for x in pathlib.Path("/proc/stat").read_text().split("\n")[0].split()[1:]]
+        return fields[3] + fields[4], sum(fields[:8])  # idle + iowait, total
+
+    idle_before, total_before = sample()
+    time.sleep(seconds)
+    idle_after, total_after = sample()
+    return 1.0 - (idle_after - idle_before) / max(1, total_after - total_before)
+
+
+def power_plan() -> str:
+    """The Windows power plan when running under WSL, else unknown."""
+    powercfg = shutil.which("powercfg.exe")
+    if powercfg is None:
+        return "unknown"
+    result = subprocess.run([powercfg, "/getactivescheme"], capture_output=True, text=True,
+                            check=False)
+    text = result.stdout.strip()
+    return text[text.rfind("(") + 1:text.rfind(")")] if "(" in text else "unknown"
+
+
+def environment() -> list:
+    """Markdown bullet points describing the machine and the code measured."""
+    cpu = next((line.split(":", 1)[1].strip()
+                for line in pathlib.Path("/proc/cpuinfo").read_text().splitlines()
+                if line.startswith("model name")), platform.processor())
+
+    def output(*command: str) -> str:
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
+
+    dirty = " (with uncommitted changes)" if output("git", "status", "--porcelain") else ""
+    return [
+        f"- Date: {time.strftime('%Y-%m-%d')}",
+        f"- Code: `{output('git', 'rev-parse', '--short', 'HEAD')}`{dirty}",
+        f"- CPU: {cpu}, {os.cpu_count()} logical CPUs, {platform.system()} {platform.release()}",
+        f"- Compiler: {output('c++', '--version').splitlines()[0]}",
+        f"- Power plan: {power_plan()}",
+    ]
+
+
+class Session:
+    """Collects how busy the machine was around the measurements taken."""
+
+    def __init__(self) -> None:
+        self.busy: list = []
+
+    def check(self) -> float:
+        self.busy.append(cpu_busy())
+        return self.busy[-1]
+
+    @property
+    def preliminary(self) -> bool:
+        return any(b > MAX_BUSY for b in self.busy)
+
+    def note(self) -> str:
+        worst = max(self.busy, default=0.0)
+        if self.preliminary:
+            return (f"**Preliminary:** the machine was busy around these timings "
+                    f"(up to {worst:.0%} of all CPUs in use by other work).")
+        return f"Machine quiet around these timings (at most {worst:.0%} of CPUs busy)."
+
+
+@contextlib.contextmanager
+def timing_session():
+    """Holds the benchmark lock for the duration of a block of measurements."""
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("a") as lock:
+        print(f"waiting for {LOCK_PATH.name}", flush=True)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        session = Session()
+        session.check()
+        try:
+            yield session
+        finally:
+            session.check()
