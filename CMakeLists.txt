@@ -33,6 +33,10 @@ endif()
 add_subdirectory(src)
 add_subdirectory(apps)
 
+if(MINISERVE_FUZZ)
+  add_subdirectory(fuzz)
+endif()
+
 if(MINISERVE_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
