@@ -7,10 +7,12 @@
 #include <algorithm>
 #include <charconv>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <numbers>
 #include <span>
 #include <string>
 #include <string_view>
@@ -163,9 +165,17 @@ void kernel_benchmarks(const Options& options) {
     AlignedVector<float> y(kMlp);
     measure(options, "rms_norm_896", 3.0 * kHidden, "flop",
             [&] { kernels->rms_norm(x.data(), w.data(), 1e-6F, y.data(), kHidden); });
+    // Rope works in place, so each call rotates the previous result. They must be
+    // true rotations: anything that shrinks the values turns them into denormals
+    // within a few thousand calls, and the timing into that of the assists.
     AlignedVector<float> head = random_floats(kHead, 5, 1.0F);
-    const auto cos = random_floats(kHead / 2, 6, 1.0F);
-    const auto sin = random_floats(kHead / 2, 7, 1.0F);
+    const auto angles = random_floats(kHead / 2, 6, std::numbers::pi_v<float>);
+    AlignedVector<float> cos(kHead / 2);
+    AlignedVector<float> sin(kHead / 2);
+    for (std::size_t i = 0; i < kHead / 2; ++i) {
+        cos[i] = std::cos(angles[i]);
+        sin[i] = std::sin(angles[i]);
+    }
     measure(options, "rope_64", 3.0 * kHead, "flop",
             [&] { kernels->rope(head.data(), cos.data(), sin.data(), kHead / 2); });
     measure(options, "silu_mul_4864", static_cast<double>(kMlp), "value",
@@ -176,8 +186,10 @@ void kernel_benchmarks(const Options& options) {
         std::copy_n(x.data(), kContext, scores.data());
         kernels->softmax(scores.data(), kContext);
     });
+    const auto query = random_floats(kHead, 9, 1.0F);
     measure(options, "attention_head_512", 4.0 * kContext * kHead, "flop", [&] {
-        kernels->attention_scores(keys.data(), kContext, kHead, head.data(), 0.125F, scores.data());
+        kernels->attention_scores(keys.data(), kContext, kHead, query.data(), 0.125F,
+                                  scores.data());
         kernels->softmax(scores.data(), kContext);
         std::fill_n(y.data(), kHead, 0.0F);
         kernels->weighted_sum(keys.data(), kContext, kHead, scores.data(), y.data());

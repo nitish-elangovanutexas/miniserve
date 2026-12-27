@@ -37,9 +37,39 @@ BLOCK_TOKENS = [4, 8, 16, 32, 64, 128]
 DEPTH_BLOCKS = [32, 64, 128, 256, 512, 1 << 30]
 
 
+# The older commits' harness fed its rope and attention cases with values that
+# had decayed to denormals. This is the same correction bench/bench.cpp has.
+HARNESS_FIX = [
+    ("""    const auto cos = random_floats(kHead / 2, 6, 1.0F);
+    const auto sin = random_floats(kHead / 2, 7, 1.0F);
+""", """    const auto angles = random_floats(kHead / 2, 6, 3.14159265F);
+    AlignedVector<float> cos(kHead / 2);
+    AlignedVector<float> sin(kHead / 2);
+    for (std::size_t i = 0; i < kHead / 2; ++i) {
+        cos[i] = std::cos(angles[i]);
+        sin[i] = std::sin(angles[i]);
+    }
+    const auto query = random_floats(kHead, 9, 1.0F);
+"""),
+    ("kContext, kHead, head.data(), 0.125F", "kContext, kHead, query.data(), 0.125F"),
+]
+
+
+def fix_harness(source: pathlib.Path) -> None:
+    text = source.read_text()
+    if "std::cos(angles[i])" in text:
+        return
+    for old, new in HARNESS_FIX:
+        if text.count(old) != 1:
+            raise RuntimeError(f"cannot correct the harness in {source}")
+        text = text.replace(old, new)
+    source.write_text("#include <cmath>\n" + text)
+
+
 def build(commit: str, directory: pathlib.Path) -> pathlib.Path:
     subprocess.run(["git", "worktree", "add", "-q", "--detach", str(directory), commit],
                    cwd=ROOT, check=True)
+    fix_harness(directory / "bench" / "bench.cpp")
     for command in (["cmake", "--preset", "release", "-DMINISERVE_BUILD_TESTS=OFF"],
                     ["cmake", "--build", "--preset", "release", "--target", "miniserve-bench"]):
         subprocess.run(command, cwd=directory, check=True, capture_output=True)
