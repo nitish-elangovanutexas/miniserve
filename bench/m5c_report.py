@@ -79,7 +79,10 @@ def render(report: dict) -> str:
              f"- Code: `{report['commit'][:7]}`",
              f"- GPU (name, driver, memory): {machine['gpu']}",
              f"- CUDA the driver supports: {machine['cuda_driver']}; compiler: {machine['nvcc']}",
-             f"- vLLM: {machine.get('vllm', 'not installed')}", ""]
+             f"- vLLM: {machine.get('vllm', 'not installed')}",
+             *(f"- {key}: {value}" for key, value in machine.items()
+               if key.startswith("vllm model code")),
+             ""]
 
     failed = {name: text for name, text in report["steps"].items() if text != "ok"}
     if failed:

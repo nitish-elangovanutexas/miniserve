@@ -253,13 +253,24 @@ def stop(process: subprocess.Popen) -> None:
     process.wait()
 
 
+def serving_directory(name: str) -> Path:
+    """The model's files without the parity references beside them: vLLM loads
+    every .safetensors file in the directory it is given."""
+    directory = MODELS / "serving" / name
+    directory.mkdir(parents=True, exist_ok=True)
+    for file in (MODELS / name).iterdir():
+        if not file.name.startswith("reference") and not (directory / file.name).exists():
+            (directory / file.name).symlink_to(file)
+    return directory
+
+
 def serve(system: str, name: str, rate: float) -> None:
     """One Poisson workload against one server, both on the first GPU."""
     sys.path.insert(0, str(SOURCE / "bench"))
     import load
 
     port = 8000
-    model = str(MODELS / name)
+    model = str(serving_directory(name))
     command = {
         "miniserve": [
             "build/release/apps/miniserve-server",
@@ -312,6 +323,12 @@ def serve(system: str, name: str, rate: float) -> None:
         )
         try:
             wait_healthy(url, process)
+            if system == "vllm":  # it quietly falls back when its own model code fails
+                started = (WORK / f"server-{system}-{name}-{rate}.log").read_text()
+                fell_back = "TransformersForCausalLM" in started
+                report["machine"][f"vllm model code for {name}"] = (
+                    "Transformers fallback" if fell_back else "vLLM's own"
+                )
             for _ in range(REPEATS):
                 runs.append(summary(load.run(url, "m", specs)))
         finally:
