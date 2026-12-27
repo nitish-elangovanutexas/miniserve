@@ -1,0 +1,104 @@
+# miniserve
+
+A from-scratch LLM inference engine in C++20 that serves many users from one
+machine: its own model loader, tokenizer, SIMD kernels, quantization, paged KV
+cache, continuous-batching scheduler, speculative decoding and
+OpenAI-compatible HTTP server. It runs Qwen2.5-Instruct models and uses no
+third-party libraries at run time.
+
+## Quick start
+
+Linux on x86-64. On Ubuntu 24.04:
+
+```sh
+sudo apt install g++ cmake ninja-build python3 git ca-certificates
+
+cmake --preset release -DMINISERVE_BUILD_TESTS=OFF
+cmake --build --preset release
+
+# About 1 GB, pinned by revision and SHA-256, into ~/models/miniserve.
+python3 tools/download_model.py qwen2.5-0.5b-instruct
+
+build/release/apps/miniserve-cli \
+  --model ~/models/miniserve/qwen2.5-0.5b-instruct \
+  --prompt "Explain in two sentences why the sky is blue."
+```
+
+Serve it, and talk to it with any OpenAI client:
+
+```sh
+build/release/apps/miniserve-server --model ~/models/miniserve/qwen2.5-0.5b-instruct
+
+curl http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/json' -d '{
+  "model": "qwen2.5-0.5b-instruct",
+  "messages": [{"role": "user", "content": "Name three primes."}],
+  "stream": true
+}'
+```
+
+The server offers `/v1/chat/completions`, `/v1/completions`, `/v1/models`,
+`/health` and `/metrics` (Prometheus). Run a program without arguments to
+list its options.
+
+Quantize, or decode speculatively with the 0.5B drafting for the 1.5B:
+
+```sh
+build/release/apps/miniserve-quantize --model ~/models/miniserve/qwen2.5-0.5b-instruct \
+  --out ~/models/miniserve/quantized/0.5b-int8 --format int8
+
+python3 tools/download_model.py qwen2.5-1.5b-instruct
+build/release/apps/miniserve-server \
+  --model ~/models/miniserve/qwen2.5-1.5b-instruct \
+  --draft-model ~/models/miniserve/qwen2.5-0.5b-instruct
+```
+
+## Architecture
+
+```mermaid
+flowchart TD
+    client[OpenAI clients] <-->|HTTP and SSE| io[I/O thread: epoll server]
+    io <-->|queues and eventfd| engine[Engine thread: tokenizer, detokenizer, stop strings]
+    engine --> sched[Scheduler: continuous batching, fairness, preemption, speculation]
+    sched --> cache[KV cache: paged blocks, shared prefixes]
+    sched --> backend{{Backend: the forward pass}}
+    backend --> cpu[CPU: scalar, AVX2, AVX-VNNI; FP32, int8, int4]
+    backend --> cuda[CUDA: FP16]
+    loader[safetensors loader] --> backend
+```
+
+[DESIGN.md](DESIGN.md) explains the choices, their costs and the hardest bugs.
+
+## What is checked
+
+- **Against Hugging Face Transformers:** every layer's output, the logits and 64
+  greedy tokens, on tiny random models and on both real ones. Tokenizer ids
+  match the reference `tokenizers` library on 287 MB of text
+  ([m1.md](bench/results/m1.md)).
+- **Determinism:** on one backend and instruction set the logits of a request
+  are bit-identical whatever else shares the batch, the thread count, how its
+  prompt is chunked, whether it reused a cached prefix or was preempted.
+- ASan, UBSan and TSan in CI, fuzzers for every parser, property tests for the
+  cache and the scheduler, and planted bugs that the tests must catch.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
+.venv/bin/python tools/dump_reference.py --tiny tests/data/generated
+cmake --preset release && cmake --build --preset release && ctest --preset release
+```
+
+## Results
+
+Measured numbers are written by scripts into [bench/results/](bench/results/).
+
+## Limits
+
+- Only Qwen2 models, only the two tested sizes; no other architectures or
+  checkpoint formats.
+- One machine, one model (plus its draft) per server. No multi-GPU.
+- The server speaks plain HTTP/1.1 with no authentication or TLS. It binds
+  localhost unless told otherwise; put a proxy in front of it.
+- No tool calling, `n > 1` or log probabilities; such requests get a 400.
+- x86-64 with AVX2 is what has been optimized. Without AVX2 the scalar
+  reference kernels run, far more slowly. There is no AVX-512 path.
+- The CUDA backend does not support quantized models. CI has no GPU, so its
+  tests are run by hand.
