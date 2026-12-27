@@ -16,8 +16,13 @@ clang_tidy="${CLANG_TIDY:-clang-tidy}"
 ruff="${RUFF:-${venv:+$venv/}ruff}"
 mypy="${MYPY:-${venv:+$venv/}mypy}"
 
-sources=$(git ls-files --cached --others --exclude-standard '*.cpp' '*.hpp')
+sources=$(git ls-files --cached --others --exclude-standard '*.cpp' '*.hpp' '*.cu')
 units=$(git ls-files --cached --others --exclude-standard '*.cpp' | grep -v '^fuzz/')
+# The CUDA sources need the toolkit's headers: analyzed only in a CUDA build.
+if ! grep -q cuda_backend.cpp "$build/compile_commands.json"; then
+    units=$(echo "$units" | grep -v -e '^src/cuda/' -e '^tests/cuda/' -e 'cuda_bench.cpp')
+    echo "== note: CUDA sources are not analyzed; run tools/lint.sh on a CUDA build"
+fi
 
 echo "== clang-format ($("$clang_format" --version))"
 # shellcheck disable=SC2086

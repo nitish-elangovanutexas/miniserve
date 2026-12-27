@@ -124,3 +124,11 @@ set_tests_properties(parity.tokenizer_cases PROPERTIES
 # Run by hand (or CI) on the files from tools/tokenizer_corpus.py.
 add_executable(tokenizer_parity parity/tokenizer_parity.cpp)
 target_link_libraries(tokenizer_parity PRIVATE miniserve miniserve_options)
+
+if(MINISERVE_CUDA)
+  # Needs a GPU to run.
+  add_executable(cuda_tests cuda/cuda_backend_test.cpp)
+  target_link_libraries(cuda_tests PRIVATE
+    miniserve_cuda miniserve_test_support miniserve_options GTest::gtest_main)
+  gtest_discover_tests(cuda_tests PROPERTIES LABELS cuda DISCOVERY_MODE PRE_TEST)
+endif()

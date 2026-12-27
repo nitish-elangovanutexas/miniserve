@@ -9,9 +9,8 @@
 #include <string_view>
 #include <thread>
 
+#include "make_backend.hpp"
 #include "miniserve/core/error.hpp"
-#include "miniserve/loader/model_file.hpp"
-#include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/generate.hpp"
 #include "miniserve/tokenizer/tokenizer.hpp"
 
@@ -29,13 +28,15 @@ constexpr std::string_view kUsage =
     "  --top-p X                (default 1, off)\n"
     "  --repetition-penalty X   (default 1, off)\n"
     "  --seed N                 (default 0)\n"
-    "  --kernels NAME           scalar or avx2 (default: fastest available)\n"
+    "  --backend NAME           cpu or cuda (default cpu)\n"
+    "  --kernels NAME           CPU: scalar, avx2 or vnni (default: fastest available)\n"
     "  --threads N              (default: one per logical CPU)\n";
 
 struct Options {
     std::string model;
     std::string prompt;
     bool raw = false;
+    std::string backend = "cpu";
     std::string kernels;
     std::size_t threads = 0;
     miniserve::GenerateOptions generate;
@@ -69,6 +70,8 @@ Options parse_options(int argc, char** argv) {
             options.model = value;
         } else if (flag == "--threads") {
             options.threads = parse_number<std::size_t>(flag, value);
+        } else if (flag == "--backend") {
+            options.backend = value;
         } else if (flag == "--kernels") {
             options.kernels = value;
         } else if (flag == "--prompt") {
@@ -105,11 +108,11 @@ void run(const Options& options) {
         miniserve::Tokenizer::from_file(options.model + "/tokenizer.json");
     miniserve::ThreadPool pool(
         options.threads != 0 ? options.threads : std::max(1U, std::thread::hardware_concurrency()));
-    auto kernels = miniserve::make_kernels(options.kernels, {.pool = &pool});
-    const std::string kernel_name(kernels->name());
-    miniserve::CpuBackend backend(miniserve::ModelFile(options.model), std::move(kernels));
-    std::fprintf(stderr, "loaded in %.1f s (%s kernels, %zu threads)\n", seconds_since(load_start),
-                 kernel_name.c_str(), pool.size());
+    const auto loaded =
+        miniserve::apps::make_backend(options.backend, options.model, options.kernels, &pool);
+    miniserve::Backend& backend = *loaded.backend;
+    std::fprintf(stderr, "loaded in %.1f s (%s, %zu threads)\n", seconds_since(load_start),
+                 loaded.description.c_str(), pool.size());
 
     std::string text = options.prompt;
     if (!options.raw) {

@@ -11,6 +11,7 @@ add_library(miniserve STATIC
   loader/model_file.cpp
   loader/safetensors.cpp
   loader/safetensors_writer.cpp
+  model/batch.cpp
   model/cpu_backend.cpp
   model/generate.cpp
   model/sampler.cpp
@@ -36,3 +37,13 @@ endif()
 target_include_directories(miniserve PUBLIC ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(miniserve PRIVATE miniserve_options)
 target_link_libraries(miniserve PUBLIC Threads::Threads)
+
+if(MINISERVE_CUDA)
+  # Its own library, so that nothing else needs the CUDA toolkit.
+  find_package(CUDAToolkit REQUIRED)
+  add_library(miniserve_cuda STATIC cuda/cuda_backend.cpp cuda/kernels.cu)
+  set_target_properties(miniserve_cuda PROPERTIES CUDA_STANDARD 17 CUDA_STANDARD_REQUIRED ON)
+  target_link_libraries(miniserve_cuda
+    PUBLIC miniserve CUDA::cudart PRIVATE miniserve_options)
+  target_compile_definitions(miniserve_cuda INTERFACE MINISERVE_HAS_CUDA)
+endif()

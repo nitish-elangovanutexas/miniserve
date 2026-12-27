@@ -9,3 +9,8 @@ target_link_libraries(miniserve-eval PRIVATE miniserve miniserve_options)
 
 add_executable(miniserve-server miniserve_server.cpp)
 target_link_libraries(miniserve-server PRIVATE miniserve miniserve_options)
+
+if(MINISERVE_CUDA)
+  target_link_libraries(miniserve-cli PRIVATE miniserve_cuda)
+  target_link_libraries(miniserve-server PRIVATE miniserve_cuda)
+endif()

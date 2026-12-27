@@ -2,7 +2,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <span>
+#include <string_view>
 
 #include "miniserve/loader/config.hpp"
 
@@ -19,6 +21,11 @@ struct SequenceBatch {
     std::span<const TokenId> tokens;
     std::size_t logit_rows = 0;  // how many trailing positions need logits
 };
+
+/// Observes intermediate activations, for comparison against a reference.
+/// `data` holds one row per token of the batch.
+using TraceSink =
+    std::function<void(std::string_view name, std::size_t layer, std::span<const float> data)>;
 
 /// Runs the model. The backend owns the key/value memory, divided into blocks;
 /// which sequence uses which block is decided by the caller, so that the same
@@ -40,6 +47,12 @@ public:
     /// Writes one row of vocab_size logits per requested position, in batch
     /// order. `logits` must hold exactly the sum of logit_rows rows.
     virtual void forward(std::span<const SequenceBatch> batch, std::span<float> logits) = 0;
+
+    /// Reports activations during forward. A backend without this reports
+    /// nothing.
+    // By value because the overrides keep it.
+    // NOLINTNEXTLINE(performance-unnecessary-value-param)
+    virtual void set_trace(TraceSink /*sink*/) {}
 };
 
 }  // namespace miniserve

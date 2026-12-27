@@ -6,14 +6,13 @@
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
 
+#include "make_backend.hpp"
 #include "miniserve/core/error.hpp"
 #include "miniserve/loader/model_file.hpp"
-#include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/server/engine.hpp"
 #include "miniserve/server/server.hpp"
 #include "miniserve/tokenizer/tokenizer.hpp"
@@ -28,7 +27,8 @@ constexpr std::string_view kUsage =
     "  --host ADDRESS         IPv4 address to listen on (default 127.0.0.1)\n"
     "  --port N               0 picks a free one (default 8000)\n"
     "  --model-name NAME      name requests must use (default: the directory's)\n"
-    "  --kernels NAME         scalar, avx2 or vnni (default: fastest available)\n"
+    "  --backend NAME         cpu or cuda (default cpu)\n"
+    "  --kernels NAME         CPU: scalar, avx2 or vnni (default: fastest available)\n"
     "  --threads N            (default: one per logical CPU)\n"
     "  --kv-blocks N          KV pool size in blocks (default 512)\n"
     "  --block-tokens N       tokens per block (default 16)\n"
@@ -45,6 +45,7 @@ constexpr std::string_view kUsage =
 struct Options {
     std::string model;
     std::string draft_model;
+    std::string backend = "cpu";
     std::string kernels;
     std::size_t threads = 0;
     miniserve::SchedulerOptions scheduler;
@@ -90,6 +91,8 @@ Options parse_options(int argc, char** argv) {
         } else if (flag == "--model-name") {
             options.server.model_name = value;
             options.named = true;
+        } else if (flag == "--backend") {
+            options.backend = value;
         } else if (flag == "--kernels") {
             options.kernels = value;
         } else if (flag == "--threads") {
@@ -138,24 +141,23 @@ void run(const Options& options) {
         miniserve::Tokenizer::from_file(options.model + "/tokenizer.json");
     miniserve::ThreadPool pool(
         options.threads != 0 ? options.threads : std::max(1U, std::thread::hardware_concurrency()));
-    auto kernels = miniserve::make_kernels(options.kernels, {.pool = &pool});
-    const std::string kernel_name(kernels->name());
-    miniserve::CpuBackend backend(miniserve::ModelFile(options.model), std::move(kernels));
-    std::optional<miniserve::CpuBackend> draft;
+    const auto target =
+        miniserve::apps::make_backend(options.backend, options.model, options.kernels, &pool);
+    miniserve::apps::LoadedBackend draft;
     if (!options.draft_model.empty()) {
-        draft.emplace(miniserve::ModelFile(options.draft_model),
-                      miniserve::make_kernels(options.kernels, {.pool = &pool}));
+        draft = miniserve::apps::make_backend(options.backend, options.draft_model, options.kernels,
+                                              &pool);
     }
-    miniserve::server::Engine engine(backend, tokenizer, options.scheduler, {},
-                                     draft ? &*draft : nullptr);
+    miniserve::server::Engine engine(*target.backend, tokenizer, options.scheduler, {},
+                                     draft.backend.get());
     miniserve::server::Server server(engine, options.server);
 
     running_server = &server;
     std::signal(SIGINT, stop_server);
     std::signal(SIGTERM, stop_server);
-    std::fprintf(stderr, "listening on http://%s:%u (model %s, %s kernels, %zu threads)\n",
+    std::fprintf(stderr, "listening on http://%s:%u (model %s, %s, %zu threads)\n",
                  options.server.host.c_str(), static_cast<unsigned>(server.port()),
-                 options.server.model_name.c_str(), kernel_name.c_str(), pool.size());
+                 options.server.model_name.c_str(), target.description.c_str(), pool.size());
     server.run();
     running_server = nullptr;
     std::fprintf(stderr, "stopped\n");

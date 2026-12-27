@@ -133,7 +133,7 @@ void CpuBackend::store_and_rotate(std::span<const SequenceBatch> batch, std::siz
     const std::size_t half = dim / 2;
     const std::size_t kv = config_.kv_dim();
     for (std::size_t r = 0; r < rows_.size(); ++r) {
-        const Row& row = rows_[r];
+        const BatchRow& row = rows_[r];
         const float* cos = rope_cos_.data() + r * half;
         const float* sin = rope_sin_.data() + r * half;
         for (std::size_t h = 0; h < config_.num_heads; ++h) {
@@ -167,7 +167,7 @@ void CpuBackend::attention(std::span<const SequenceBatch> batch, std::size_t lay
         for (std::size_t task = begin; task < end; ++task) {
             const std::size_t r = task / heads;
             const std::size_t h = task % heads;
-            const Row& row = rows_[r];
+            const BatchRow& row = rows_[r];
             const std::span<const BlockId> blocks = batch[row.sequence].blocks;
             const std::size_t length = row.position + 1;
             scores.resize(length);
@@ -197,59 +197,17 @@ void CpuBackend::forward(std::span<const SequenceBatch> batch, std::span<float> 
     const std::size_t kv = config_.kv_dim();
     const std::size_t dim = config_.head_dim();
     const std::size_t half = dim / 2;
-    const std::size_t vocab = config_.vocab_size;
 
-    // Validate everything before touching the cache.
-    if (block_tokens_ == 0) {
-        bad_argument("reset_kv has not been called");
-    }
-    rows_.clear();
-    std::size_t logit_rows = 0;
-    for (std::size_t s = 0; s < batch.size(); ++s) {
-        const SequenceBatch& seq = batch[s];
-        const std::size_t end = seq.start + seq.tokens.size();
-        if (end < seq.start || end > config_.max_position_embeddings) {
-            bad_argument("sequence longer than the model supports");
-        }
-        if (end > seq.blocks.size() * block_tokens_) {
-            bad_argument("sequence has too few KV blocks");
-        }
-        if (std::any_of(seq.blocks.begin(), seq.blocks.end(),
-                        [this](BlockId b) { return b >= num_blocks_; })) {
-            bad_argument("block id out of range");
-        }
-        if (seq.logit_rows > seq.tokens.size()) {
-            bad_argument("more logit rows than tokens");
-        }
-        for (std::size_t i = 0; i < seq.tokens.size(); ++i) {
-            const TokenId token = seq.tokens[i];
-            if (token < 0 || static_cast<std::size_t>(token) >= vocab) {
-                bad_argument("token id out of range");
-            }
-            rows_.push_back({s, seq.start + i, token});
-        }
-        logit_rows += seq.logit_rows;
-    }
-    if (logits.size() != logit_rows * vocab) {
-        bad_argument("logits buffer has the wrong size");
-    }
+    // Validates everything before the cache is touched.
+    const std::size_t logit_rows =
+        flatten_batch(batch, config_, block_tokens_, num_blocks_, logits.size(), rows_);
     const std::size_t n = rows_.size();
     if (n == 0) {
         return;
     }
-
     rope_cos_.resize(n * half);
     rope_sin_.resize(n * half);
-    for (std::size_t i = 0; i < half; ++i) {
-        const float inverse_frequency =
-            1.0F /
-            std::pow(config_.rope_theta, static_cast<float>(2 * i) / static_cast<float>(dim));
-        for (std::size_t r = 0; r < n; ++r) {
-            const float angle = static_cast<float>(rows_[r].position) * inverse_frequency;
-            rope_cos_[r * half + i] = std::cos(angle);
-            rope_sin_[r * half + i] = std::sin(angle);
-        }
-    }
+    rotary_tables(rows_, config_, rope_cos_, rope_sin_);
 
     AlignedVector<float> x(n * hidden);
     for (std::size_t r = 0; r < n; ++r) {

@@ -18,11 +18,15 @@
 #include <string_view>
 #include <vector>
 
+#include "measure.hpp"
 #include "miniserve/core/aligned.hpp"
 #include "miniserve/core/error.hpp"
 #include "miniserve/loader/model_file.hpp"
 #include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/sampler.hpp"
+#ifdef MINISERVE_HAS_CUDA
+#include "miniserve/cuda/cuda_backend.hpp"
+#endif
 #include "miniserve/quant/quantized.hpp"
 #include "miniserve/runtime/thread_pool.hpp"
 
@@ -34,64 +38,19 @@ using miniserve::Error;
 using miniserve::ErrorCode;
 using miniserve::SequenceBatch;
 using miniserve::TokenId;
+using miniserve::bench::measure;
 
-struct Options {
+struct Options : miniserve::bench::MeasureOptions {
     std::string mode;
     std::string model;
-    std::string filter;
+    std::string backend = "cpu";
+    std::string matmul = "tensor";  // CUDA only
     std::string kernels;
     miniserve::KernelOptions tuning;
     std::size_t threads = 1;
     bool static_schedule = false;
     std::size_t block_tokens = 16;
-    double min_seconds = 0.2;  // per sample
-    int samples = 5;
 };
-
-double now() {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-        .count();
-}
-
-// Calls `work` in samples of at least min_seconds and prints the median, the
-// fastest and the slowest time of one call. `units` is what one call processes
-// (floating-point operations or tokens), for a rate.
-void measure(const Options& options, const std::string& name, double units, const std::string& unit,
-             const std::function<void()>& work) {
-    if (name.find(options.filter) == std::string::npos) {
-        return;
-    }
-    work();  // warm the caches and fault in the pages
-    std::size_t calls = 1;
-    while (true) {
-        const double start = now();
-        for (std::size_t i = 0; i < calls; ++i) {
-            work();
-        }
-        const double elapsed = now() - start;
-        if (elapsed >= options.min_seconds) {
-            break;
-        }
-        calls = elapsed <= 0 ? calls * 16
-                             : static_cast<std::size_t>(static_cast<double>(calls) *
-                                                        options.min_seconds / elapsed * 1.2) +
-                                   1;
-    }
-    std::vector<double> times;
-    for (int sample = 0; sample < options.samples; ++sample) {
-        const double start = now();
-        for (std::size_t i = 0; i < calls; ++i) {
-            work();
-        }
-        times.push_back((now() - start) / static_cast<double>(calls));
-    }
-    std::sort(times.begin(), times.end());
-    std::printf(
-        "{\"name\": \"%s\", \"seconds\": %.9g, \"min\": %.9g, \"max\": %.9g, "
-        "\"units\": %.9g, \"unit\": \"%s\"}\n",
-        name.c_str(), times[times.size() / 2], times.front(), times.back(), units, unit.c_str());
-    std::fflush(stdout);
-}
 
 AlignedVector<float> random_floats(std::size_t n, std::uint64_t seed, float scale) {
     miniserve::Rng rng(seed);
@@ -205,12 +164,34 @@ std::unique_ptr<miniserve::ThreadPool> make_pool(Options& options) {
     return pool;
 }
 
+std::unique_ptr<miniserve::Backend> model_backend(const Options& options) {
+    if (options.backend == "cpu") {
+        return std::make_unique<miniserve::CpuBackend>(
+            miniserve::ModelFile(options.model),
+            miniserve::make_kernels(options.kernels, options.tuning));
+    }
+#ifdef MINISERVE_HAS_CUDA
+    if (options.backend == "cuda") {
+        miniserve::CudaOptions cuda;
+        if (options.matmul == "naive") {
+            cuda.matmul = miniserve::CudaMatmul::kNaive;
+        } else if (options.matmul == "tiled") {
+            cuda.matmul = miniserve::CudaMatmul::kTiled;
+        } else if (options.matmul != "tensor") {
+            throw Error(ErrorCode::invalid_argument, "--matmul is naive, tiled or tensor");
+        }
+        return miniserve::make_cuda_backend(miniserve::ModelFile(options.model), cuda);
+    }
+#endif
+    throw Error(ErrorCode::invalid_argument, "unknown --backend " + options.backend);
+}
+
 void model_benchmarks(const Options& options) {
     if (options.model.empty()) {
         throw Error(ErrorCode::invalid_argument, "model benchmarks need --model");
     }
-    miniserve::CpuBackend backend(miniserve::ModelFile(options.model),
-                                  miniserve::make_kernels(options.kernels, options.tuning));
+    const auto loaded = model_backend(options);
+    miniserve::Backend& backend = *loaded;
     const std::size_t vocab = backend.config().vocab_size;
     constexpr std::size_t kPrompt = 64;
     constexpr std::size_t kBatch = 8;
@@ -273,6 +254,10 @@ Options parse(std::span<char*> args) {
         };
         if (flag == "--model") {
             options.model = value;
+        } else if (flag == "--backend") {
+            options.backend = value;
+        } else if (flag == "--matmul") {
+            options.matmul = value;
         } else if (flag == "--kernels") {
             options.kernels = value;
         } else if (flag == "--threads") {
