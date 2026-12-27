@@ -26,10 +26,17 @@ def table(header: list, rows: list) -> list:
 
 
 def matmul_rows(records: dict) -> list:
-    shapes = dict.fromkeys(name.rsplit("_", 1)[0] for name in records)
+    shapes = dict.fromkeys(
+        name.rsplit("_", 1)[0] for name in records if name.rsplit("_", 1)[1] in MATMULS)
     return [[shape, *(f"{rate(records[f'{shape}_{m}']) / 1e9:.0f}"
                       if f"{shape}_{m}" in records else "-" for m in MATMULS)]
             for shape in shapes]
+
+
+def other_rows(records: dict) -> list:
+    """The kernels that are not the matrix multiply."""
+    return [[name, f"{record['seconds'] * 1e6:.1f}", f"{rate(record) / 1e9:.2f}"]
+            for name, record in records.items() if name.rsplit("_", 1)[1] not in MATMULS]
 
 
 def model_rows(results: dict) -> list:
@@ -89,6 +96,11 @@ def render(report: dict) -> str:
     if "matmul" in results:
         lines += ["", "## Matrix multiply, GFLOP/s", ""]
         lines += table(["Shape", *MATMULS], matmul_rows(results["matmul"]))
+        lines += ["", "## Other kernels", "",
+                  "One layer's work at the 0.5B's shapes; the attention ones with 512 tokens of "
+                  "history.", ""]
+        lines += table(["Kernel and rows", "Time per call, us", "Billion values/s"],
+                       other_rows(results["matmul"]))
     lines += ["", "## Forward pass, tokens/s", ""]
     lines += table(["Model", "Matmul", "Prefill (64)", "Decode, 1 sequence",
                     "Decode, 8 sequences"], model_rows(results))
