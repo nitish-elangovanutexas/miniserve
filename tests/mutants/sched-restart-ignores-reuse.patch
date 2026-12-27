@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -161,7 +161,7 @@
+         state.draft_computed = draft_reused;
+     }
+     state.sequence = sequence;
+-    state.computed = reused;
++    static_cast<void>(reused);
+     prefix_lookup_tokens_ += state.tokens.size();
+     prefix_reused_tokens_ += reused;
+     return true;

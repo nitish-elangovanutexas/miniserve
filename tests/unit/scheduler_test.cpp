@@ -53,6 +53,7 @@ struct Outcome {
     std::vector<TokenId> tokens;
     Finish finish = Finish::kNone;
     std::size_t first_step = 0;  // the step that produced the first token
+    std::size_t last_step = 0;   // and the last
 };
 
 // Steps until idle, collecting each request's output.
@@ -67,6 +68,7 @@ std::map<RequestId, Outcome> drain(Scheduler& scheduler, std::size_t limit = 100
                     outcome.first_step = step;
                 }
                 outcome.tokens.push_back(*event.token);
+                outcome.last_step = step;
             }
             outcome.finish = event.finish;
         }
@@ -115,6 +117,7 @@ TEST(Scheduler, LongPromptsDoNotStallDecodes) {
     FakeBackend backend;
     SchedulerOptions options = small_options();
     options.num_blocks = 128;
+    options.prefill_chunk = options.step_tokens;  // a prompt could take a whole step
     Scheduler scheduler(backend, options);
     const RequestId decoding = submit(scheduler, request_of(prompt_of(4, 1), 40));
     scheduler.step(0);
@@ -143,6 +146,8 @@ TEST(Scheduler, PreemptsTheYoungestAndStillGetsItRight) {
     const RequestId c = submit(scheduler, request_of(third, 24));
     const auto got = drain(scheduler);
     EXPECT_GT(scheduler.stats().preemptions, 0U);
+    // The oldest is never the one to give way: a token every step, start to end.
+    EXPECT_EQ(got.at(a).last_step - got.at(a).first_step, 23U);
     EXPECT_EQ(got.at(a).tokens, greedy_continuation(first, 24, true).tokens);
     EXPECT_EQ(got.at(b).tokens, greedy_continuation(second, 24, true).tokens);
     EXPECT_EQ(got.at(c).tokens, greedy_continuation(third, 24, true).tokens);
