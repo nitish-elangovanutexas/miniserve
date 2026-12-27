@@ -71,7 +71,6 @@ def parity_line(output: str) -> re.Match:
 
 
 def parity() -> list:
-    run([PYTHON, "tools/dump_reference.py", "--tiny", "tests/data/generated"])
     run([PYTHON, "tools/dump_reference.py", "--model", str(MODEL)])
     spread_text = run([PYTHON, "tools/measure_reference_spread.py", "--model", str(MODEL)])
     # The JSON object is printed after any progress bars.
@@ -212,6 +211,8 @@ def main() -> None:
         ("Planted bugs", mutants),
     ]
     # Timed sections run first, before the long ones heat the machine up.
+    # The tests need the reference fixtures, so a fresh checkout makes them first.
+    run([PYTHON, "tools/dump_reference.py", "--tiny", "tests/data/generated"])
     run(["cmake", "--preset", "release"])
     run(["cmake", "--build", "--preset", "release"])
     results = {generation: generation(), tokenizer: tokenizer()}
