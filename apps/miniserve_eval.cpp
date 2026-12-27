@@ -1,11 +1,16 @@
 // Compares a quantized model with its original on a text: perplexity of both,
 // KL divergence, top-1 agreement, and how long greedy continuations stay the
 // same. Prints one JSON object.
+//
+// Only one of the two models is loaded at a time, so that a pair of FP32 models
+// does not have to fit in memory together: the original's logits wait in a
+// temporary file.
 
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
 #include <fstream>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -109,27 +114,79 @@ std::string read_prefix(const std::string& path, std::size_t max_bytes) {
     return text;
 }
 
-// Scores every position of one window that has a following token.
-void score_window(miniserve::Backend& reference, miniserve::Backend& model,
-                  std::span<const TokenId> window, miniserve::QualityMeter& meter) {
-    constexpr std::size_t kChunk = 32;  // bounds the logits held at once
-    const std::size_t vocab = reference.config().vocab_size;
+constexpr std::size_t kChunk = 32;  // positions per forward call
+
+// The original's logits, written once and read back in the same order.
+class LogitFile {
+public:
+    LogitFile() : file_(std::tmpfile(), &std::fclose) {
+        if (!file_) {
+            throw Error(ErrorCode::io, "cannot create a temporary file");
+        }
+    }
+    void write(std::span<const float> values) {
+        if (std::fwrite(values.data(), sizeof(float), values.size(), file_.get()) !=
+            values.size()) {
+            throw Error(ErrorCode::io, "cannot write the temporary file");
+        }
+    }
+    void rewind() {
+        if (std::fseek(file_.get(), 0, SEEK_SET) != 0) {
+            throw Error(ErrorCode::io, "cannot rewind the temporary file");
+        }
+    }
+    void read(std::span<float> values) {
+        if (std::fread(values.data(), sizeof(float), values.size(), file_.get()) != values.size()) {
+            throw Error(ErrorCode::io, "cannot read the temporary file");
+        }
+    }
+
+private:
+    std::unique_ptr<std::FILE, int (*)(std::FILE*)> file_;
+};
+
+// Runs one window and hands each chunk's logits to `use(start, logits)`. Every
+// position that has a following token is scored.
+template <typename Use>
+void run_window(miniserve::Backend& backend, std::span<const TokenId> window, const Use& use) {
+    const std::size_t vocab = backend.config().vocab_size;
     const std::size_t positions = window.size() - 1;
     const std::vector<miniserve::BlockId> blocks = {0};
-    reference.reset_kv(1, positions);
-    model.reset_kv(1, positions);
-    std::vector<float> want(kChunk * vocab);
-    std::vector<float> got(kChunk * vocab);
+    backend.reset_kv(1, positions);
+    std::vector<float> logits(kChunk * vocab);
     for (std::size_t start = 0; start < positions; start += kChunk) {
         const std::size_t n = std::min(kChunk, positions - start);
         const miniserve::SequenceBatch batch{blocks, start, window.subspan(start, n), n};
-        reference.forward({&batch, 1}, std::span(want).first(n * vocab));
-        model.forward({&batch, 1}, std::span(got).first(n * vocab));
-        for (std::size_t i = 0; i < n; ++i) {
-            meter.add(std::span(want).subspan(i * vocab, vocab),
-                      std::span(got).subspan(i * vocab, vocab), window[start + i + 1]);
+        backend.forward({&batch, 1}, std::span(logits).first(n * vocab));
+        use(start, std::span(logits).first(n * vocab));
+    }
+}
+
+// The windows of the scored text that have at least one position to score.
+std::vector<std::span<const TokenId>> windows_of(std::span<const TokenId> tokens,
+                                                 std::size_t size) {
+    std::vector<std::span<const TokenId>> windows;
+    for (std::size_t start = 0; start + 1 < tokens.size(); start += size) {
+        const std::size_t n = std::min(size, tokens.size() - start);
+        if (n >= 2) {
+            windows.push_back(tokens.subspan(start, n));
         }
     }
+    return windows;
+}
+
+// Prompts spread evenly over the scored text.
+std::vector<std::span<const TokenId>> prompts_of(std::span<const TokenId> tokens,
+                                                 const Options& options) {
+    std::vector<std::span<const TokenId>> prompts;
+    for (std::size_t i = 0; i < options.prompts; ++i) {
+        const std::size_t start = i * (tokens.size() / std::max<std::size_t>(1, options.prompts));
+        if (start + options.prompt_tokens > tokens.size()) {
+            break;
+        }
+        prompts.push_back(tokens.subspan(start, options.prompt_tokens));
+    }
+    return prompts;
 }
 
 }  // namespace
@@ -150,45 +207,59 @@ int main(int argc, char** argv) {
         tokens.resize(std::min(tokens.size(), options.max_tokens));
 
         miniserve::ThreadPool pool(options.threads);
-        miniserve::CpuBackend reference(miniserve::ModelFile(options.reference),
-                                        miniserve::make_kernels({}, {.pool = &pool}));
-        miniserve::CpuBackend model(miniserve::ModelFile(options.model),
-                                    miniserve::make_kernels({}, {.pool = &pool}),
-                                    {.dequantize_weights = options.dequantize != 0});
-
-        miniserve::QualityMeter meter;
-        for (std::size_t start = 0; start + 1 < tokens.size(); start += options.window) {
-            const std::size_t n = std::min(options.window, tokens.size() - start);
-            if (n >= 2) {
-                score_window(reference, model, std::span(tokens).subspan(start, n), meter);
-                std::fprintf(stderr, "scored %zu tokens\n", meter.tokens());
-            }
-        }
-
-        // Prompts spread evenly over the scored text.
-        std::size_t compared = 0;
-        std::size_t identical = 0;
-        std::size_t common = 0;
+        const auto windows = windows_of(tokens, options.window);
+        const auto prompts = prompts_of(tokens, options);
         miniserve::GenerateOptions greedy;
         greedy.sampling.temperature = 0.0F;
         greedy.max_new_tokens = options.generate;
-        for (std::size_t i = 0; i < options.prompts; ++i) {
-            const std::size_t start =
-                i * (tokens.size() / std::max<std::size_t>(1, options.prompts));
-            if (start + options.prompt_tokens > tokens.size()) {
-                break;
+
+        LogitFile logits;
+        std::vector<std::vector<TokenId>> wanted;
+        {
+            miniserve::CpuBackend reference(miniserve::ModelFile(options.reference),
+                                            miniserve::make_kernels({}, {.pool = &pool}));
+            for (std::size_t i = 0; i < windows.size(); ++i) {
+                run_window(reference, windows[i],
+                           [&](std::size_t, std::span<const float> chunk) { logits.write(chunk); });
+                std::fprintf(stderr, "reference window %zu of %zu\n", i + 1, windows.size());
             }
-            const auto prompt = std::span(tokens).subspan(start, options.prompt_tokens);
-            const auto want = miniserve::generate(reference, prompt, greedy);
-            const auto got = miniserve::generate(model, prompt, greedy);
-            const auto differ = std::mismatch(want.begin(), want.end(), got.begin(), got.end());
-            const auto same = static_cast<std::size_t>(differ.first - want.begin());
-            // A continuation that never differs counts as the full length.
-            identical += want == got ? 1U : 0U;
-            common += want == got ? options.generate : same;
-            ++compared;
-            std::fprintf(stderr, "continuation %zu of %zu\n", i + 1, options.prompts);
+            for (const auto prompt : prompts) {
+                wanted.push_back(miniserve::generate(reference, prompt, greedy));
+            }
         }
+
+        miniserve::CpuBackend model(miniserve::ModelFile(options.model),
+                                    miniserve::make_kernels({}, {.pool = &pool}),
+                                    {.dequantize_weights = options.dequantize != 0});
+        const std::size_t vocab = model.config().vocab_size;
+        miniserve::QualityMeter meter;
+        std::vector<float> want(kChunk * vocab);
+        logits.rewind();
+        for (const auto window : windows) {
+            run_window(model, window, [&](std::size_t start, std::span<const float> got) {
+                const auto chunk = std::span(want).first(got.size());
+                logits.read(chunk);
+                for (std::size_t i = 0; i < got.size() / vocab; ++i) {
+                    meter.add(chunk.subspan(i * vocab, vocab), got.subspan(i * vocab, vocab),
+                              window[start + i + 1]);
+                }
+            });
+            std::fprintf(stderr, "scored %zu tokens\n", meter.tokens());
+        }
+
+        std::size_t identical = 0;
+        std::size_t common = 0;
+        for (std::size_t i = 0; i < prompts.size(); ++i) {
+            const auto got = miniserve::generate(model, prompts[i], greedy);
+            const auto differ =
+                std::mismatch(wanted[i].begin(), wanted[i].end(), got.begin(), got.end());
+            const auto same = static_cast<std::size_t>(differ.first - wanted[i].begin());
+            // A continuation that never differs counts as the full length.
+            identical += wanted[i] == got ? 1U : 0U;
+            common += wanted[i] == got ? options.generate : same;
+            std::fprintf(stderr, "continuation %zu of %zu\n", i + 1, prompts.size());
+        }
+        const std::size_t compared = prompts.size();
 
         std::printf(
             "{\"tokens\": %zu, \"reference_perplexity\": %.6f, \"perplexity\": %.6f, "
