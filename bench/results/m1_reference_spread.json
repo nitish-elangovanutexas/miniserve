@@ -1,0 +1,22 @@
+{
+  "model": "qwen2.5-0.5b-instruct",
+  "torch": "2.16.0+cpu",
+  "prompt_tokens": [
+    5,
+    38,
+    27,
+    21,
+    96
+  ],
+  "reference": "eager attention, 6 threads",
+  "sdpa": {
+    "worst_relative_l2": 2.8170958757781036e-06,
+    "worst_tensor": "p2.layers.12.mlp",
+    "worst_logit_error": 7.82012939453125e-05
+  },
+  "one_thread": {
+    "worst_relative_l2": 7.044653512660888e-06,
+    "worst_tensor": "p4.layers.22.attn",
+    "worst_logit_error": 0.00011444091796875
+  }
+}
