@@ -39,7 +39,9 @@ jobs:
           fetch-depth: 0 # the hygiene check reads all of history
 
       - name: Repository hygiene
-        run: tools/check_hygiene.sh --history
+        run: |
+          tools/test_hygiene.sh
+          tools/check_hygiene.sh --history
 
       - name: Install tools
         run: |

@@ -36,24 +36,29 @@ found=$(echo "$files" | while IFS= read -r f; do
 done || true)
 [ -z "$found" ] || report "files over 1 MiB" "$found"
 
-found=$(git grep --cached -nIE -e "$paths" || true)
+# Every grep reads binary files as text (-a). Without it grep reports only that a
+# binary file matched, which hides the matching lines from the checks below.
+found=$(git grep --cached -naE -e "$paths" || true)
 [ -z "$found" ] || report "personal paths" "$found"
 
-found=$(git grep --cached -nIE -e "$secrets" || true)
+found=$(git grep --cached -naE -e "$secrets" || true)
 [ -z "$found" ] || report "possible credentials" "$found"
 
-found=$(git grep --cached -ohIE -e "$email" | grep -vE "$allowed_email" || true)
+found=$(git grep --cached -ohaE -e "$email" | grep -avE "$allowed_email" || true)
 [ -z "$found" ] || report "email addresses" "$found"
 
 if [ "${1:-}" = "--history" ]; then
     found=$(git log --all --format='%ae%n%ce' | sort -u | grep -vE "$allowed_email" || true)
     [ -z "$found" ] || report "commits with a personal author address" "$found"
 
-    history=$(git log --all -p --no-color --format='commit %H%n%B')
-    found=$(echo "$history" | grep -E -e "$paths|$secrets" || true)
+    # Piped, not held in a variable: the shell would drop NUL bytes.
+    history() {
+        git log --all -p --text --no-color --format='commit %H%n%B'
+    }
+    found=$(history | grep -aE -e "$paths|$secrets" || true)
     [ -z "$found" ] || report "personal paths or credentials in history" "$found"
 
-    found=$(echo "$history" | grep -ohE -e "$email" | grep -vE "$allowed_email" | sort -u || true)
+    found=$(history | grep -aohE -e "$email" | grep -avE "$allowed_email" | sort -u || true)
     [ -z "$found" ] || report "email addresses in history" "$found"
 
     found=$(git log --all --name-only --format= | sort -u | grep -E "$forbidden_names" || true)
