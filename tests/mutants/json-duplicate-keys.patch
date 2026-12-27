@@ -1,0 +1,11 @@
+--- a/src/core/json.cpp
++++ b/src/core/json.cpp
+@@ -125,7 +125,7 @@
+         const auto dup =
+             std::adjacent_find(members.begin(), members.end(),
+                                [](const Member& a, const Member& b) { return a.key == b.key; });
+-        if (dup != members.end()) {
++        if (dup != members.end() && depth > 1000) {
+             fail("duplicate key \"" + dup->key + "\"");
+         }
+         return members;

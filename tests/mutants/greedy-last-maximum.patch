@@ -1,0 +1,11 @@
+--- a/src/model/sampler.cpp
++++ b/src/model/sampler.cpp
+@@ -63,7 +63,7 @@
+     float best_logit = -std::numeric_limits<float>::infinity();
+     for (std::size_t i = 0; i < logits.size(); ++i) {
+         const float logit = penalized(logits, i);
+-        if (logit > best_logit) {
++        if (logit >= best_logit) {
+             best = i;
+             best_logit = logit;
+         }

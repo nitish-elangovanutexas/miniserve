@@ -1,0 +1,11 @@
+--- a/src/loader/safetensors.cpp
++++ b/src/loader/safetensors.cpp
+@@ -136,7 +136,7 @@
+     std::sort(ranges.begin(), ranges.end());
+     std::uint64_t next = 0;
+     for (const auto& [begin, end] : ranges) {
+-        if (begin != next) {
++        if (begin < next) {
+             invalid("tensor data overlaps or leaves a hole");
+         }
+         next = end;

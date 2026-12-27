@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -149,7 +149,7 @@
+     for (std::size_t r = 0; r < rows_.size(); ++r) {
+         const Row& row = rows_[r];
+         const std::span<const BlockId> blocks = batch[row.sequence].blocks;
+-        const std::size_t length = row.position + 1;
++        const std::size_t length = std::max<std::size_t>(row.position, 1);
+         scores.resize(length);
+         for (std::size_t h = 0; h < config_.num_heads; ++h) {
+             const std::size_t kv_head = h / heads_per_kv;

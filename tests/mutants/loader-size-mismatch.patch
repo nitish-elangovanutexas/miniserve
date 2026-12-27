@@ -1,0 +1,11 @@
+--- a/src/loader/safetensors.cpp
++++ b/src/loader/safetensors.cpp
+@@ -121,7 +121,7 @@
+     if (info.end < info.begin) {
+         invalid("data_offsets of \"" + name + "\" are reversed");
+     }
+-    if (info.end - info.begin != byte_size(info, name)) {
++    if (info.end - info.begin > byte_size(info, name)) {
+         invalid("tensor \"" + name + "\" size does not match its dtype and shape");
+     }
+     return info;

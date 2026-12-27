@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -156,7 +156,7 @@
+             const float* query = q + r * hidden + h * dim;
+             float* result = out + r * hidden + h * dim;
+             for (std::size_t t = 0; t < length; t += block_tokens_) {
+-                const BlockId block = blocks[t / block_tokens_];
++                const BlockId block = blocks[0];
+                 kernels_->attention_scores(keys(block, layer, kv_head),
+                                            std::min(block_tokens_, length - t), dim, query, scale,
+                                            scores.data() + t);

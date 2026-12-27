@@ -1,0 +1,11 @@
+--- a/src/model/sampler.cpp
++++ b/src/model/sampler.cpp
+@@ -113,7 +113,7 @@
+         const double target = static_cast<double>(params_.top_p) * sum;
+         double before = 0;
+         std::size_t keep = 0;
+-        while (keep < candidates.size() && (keep == 0 || before < target)) {
++        while (keep < candidates.size() && (keep == 0 || before + candidates[keep].probability < target)) {
+             before += candidates[keep].probability;
+             ++keep;
+         }

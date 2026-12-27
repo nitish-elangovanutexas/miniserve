@@ -1,0 +1,11 @@
+--- a/src/kernels/scalar/scalar_kernels.cpp
++++ b/src/kernels/scalar/scalar_kernels.cpp
+@@ -46,7 +46,7 @@
+ 
+     void rms_norm(const float* x, const float* weight, float eps, float* y,
+                   std::size_t n) const override {
+-        const float mean_square = dot(x, x, n) / static_cast<float>(n);
++        const float mean_square = dot(x, x, n);
+         const float scale = 1.0F / std::sqrt(mean_square + eps);
+         for (std::size_t i = 0; i < n; ++i) {
+             y[i] = x[i] * scale * weight[i];

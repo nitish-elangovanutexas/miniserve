@@ -1,0 +1,12 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -288,8 +288,7 @@
+     for (const SequenceBatch& seq : batch) {
+         row += seq.tokens.size() - seq.logit_rows;
+         for (std::size_t i = 0; i < seq.logit_rows; ++i, ++row, ++out) {
+-            kernels_->rms_norm(x.data() + row * hidden, final_norm_.data(), config_.rms_norm_eps,
+-                               last.data() + out * hidden, hidden);
++            std::copy_n(x.data() + row * hidden, hidden, last.data() + out * hidden);
+         }
+     }
+     trace("norm", 0, last);

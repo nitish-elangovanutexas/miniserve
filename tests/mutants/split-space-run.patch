@@ -1,0 +1,11 @@
+--- a/src/tokenizer/split.cpp
++++ b/src/tokenizer/split.cpp
+@@ -120,7 +120,7 @@
+         }
+         // Leave the last space of a run to the word or punctuation that follows.
+         if (end < size() && end - i >= 2) {
+-            return end - 1;
++            return end;
+         }
+         return end;
+     }

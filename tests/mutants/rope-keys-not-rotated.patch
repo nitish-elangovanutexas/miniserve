@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -129,7 +129,7 @@
+         const std::size_t slot = row.position % block_tokens_;
+         for (std::size_t h = 0; h < config_.num_kv_heads; ++h) {
+             float* key = k + r * kv + h * dim;
+-            kernels_->rope(key, cos, sin, half);
++            static_cast<void>(cos);
+             std::copy_n(key, dim, keys(block, layer, h) + slot * dim);
+             std::copy_n(v + r * kv + h * dim, dim, values(block, layer, h) + slot * dim);
+         }

@@ -1,0 +1,11 @@
+--- a/src/tokenizer/tokenizer.cpp
++++ b/src/tokenizer/tokenizer.cpp
+@@ -438,7 +438,7 @@
+         out += content;
+         out += "<|im_end|>\n";
+     };
+-    if (messages.front().role != "system") {
++    if (!messages.empty()) {
+         turn("system", "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.");
+     }
+     for (const ChatMessage& message : messages) {

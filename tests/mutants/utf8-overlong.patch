@@ -1,0 +1,11 @@
+--- a/src/core/utf8.cpp
++++ b/src/core/utf8.cpp
+@@ -27,7 +27,7 @@
+         return {2, 0x80, 0xBF};
+     }
+     if (b == 0xE0U) {
+-        return {3, 0xA0, 0xBF};
++        return {3, 0x80, 0xBF};
+     }
+     if (b == 0xEDU) {
+         return {3, 0x80, 0x9F};

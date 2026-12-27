@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -98,7 +98,7 @@
+         bad_argument("block id out of range");
+     }
+     if (from != to) {
+-        std::copy_n(kv_.data() + from * block_floats_, block_floats_,
++        std::copy_n(kv_.data() + from * block_floats_, block_floats_ / 2,
+                     kv_.data() + to * block_floats_);
+     }
+ }

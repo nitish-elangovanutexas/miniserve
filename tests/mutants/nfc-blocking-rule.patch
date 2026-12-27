@@ -1,0 +1,11 @@
+--- a/src/tokenizer/unicode.cpp
++++ b/src/tokenizer/unicode.cpp
+@@ -134,7 +134,7 @@
+         const int cls = combining_class(cp);
+         if (have_starter) {
+             const bool adjacent = out == starter + 1;
+-            if (adjacent || (last_class != 0 && last_class < cls)) {
++            if (adjacent || (last_class != 0 && last_class <= cls)) {
+                 if (const char32_t composed = compose_pair(text[starter], cp); composed != 0) {
+                     text[starter] = composed;
+                     continue;

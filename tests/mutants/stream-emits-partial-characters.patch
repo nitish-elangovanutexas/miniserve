@@ -1,0 +1,11 @@
+--- a/src/tokenizer/tokenizer.cpp
++++ b/src/tokenizer/tokenizer.cpp
+@@ -414,7 +414,7 @@
+     if (!skip_special_ || !tokenizer_->is_special(id)) {
+         pending_ += tokenizer_->token_bytes(id);
+     }
+-    const std::size_t ready = utf8::complete_prefix_length(pending_);
++    const std::size_t ready = pending_.size();
+     std::string out = utf8::to_valid(std::string_view(pending_).substr(0, ready));
+     pending_.erase(0, ready);
+     return out;

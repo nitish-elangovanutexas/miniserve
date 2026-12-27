@@ -1,0 +1,11 @@
+--- a/src/tokenizer/tokenizer.cpp
++++ b/src/tokenizer/tokenizer.cpp
+@@ -303,7 +303,7 @@
+     }
+     const std::size_t first = out.size();
+     merge_word(word, out);
+-    cache_->insert(word, std::span<const TokenId>(out).subspan(first));
++    cache_->insert(word, std::span<const TokenId>(out).subspan(first - first));
+ }
+ 
+ // Byte-level BPE: repeatedly join the adjacent pair with the lowest merge rank,

@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -258,7 +258,7 @@
+         layer.q->forward(normed.data(), n, q.data());
+         layer.k->forward(normed.data(), n, k.data());
+         layer.v->forward(normed.data(), n, v.data());
+-        add_bias(q.data(), n, layer.q_bias);
++        
+         add_bias(k.data(), n, layer.k_bias);
+         add_bias(v.data(), n, layer.v_bias);
+ 

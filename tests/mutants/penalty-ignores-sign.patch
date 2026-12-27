@@ -1,0 +1,11 @@
+--- a/src/model/sampler.cpp
++++ b/src/model/sampler.cpp
+@@ -55,7 +55,7 @@
+     if (seen_.empty() || !seen_.contains(static_cast<TokenId>(token))) {
+         return logit;
+     }
+-    return logit > 0 ? logit / params_.repetition_penalty : logit * params_.repetition_penalty;
++    return logit > 0 ? logit / params_.repetition_penalty : logit / params_.repetition_penalty;
+ }
+ 
+ TokenId Sampler::argmax(std::span<const float> logits) const {

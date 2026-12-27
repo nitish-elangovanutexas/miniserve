@@ -1,0 +1,11 @@
+--- a/src/kernels/scalar/scalar_kernels.cpp
++++ b/src/kernels/scalar/scalar_kernels.cpp
+@@ -57,7 +57,7 @@
+         for (std::size_t i = 0; i < half; ++i) {
+             const float a = x[i];
+             const float b = x[i + half];
+-            x[i] = a * cos[i] - b * sin[i];
++            x[i] = a * cos[i] + b * sin[i];
+             x[i + half] = b * cos[i] + a * sin[i];
+         }
+     }

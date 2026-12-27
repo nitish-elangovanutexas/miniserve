@@ -1,0 +1,11 @@
+--- a/src/model/cpu_backend.cpp
++++ b/src/model/cpu_backend.cpp
+@@ -224,7 +224,7 @@
+     for (std::size_t i = 0; i < half; ++i) {
+         const float inverse_frequency =
+             1.0F /
+-            std::pow(config_.rope_theta, static_cast<float>(2 * i) / static_cast<float>(dim));
++            std::pow(config_.rope_theta, static_cast<float>(i) / static_cast<float>(dim));
+         for (std::size_t r = 0; r < n; ++r) {
+             const float angle = static_cast<float>(rows_[r].position) * inverse_frequency;
+             rope_cos_[r * half + i] = std::cos(angle);
