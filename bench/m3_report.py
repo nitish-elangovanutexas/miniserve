@@ -4,10 +4,13 @@ size, memory, speed and quality. Writes bench/results/m3.md and m3.json.
 
 Run from the repository root after `cmake --preset release && cmake --build
 --preset release`, tools/download_model.py (both models) and
-tools/download_eval_text.py.
+tools/download_eval_text.py. Finished steps are kept in
+build/release/m3-state.json, so a run that is stopped carries on from there as
+long as the programs and arguments are the same.
 """
 
 import argparse
+import functools
 import json
 import os
 import pathlib
@@ -81,6 +84,10 @@ def evaluate(model: str, directory: pathlib.Path, args: argparse.Namespace,
     return json.loads(output)
 
 
+def peak_memories(variants: dict) -> dict:
+    return {label: peak_memory(path) for label, path in variants.items()}
+
+
 def median(rounds: list, name: str) -> tuple:
     """(median rate, half the range relative to the median seconds)."""
     seconds = sorted(r[name]["seconds"] for r in rounds)
@@ -105,49 +112,69 @@ def main() -> None:
     args = parser.parse_args()
     threads = best_threads()
     results: dict = {}
+    binaries = [BUILD / "apps" / name
+                for name in ("miniserve-quantize", "miniserve-cli", "miniserve-eval")]
+    state = common.Checkpoint(BUILD / "m3-state.json", {
+        "programs": common.digest(*binaries, BUILD / "bench" / "miniserve-bench"),
+        "rounds": args.rounds, "tokens": args.tokens, "models": args.models,
+        "threads": threads})
 
     for model in args.models:
-        entry: dict = {"quantize_seconds": quantize(model)}
+        entry: dict = {"quantize_seconds": state.step(f"quantize {model}",
+                                                      functools.partial(quantize, model))}
         variants = {"FP32": MODEL_ROOT / model,
                     "int8": directory_of(model, "int8", "search"),
                     "int4": directory_of(model, "int4", "search")}
         entry["weight_bytes"] = {label: (path / "model.safetensors").stat().st_size
                                  for label, path in variants.items()}
-        entry["peak_gib"] = {label: peak_memory(path) for label, path in variants.items()}
+        entry["peak_gib"] = state.step(f"memory {model}",
+                                       functools.partial(peak_memories, variants))
         results[model] = entry
 
-    # Speeds, with the variants taking turns within each round.
-    with common.timing_session() as session:
-        for model in args.models:
-            rounds: dict = {"FP32": [], "int8": [], "int4": []}
-            paths = {"FP32": MODEL_ROOT / model,
-                     "int8": directory_of(model, "int8", "search"),
-                     "int4": directory_of(model, "int4", "search")}
-            for _ in range(args.rounds):
-                for label, path in paths.items():
-                    rounds[label].append(
-                        bench("model", ["--model", str(path), "--threads", str(threads)]))
+    def time_everything() -> dict:
+        """Speeds, with the variants taking turns within each round."""
+        timed: dict = {"speed": {}, "kernels": {}}
+        with common.timing_session() as session:
+            for model in args.models:
+                rounds: dict = {"FP32": [], "int8": [], "int4": []}
+                paths = {"FP32": MODEL_ROOT / model,
+                         "int8": directory_of(model, "int8", "search"),
+                         "int4": directory_of(model, "int4", "search")}
+                for _ in range(args.rounds):
+                    for label, path in paths.items():
+                        rounds[label].append(
+                            bench("model", ["--model", str(path), "--threads", str(threads)]))
+                    session.check()
+                timed["speed"][model] = rounds
+            for name in ("scalar", "avx2", "vnni"):
+                timed["kernels"][name] = [
+                    bench("kernels", ["--kernels", name, "--filter", "linear_"])
+                    for _ in range(args.rounds if name != "scalar" else 1)]
                 session.check()
-            results[model]["speed"] = rounds
-        kernels: dict = {}
-        for name in ("scalar", "avx2", "vnni"):
-            kernels[name] = [bench("kernels", ["--kernels", name, "--filter", "linear_"])
-                             for _ in range(args.rounds if name != "scalar" else 1)]
-            session.check()
+        return timed | {"preliminary": session.preliminary, "note": session.note()}
+
+    timed = state.step("timings", time_everything)
+    kernels = timed["kernels"]
+    for model in args.models:
+        results[model]["speed"] = timed["speed"][model]
 
     # Quality does not depend on timing, so it runs outside the lock.
     for model in args.models:
         quality = {}
         for label, kind, scale in QUANTIZATIONS:
-            quality[label] = evaluate(model, directory_of(model, kind, scale), args, False)
+            quality[label] = state.step(
+                f"quality {model} {label}", functools.partial(
+                    evaluate, model, directory_of(model, kind, scale), args, False))
         for kind in ("int8", "int4"):
-            quality[f"{kind} weights, FP32 arithmetic"] = evaluate(
-                model, directory_of(model, kind, "search"), args, True)
+            label = f"{kind} weights, FP32 arithmetic"
+            quality[label] = state.step(
+                f"quality {model} {label}", functools.partial(
+                    evaluate, model, directory_of(model, kind, "search"), args, True))
         results[model]["quality"] = quality
 
     lines = ["# Milestone 3 measurements", "",
              "Written by `bench/m3_report.py`; do not edit by hand.", "",
-             *common.environment(), "", session.note(), "",
+             *common.environment(), "", timed["note"], "",
              f"Timings use {threads} threads and are the median of {args.rounds} alternating "
              "rounds. FP32 is the BF16 checkpoint widened. In int4 mode the tied embedding and "
              "output matrix stays int8.", "",
@@ -199,7 +226,7 @@ def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "m3.md").write_text("\n".join(lines) + "\n")
     (RESULTS / "m3.json").write_text(json.dumps(
-        {"threads": threads, "preliminary": session.preliminary, "models": results,
+        {"threads": threads, "preliminary": timed["preliminary"], "models": results,
          "kernels": kernels}, indent=1) + "\n")
     print("wrote bench/results/m3.md")
 

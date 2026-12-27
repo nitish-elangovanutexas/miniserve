@@ -3,6 +3,8 @@ machine's state so that a disturbed measurement is never reported as clean."""
 
 import contextlib
 import fcntl
+import hashlib
+import json
 import os
 import pathlib
 import platform
@@ -80,6 +82,39 @@ class Session:
             return (f"**Preliminary:** the machine was busy around these timings "
                     f"(up to {worst:.0%} of all CPUs in use by other work).")
         return f"Machine quiet around these timings (at most {worst:.0%} of CPUs busy)."
+
+
+class Checkpoint:
+    """The finished steps of a long report, so that one that is stopped part way
+    carries on. Steps are dropped when `key` changes: it must cover everything
+    that could change a result."""
+
+    def __init__(self, path: pathlib.Path, key: dict) -> None:
+        self.path = path
+        self.key = key
+        saved = json.loads(path.read_text()) if path.exists() else {}
+        self.steps: dict = saved.get("steps", {}) if saved.get("key") == key else {}
+
+    def step(self, name: str, compute):
+        """The saved result of step `name`, computing and saving it if needed.
+        The result must survive JSON."""
+        if name in self.steps:
+            print(f"= {name}: from {self.path.name}", flush=True)
+        else:
+            self.steps[name] = compute()
+            partial = self.path.with_suffix(".partial")
+            partial.write_text(json.dumps({"key": self.key, "steps": self.steps}))
+            partial.replace(self.path)
+        return self.steps[name]
+
+
+def digest(*paths: pathlib.Path) -> str:
+    """SHA-256 over the files' contents, for a checkpoint key."""
+    total = hashlib.sha256()
+    for path in paths:
+        with path.open("rb") as file:
+            total.update(hashlib.file_digest(file, "sha256").digest())
+    return total.hexdigest()
 
 
 @contextlib.contextmanager
