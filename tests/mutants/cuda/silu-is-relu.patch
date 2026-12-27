@@ -1,0 +1,13 @@
+diff --git a/src/cuda/kernels.cu b/src/cuda/kernels.cu
+index 4777626..b00c056 100644
+--- a/src/cuda/kernels.cu
++++ b/src/cuda/kernels.cu
+@@ -153,7 +153,7 @@ __global__ void silu_mul_elements(const float* __restrict__ gate, const float* _
+                                   Half* __restrict__ out, int count) {
+     const long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (i < count) {
+-        out[i] = narrow(gate[i] / (1.0F + expf(-gate[i])) * up[i]);
++        out[i] = narrow(fmaxf(gate[i], 0.0F) * up[i]);
+     }
+ }
+ 

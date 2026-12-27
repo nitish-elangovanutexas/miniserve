@@ -1,0 +1,13 @@
+diff --git a/src/cuda/kernels.cu b/src/cuda/kernels.cu
+index 4777626..5be8b61 100644
+--- a/src/cuda/kernels.cu
++++ b/src/cuda/kernels.cu
+@@ -23,7 +23,7 @@ __device__ inline float widen_half(Half bits) {
+ }
+ 
+ __device__ inline Half narrow(float value) {
+-    const __half h = __float2half_rn(value);
++    const __half h = __float2half_rz(value);
+     return *reinterpret_cast<const Half*>(&h);
+ }
+ 

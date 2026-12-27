@@ -1,7 +1,8 @@
 #!/bin/sh
 # Plants each bug in tests/mutants/*.patch in a copy of the tree and requires the
 # tests to fail. A surviving mutant means a test is missing. Arguments name the
-# ones to run (without .patch); the default is all of them.
+# ones to run (without .patch); the default is all of them. The patches in cuda/
+# need a GPU: kaggle/run.py plants those.
 #
 # Needs the parity fixtures (tools/dump_reference.py --tiny tests/data/generated)
 # and tokenizer.json (tools/download_model.py --tokenizer-only).

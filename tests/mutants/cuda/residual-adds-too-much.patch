@@ -1,0 +1,13 @@
+diff --git a/src/cuda/kernels.cu b/src/cuda/kernels.cu
+index 4777626..8a94eae 100644
+--- a/src/cuda/kernels.cu
++++ b/src/cuda/kernels.cu
+@@ -145,7 +145,7 @@ __global__ void rms_norm_rows(const float* __restrict__ x, const int* __restrict
+ __global__ void add_elements(float* __restrict__ x, const float* __restrict__ y, int count) {
+     const long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x;
+     if (i < count) {
+-        x[i] += y[i];
++        x[i] += y[i] * 1.001F;
+     }
+ }
+ 

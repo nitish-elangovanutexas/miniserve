@@ -151,6 +151,23 @@ to the bit.
   the real models.
 - Property tests for the KV cache (against a simple model), the scheduler and
   stop strings.
+- The CUDA backend computes in FP16, so its yardstick is Transformers in FP16:
+  each traced tensor may be twice as far from the FP32 reference (relative L2)
+  as Transformers' is, **or one FP16 step at its largest value, if that is
+  more**. The second rule exists for tensors that are nearly all one number.
+  After layer 3 of the 0.5B, one activation of 1588 holds 97% of a layer
+  output's squared norm, so the tensor's relative error is that number's
+  rounding error. FP16 steps by 1.0 there: the engine was off by about 0.82, the
+  limit came to about 0.78, and Transformers had merely rounded closer. Twice a
+  lucky rounding is not a bound any FP16 computation can promise. The test
+  prints every tensor that passes only by this rule. For a tensor without such
+  an outlier the step is small against the norm and the first rule is the one
+  that binds. What the rule gives up: an error of under one step in a dominant
+  value goes unnoticed in that tensor.
+- Planted bugs for the CUDA kernels (`tests/mutants/cuda/`) run in the GPU job,
+  since CI has no GPU: rounding toward zero, a residual added 0.1% too large
+  (about 1.6 on that activation) and ReLU in place of SiLU. Each has to fail the
+  comparison.
 - ASan with UBSan, and TSan, in CI. Fuzzers for every parser.
 - **Planted bugs** (`tests/mutants/`): each patch breaks one thing, and a test
   must fail. A surviving patch is a missing test, unless it changes nothing

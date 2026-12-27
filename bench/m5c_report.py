@@ -87,11 +87,22 @@ def render(report: dict) -> str:
         lines += [f"- {name}: `{text.strip().splitlines()[-1]}`" for name, text in failed.items()]
         lines.append("")
 
-    lines += ["## Against Transformers in FP16", ""]
+    lines += ["## Against Transformers in FP16", "",
+              "A tensor may be twice as far from FP32 as Transformers' own FP16 run is, or one "
+              "FP16 step at its largest value if that is more (see DESIGN.md). Tensors that "
+              "pass only by the second rule are listed.", ""]
     for model in MODELS:
         passed = report["steps"].get(f"parity {model}") == "ok"
         lines.append(f"- {model}: {'passed' if passed else 'FAILED or not run'}")
         lines += [f"  - {line.strip()}" for line in results.get(f"parity {model}", [])]
+
+    if "planted bugs" in results:
+        lines += ["", "## Planted bugs", "",
+                  "Each patch in `tests/mutants/cuda/` breaks the CUDA kernels in one way; the "
+                  "comparison with the 0.5B has to fail.", ""]
+        lines += table(["Patch", "Comparison", "Tensors over their limit"], [
+            [o["patch"], "failed, as it should" if o["caught"] else "**passed: not caught**",
+             str(o["tensors_over"])] for o in results["planted bugs"]])
 
     if "matmul" in results:
         lines += ["", "## Matrix multiply, GFLOP/s", ""]

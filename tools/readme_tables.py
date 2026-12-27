@@ -280,7 +280,11 @@ def cuda(m5c: dict) -> list[str]:
     served.sort(key=lambda row: (row[0], float(row[1]), row[2]))
     parity = [
         f"- {short}: {'passed' if m5c['steps'].get(f'parity {model}') == 'ok' else '**failed**'}"
-        + "".join(f"\n  - {line.strip()}" for line in results.get(f"parity {model}", []))
+        + "".join(
+            f"\n  - {line.strip()}"
+            for line in results.get(f"parity {model}", [])
+            if not line.startswith("on the floor:")  # listed in m5c.md
+        )
         for model, short in MODELS.items()
     ]
     failed = [

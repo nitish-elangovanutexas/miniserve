@@ -129,7 +129,8 @@ def parity(name: str) -> None:
         check=False,
     )
     lines = output.splitlines()
-    summary = [line for line in lines if "top-1" in line or "worst relative" in line]
+    marks = ("top-1", "worst relative", "FP16-step floor", "on the floor")
+    summary = [line for line in lines if any(mark in line for mark in marks)]
     over = [
         f"{key}: {line.split('actual: ')[1].replace(' vs ', ' against a limit of ')}"
         for line, key in itertools.pairwise(lines)
@@ -140,6 +141,33 @@ def parity(name: str) -> None:
     report["results"][f"parity {name}"] = summary
     if "[  FAILED  ]" in output or "[  PASSED  ]" not in output:
         raise RuntimeError(f"parity-{name} failed")
+
+
+def planted_bugs() -> None:
+    """Every patch in tests/mutants/cuda must make the parity comparison fail.
+    They run here because nothing else has a GPU."""
+    model = str(MODELS / NAMES[0])
+    outcomes: list[dict] = []
+    for patch in sorted((SOURCE / "tests" / "mutants" / "cuda").glob("*.patch")):
+        run(["git", "apply", str(patch)], f"apply-{patch.stem}")
+        try:
+            build_parity = ["cmake", "--build", "--preset", "release", "-j", "4"]
+            run([*build_parity, "--target", "model_parity_tests"], f"build-{patch.stem}")
+            output = run(
+                ["build/release/tests/model_parity_tests"],
+                f"mutant-{patch.stem}",
+                {"MINISERVE_PARITY_MODEL": model, "MINISERVE_PARITY_BACKEND": "cuda"},
+                check=False,
+            )
+            caught = "[  FAILED  ] ModelParity.ActivationsAndLogitsAgree" in output
+            over = output.count("Expected: (error) <= (allowed)")
+            outcomes.append({"patch": patch.stem, "caught": caught, "tensors_over": over})
+        finally:
+            run(["git", "apply", "-R", str(patch)], f"revert-{patch.stem}")
+    report["results"]["planted bugs"] = outcomes
+    survived = [o["patch"] for o in outcomes if not o["caught"]]
+    if survived or not outcomes:
+        raise RuntimeError(f"planted bugs not caught: {', '.join(survived) or 'none were run'}")
 
 
 def records(output: str) -> dict:
@@ -309,6 +337,7 @@ def main() -> None:
                     f"serve {system} {name} {rate}",
                     lambda s=system, n=name, r=rate: serve(s, n, r),
                 )
+    step("planted bugs", planted_bugs)  # last: it rebuilds with broken sources
 
 
 if __name__ == "__main__":

@@ -3,8 +3,9 @@
 //
 // MINISERVE_PARITY_BACKEND=cuda tests the FP16 backend. FP16 cannot meet the
 // FP32 tolerances, so its yardstick is Transformers in FP16
-// (reference_fp16.safetensors): measured against the same FP32 reference, the
-// engine may be no more than twice as far off as that.
+// (reference_fp16.safetensors): measured against the same FP32 reference, a
+// tensor of the engine's may be no more than twice as far off as that, or, if
+// that is more, as far as one FP16 step at its largest value (see DESIGN.md).
 
 #include <gtest/gtest.h>
 
@@ -67,6 +68,24 @@ bool all_finite(const std::vector<float>& values) {
     return std::all_of(values.begin(), values.end(), [](float v) { return std::isfinite(v); });
 }
 
+// The gap between neighbouring FP16 values at the magnitude of x.
+double fp16_step(double x) {
+    constexpr double kSmallestNormal = 0x1p-14;
+    return std::ldexp(1.0, std::ilogb(std::max(std::fabs(x), kSmallestNormal)) - 10);
+}
+
+// The relative L2 error that being wrong by one FP16 step, once, at the largest
+// value of a tensor amounts to.
+double fp16_step_floor(const std::vector<float>& want) {
+    double norm = 0;
+    double largest = 0;
+    for (const float value : want) {
+        norm += double{value} * double{value};
+        largest = std::max(largest, std::fabs(double{value}));
+    }
+    return norm > 0 ? fp16_step(largest) / std::sqrt(norm) : fp16_step(0);
+}
+
 // The largest logit of one position.
 std::size_t top_token(std::span<const float> logits, std::size_t position, std::size_t vocab) {
     const auto row = logits.subspan(position * vocab, vocab);
@@ -110,6 +129,14 @@ protected:
     std::size_t prompts_ = 0;
 };
 
+TEST(Fp16Step, IsTheGapBetweenNeighbouringValues) {
+    EXPECT_EQ(fp16_step(1.0), 0x1p-10);
+    EXPECT_EQ(fp16_step(-1588.0), 1.0);
+    EXPECT_EQ(fp16_step(2047.0), 1.0);
+    EXPECT_EQ(fp16_step(2048.0), 2.0);
+    EXPECT_EQ(fp16_step(0.0), 0x1p-24);  // subnormals are evenly spaced
+}
+
 TEST_F(ModelParity, ActivationsAndLogitsAgree) {
     const std::size_t vocab = backend_->config().vocab_size;
     double worst_relative = 0;
@@ -119,6 +146,23 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
     std::size_t disagreements = 0;       // on the most likely next token
     std::size_t fp16_disagreements = 0;  // the same for Transformers in FP16
     std::string worst_name;
+    std::size_t tensors = 0;   // compared against the FP16 yardstick
+    std::size_t on_floor = 0;  // of those, within their limit only by the floor
+
+    // The limit of one tensor of the FP16 backend, naming it if the floor is
+    // what lets it pass.
+    const auto fp16_limit = [&](const std::string& key, double error,
+                                const std::vector<float>& half, const std::vector<float>& want) {
+        const double spread = kFp16Spread * relative_l2(half, want) + kFp16Floor;
+        const double floor = fp16_step_floor(want);
+        ++tensors;
+        if (error > spread && error <= floor) {
+            ++on_floor;
+            std::printf("on the floor: %s, relative L2 %.3g; twice Transformers %.3g, floor %.3g\n",
+                        key.c_str(), error, spread, floor);
+        }
+        return std::max(spread, floor);
+    };
 
     for (std::size_t p = 0; p < prompts_; ++p) {
         const std::string prefix = "p" + std::to_string(p) + ".";
@@ -142,7 +186,7 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
                 if (fp16_) {
                     const auto half = floats(*fp16_, key);
                     ASSERT_TRUE(all_finite(half)) << key << " is no yardstick";
-                    allowed = kFp16Spread * relative_l2(half, want) + kFp16Floor;
+                    allowed = fp16_limit(key, error, half, want);
                 }
                 EXPECT_LE(error, allowed) << key;
                 ++compared;
@@ -173,7 +217,8 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
                 fp16_disagreements += top_token(half, t, vocab) != best ? 1U : 0U;
             }
             positions += tokens.size();
-            EXPECT_LE(relative_l2(logits, want), kFp16Spread * relative_l2(half, want) + kFp16Floor)
+            const double error = relative_l2(logits, want);
+            EXPECT_LE(error, fp16_limit(prefix + "logits", error, half, want))
                 << prefix << "logits";
         } else {
             EXPECT_LE(relative_l2(logits, want), kMaxRelativeL2) << prefix << "logits";
@@ -182,6 +227,7 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
     if (fp16_) {
         EXPECT_LE(worst_logit, kFp16Spread * fp16_worst_logit);
         EXPECT_LE(disagreements, 2 * fp16_disagreements + 1);
+        std::printf("%zu of %zu tensors pass only by the FP16-step floor\n", on_floor, tensors);
         std::printf(
             "top-1 differs from FP32 at %zu of %zu positions (Transformers FP16: %zu); "
             "worst logit error %.3g (Transformers FP16: %.3g)\n",
