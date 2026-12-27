@@ -84,6 +84,9 @@ jobs:
           cmake --build --preset release
           ctest --preset release
 
+      - name: Server against the openai client
+        run: .venv/bin/python tests/integration/openai_client_test.py
+
       - name: Tokenizer parity on a small corpus
         run: |
           model=$MINISERVE_MODEL_DIR/qwen2.5-0.5b-instruct

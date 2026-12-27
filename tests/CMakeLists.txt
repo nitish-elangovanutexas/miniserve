@@ -19,7 +19,8 @@ include(GoogleTest)
 
 add_executable(property_tests
   property/kv_cache_property_test.cpp
-  property/scheduler_property_test.cpp)
+  property/scheduler_property_test.cpp
+  property/stop_matcher_property_test.cpp)
 target_include_directories(property_tests PRIVATE support)
 target_link_libraries(property_tests PRIVATE
   miniserve miniserve_options rapidcheck rapidcheck_gtest GTest::gtest_main)
@@ -44,7 +45,10 @@ add_executable(unit_tests
   unit/quant_kernel_test.cpp
   unit/quant_model_test.cpp
   unit/quant_test.cpp
+  unit/scheduler_model_test.cpp
   unit/scheduler_test.cpp
+  unit/server_test.cpp
+  unit/server_protocol_test.cpp
   unit/thread_pool_test.cpp
   unit/tokenizer_test.cpp)
 target_link_libraries(unit_tests PRIVATE

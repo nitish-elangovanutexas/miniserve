@@ -1,0 +1,11 @@
+--- a/src/server/api.cpp
++++ b/src/server/api.cpp
+@@ -267,7 +267,7 @@
+                 out.user = text_of(value, key);
+             }
+         } else {
+-            refuse("unsupported request argument '" + key + "'", key);
++            
+         }
+     }
+     if (!has_model) {

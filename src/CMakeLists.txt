@@ -19,6 +19,12 @@ add_library(miniserve STATIC
   quant/quantize_model.cpp
   runtime/thread_pool.cpp
   sched/scheduler.cpp
+  server/api.cpp
+  server/engine.cpp
+  server/http.cpp
+  server/metrics.cpp
+  server/server.cpp
+  server/stop_matcher.cpp
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)

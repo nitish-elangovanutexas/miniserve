@@ -1,0 +1,11 @@
+--- a/src/server/engine.cpp
++++ b/src/server/engine.cpp
+@@ -258,7 +258,7 @@
+           .kind = EngineEvent::Kind::kDone,
+           .reason = reason,
+           .usage = active.usage});
+-    scheduler_.cancel(id);  // a no-op unless a stop string ended it early
++    
+     by_key_.erase(active.key);
+     active_.erase(id);
+ }

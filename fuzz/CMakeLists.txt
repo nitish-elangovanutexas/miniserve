@@ -1,4 +1,4 @@
-foreach(name json safetensors config tokenizer_file encode)
+foreach(name json safetensors config tokenizer_file encode http api)
   add_executable(fuzz_${name} fuzz_${name}.cpp)
   target_link_libraries(fuzz_${name} PRIVATE miniserve miniserve_options)
   target_link_options(fuzz_${name} PRIVATE -fsanitize=fuzzer)

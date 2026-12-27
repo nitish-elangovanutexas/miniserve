@@ -1,0 +1,11 @@
+--- a/src/server/stop_matcher.cpp
++++ b/src/server/stop_matcher.cpp
+@@ -22,7 +22,7 @@
+     // valid UTF-8, so the tail starts on a character boundary.
+     std::size_t keep = 0;
+     for (const std::string& stop : stops_) {
+-        for (std::size_t n = std::min(stop.size() - 1, held_.size()); n > keep; --n) {
++        for (std::size_t n = std::size_t{0}; n > keep; --n) {
+             if (std::string_view(held_).substr(held_.size() - n) ==
+                 std::string_view(stop).substr(0, n)) {
+                 keep = n;

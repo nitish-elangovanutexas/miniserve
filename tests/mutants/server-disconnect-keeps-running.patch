@@ -1,0 +1,10 @@
+--- a/src/server/server.cpp
++++ b/src/server/server.cpp
+@@ -515,7 +515,6 @@
+     }
+     const std::uint64_t key = found->second->key;
+     if (key != 0) {
+-        engine_->cancel(key);
+         generating_.erase(key);
+     }
+     ::close(fd);  // also removes it from the epoll set

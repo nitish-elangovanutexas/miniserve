@@ -28,9 +28,9 @@ echo "$units" | xargs -P "$(nproc)" -n 1 "$clang_tidy" -p "$build" --quiet \
     --warnings-as-errors='*'
 
 echo "== ruff"
-"$ruff" check tools bench
+"$ruff" check tools bench tests/integration
 
 echo "== mypy"
-"$mypy" tools bench
+"$mypy" tools bench tests/integration
 
 echo "lint: clean"

@@ -1,0 +1,11 @@
+--- a/src/server/server.cpp
++++ b/src/server/server.cpp
+@@ -492,7 +492,7 @@
+                                     : c.unsent() > options_.max_buffered_bytes;
+         if (pause != c.paused) {
+             c.paused = pause;
+-            engine_->set_paused(c.key, pause);
++            
+         }
+     }
+     update_interest(c);

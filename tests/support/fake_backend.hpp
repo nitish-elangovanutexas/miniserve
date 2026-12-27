@@ -6,8 +6,10 @@
 // output.
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <span>
+#include <thread>
 #include <vector>
 
 #include "miniserve/model/backend.hpp"
@@ -18,8 +20,8 @@ class FakeBackend final : public Backend {
 public:
     static constexpr std::size_t kVocab = 64;
 
-    FakeBackend() {
-        config_.vocab_size = kVocab;
+    explicit FakeBackend(std::size_t vocab = kVocab) {
+        config_.vocab_size = vocab;
         config_.max_position_embeddings = 512;
         config_.eos_token_ids = {0};
     }
@@ -32,7 +34,12 @@ public:
     std::size_t block_tokens() const noexcept override { return block_tokens_; }
     void copy_block(BlockId from, BlockId to) override { blocks_.at(to) = blocks_.at(from); }
 
+    /// Makes each forward pass take at least this long, for tests that must
+    /// catch a request while it runs. Set before the first pass.
+    void set_step_delay(std::chrono::microseconds delay) { delay_ = delay; }
+
     void forward(std::span<const SequenceBatch> batch, std::span<float> logits) override {
+        std::this_thread::sleep_for(delay_);
         std::size_t row = 0;
         std::size_t tokens = 0;
         for (const SequenceBatch& s : batch) {
@@ -43,25 +50,26 @@ public:
             }
             const std::size_t end = s.start + s.tokens.size();
             for (std::size_t p = end - s.logit_rows; p < end; ++p, ++row) {
-                const std::span<float> out = logits.subspan(row * kVocab, kVocab);
+                const std::size_t vocab = config_.vocab_size;
+                const std::span<float> out = logits.subspan(row * vocab, vocab);
                 std::fill(out.begin(), out.end(), 0.0F);
                 std::uint64_t hash = kSeed;
                 for (std::size_t q = 0; q <= p; ++q) {
                     hash = mix(hash, blocks_.at(s.blocks[q / block_tokens_]).at(q % block_tokens_));
                 }
-                out[hash % kVocab] = 1.0F;
+                out[hash % vocab] = 1.0F;
             }
         }
         step_tokens_.push_back(tokens);
     }
 
     /// The token greedy decoding produces after `history`.
-    static TokenId next(std::span<const TokenId> history) {
+    static TokenId next(std::span<const TokenId> history, std::size_t vocab = kVocab) {
         std::uint64_t hash = kSeed;
         for (const TokenId token : history) {
             hash = mix(hash, token);
         }
-        return static_cast<TokenId>(hash % kVocab);
+        return static_cast<TokenId>(hash % vocab);
     }
 
     /// Tokens in each forward pass so far.
@@ -75,6 +83,7 @@ private:
     }
 
     ModelConfig config_;
+    std::chrono::microseconds delay_{0};
     std::size_t block_tokens_ = 1;
     std::vector<std::vector<TokenId>> blocks_;
     std::vector<std::size_t> step_tokens_;
@@ -87,10 +96,10 @@ struct Expected {
 };
 
 inline Expected greedy_continuation(std::vector<TokenId> history, std::size_t max_new,
-                                    bool ignore_eos) {
+                                    bool ignore_eos, std::size_t vocab = FakeBackend::kVocab) {
     Expected out;
     while (out.tokens.size() < max_new) {
-        const TokenId token = FakeBackend::next(history);
+        const TokenId token = FakeBackend::next(history, vocab);
         if (!ignore_eos && token == 0) {
             out.ends_with_eos = true;
             break;

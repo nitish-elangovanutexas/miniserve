@@ -8,7 +8,7 @@ seconds="${1:-60}"
 cmake --preset fuzz >/dev/null
 cmake --build --preset fuzz >/dev/null
 failed=0
-for name in json safetensors config tokenizer_file encode; do
+for name in json safetensors config tokenizer_file encode http api; do
     mkdir -p "build/fuzz/corpus/$name" build/fuzz/artifacts
     log="build/fuzz/$name.log"
     attempt=1

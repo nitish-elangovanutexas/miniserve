@@ -1,0 +1,11 @@
+--- a/src/server/http.cpp
++++ b/src/server/http.cpp
+@@ -135,7 +135,7 @@
+         return failure(lengths != 0 ? 400 : 501);
+     }
+     std::size_t body_bytes = 0;
+-    if (lengths > 1) {
++    if (lengths > 2) {
+         return failure(400);
+     }
+     if (lengths == 1) {
