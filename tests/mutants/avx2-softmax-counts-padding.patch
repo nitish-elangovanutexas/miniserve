@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/avx2_kernels.cpp
 +++ b/src/kernels/avx2/avx2_kernels.cpp
-@@ -204,7 +204,7 @@
+@@ -226,7 +226,7 @@
              const __m256i mask = first_lanes(n - i);
              const __m256 e = avx2::exp(_mm256_sub_ps(_mm256_maskload_ps(x + i, mask), shift));
              // Lanes past the end must not contribute to the sum.

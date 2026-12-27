@@ -21,6 +21,7 @@
 #include "miniserve/loader/model_file.hpp"
 #include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/sampler.hpp"
+#include "miniserve/runtime/thread_pool.hpp"
 
 namespace {
 
@@ -37,6 +38,9 @@ struct Options {
     std::string filter;
     std::string kernels;
     miniserve::KernelOptions tuning;
+    std::size_t threads = 1;
+    bool static_schedule = false;
+    std::size_t block_tokens = 16;
     double min_seconds = 0.2;  // per sample
     int samples = 5;
 };
@@ -154,6 +158,15 @@ void kernel_benchmarks(const Options& options) {
     });
 }
 
+// The pool the options ask for, wired into them.
+std::unique_ptr<miniserve::ThreadPool> make_pool(Options& options) {
+    auto pool = std::make_unique<miniserve::ThreadPool>(
+        options.threads,
+        options.static_schedule ? miniserve::Schedule::kStatic : miniserve::Schedule::kDynamic);
+    options.tuning.pool = pool.get();
+    return pool;
+}
+
 void model_benchmarks(const Options& options) {
     if (options.model.empty()) {
         throw Error(ErrorCode::invalid_argument, "model benchmarks need --model");
@@ -169,10 +182,13 @@ void model_benchmarks(const Options& options) {
     for (TokenId& t : prompt) {
         t = static_cast<TokenId>(rng.next() % vocab);
     }
-    backend.reset_kv(kBatch, kLength);
+    const std::size_t per_sequence = (kLength + options.block_tokens - 1) / options.block_tokens;
+    backend.reset_kv(kBatch * per_sequence, options.block_tokens);
     std::vector<std::vector<BlockId>> blocks(kBatch);
     for (std::size_t s = 0; s < kBatch; ++s) {
-        blocks[s] = {static_cast<BlockId>(s)};
+        for (std::size_t b = 0; b < per_sequence; ++b) {
+            blocks[s].push_back(static_cast<BlockId>(s * per_sequence + b));
+        }
     }
     std::vector<float> logits(kBatch * vocab);
 
@@ -221,6 +237,14 @@ Options parse(std::span<char*> args) {
             options.model = value;
         } else if (flag == "--kernels") {
             options.kernels = value;
+        } else if (flag == "--threads") {
+            number(options.threads);
+        } else if (flag == "--static") {
+            std::size_t on = 0;
+            number(on);
+            options.static_schedule = on != 0;
+        } else if (flag == "--block-tokens") {
+            number(options.block_tokens);
         } else if (flag == "--kc") {
             number(options.tuning.depth_block);
         } else if (flag == "--pack-a") {
@@ -244,7 +268,8 @@ Options parse(std::span<char*> args) {
 
 int main(int argc, char** argv) {
     try {
-        const Options options = parse(std::span(argv, static_cast<std::size_t>(argc)).subspan(1));
+        Options options = parse(std::span(argv, static_cast<std::size_t>(argc)).subspan(1));
+        const auto pool = make_pool(options);
         if (options.mode == "kernels") {
             kernel_benchmarks(options);
         } else if (options.mode == "model") {

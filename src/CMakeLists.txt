@@ -13,6 +13,7 @@ add_library(miniserve STATIC
   model/cpu_backend.cpp
   model/generate.cpp
   model/sampler.cpp
+  runtime/thread_pool.cpp
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)

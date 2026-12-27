@@ -57,7 +57,7 @@ std::unique_ptr<Kernels> make_kernels(std::string_view name, KernelOptions optio
         return make_avx2_kernels(options);
     }
 #endif
-    return make_scalar_kernels();
+    return make_scalar_kernels(options);
 }
 
 }  // namespace miniserve

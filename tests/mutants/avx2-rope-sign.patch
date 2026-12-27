@@ -1,6 +1,6 @@
 --- a/src/kernels/avx2/avx2_kernels.cpp
 +++ b/src/kernels/avx2/avx2_kernels.cpp
-@@ -139,7 +139,7 @@
+@@ -161,7 +161,7 @@
              const __m256 b = _mm256_maskload_ps(x + i + half, mask);
              const __m256 c = _mm256_maskload_ps(cos + i, mask);
              const __m256 s = _mm256_maskload_ps(sin + i, mask);

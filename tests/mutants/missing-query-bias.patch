@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -266,7 +266,7 @@
+@@ -276,7 +276,7 @@
          layer.q->forward(normed.data(), n, q.data());
          layer.k->forward(normed.data(), n, k.data());
          layer.v->forward(normed.data(), n, v.data());

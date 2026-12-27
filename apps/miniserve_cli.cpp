@@ -1,11 +1,13 @@
 // Command-line text generation.
 
+#include <algorithm>
 #include <charconv>
 #include <chrono>
 #include <cstdio>
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <thread>
 
 #include "miniserve/core/error.hpp"
 #include "miniserve/loader/model_file.hpp"
@@ -27,13 +29,15 @@ constexpr std::string_view kUsage =
     "  --top-p X                (default 1, off)\n"
     "  --repetition-penalty X   (default 1, off)\n"
     "  --seed N                 (default 0)\n"
-    "  --kernels NAME           scalar or avx2 (default: fastest available)\n";
+    "  --kernels NAME           scalar or avx2 (default: fastest available)\n"
+    "  --threads N              (default: one per logical CPU)\n";
 
 struct Options {
     std::string model;
     std::string prompt;
     bool raw = false;
     std::string kernels;
+    std::size_t threads = 0;
     miniserve::GenerateOptions generate;
 };
 
@@ -63,6 +67,8 @@ Options parse_options(int argc, char** argv) {
         auto& sampling = options.generate.sampling;
         if (flag == "--model") {
             options.model = value;
+        } else if (flag == "--threads") {
+            options.threads = parse_number<std::size_t>(flag, value);
         } else if (flag == "--kernels") {
             options.kernels = value;
         } else if (flag == "--prompt") {
@@ -97,11 +103,13 @@ void run(const Options& options) {
     const auto load_start = std::chrono::steady_clock::now();
     const miniserve::Tokenizer tokenizer =
         miniserve::Tokenizer::from_file(options.model + "/tokenizer.json");
-    auto kernels = miniserve::make_kernels(options.kernels);
+    miniserve::ThreadPool pool(
+        options.threads != 0 ? options.threads : std::max(1U, std::thread::hardware_concurrency()));
+    auto kernels = miniserve::make_kernels(options.kernels, {.pool = &pool});
     const std::string kernel_name(kernels->name());
     miniserve::CpuBackend backend(miniserve::ModelFile(options.model), std::move(kernels));
-    std::fprintf(stderr, "loaded in %.1f s (%s kernels)\n", seconds_since(load_start),
-                 kernel_name.c_str());
+    std::fprintf(stderr, "loaded in %.1f s (%s kernels, %zu threads)\n", seconds_since(load_start),
+                 kernel_name.c_str(), pool.size());
 
     std::string text = options.prompt;
     if (!options.raw) {

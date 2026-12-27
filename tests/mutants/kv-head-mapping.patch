@@ -1,9 +1,9 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -156,7 +156,7 @@
-         const std::size_t length = row.position + 1;
-         scores.resize(length);
-         for (std::size_t h = 0; h < config_.num_heads; ++h) {
+@@ -164,7 +164,7 @@
+             const std::span<const BlockId> blocks = batch[row.sequence].blocks;
+             const std::size_t length = row.position + 1;
+             scores.resize(length);
 -            const std::size_t kv_head = h / heads_per_kv;
 +            const std::size_t kv_head = h % config_.num_kv_heads + 0 * heads_per_kv;
              const float* query = q + r * hidden + h * dim;

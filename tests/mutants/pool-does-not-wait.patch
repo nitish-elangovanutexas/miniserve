@@ -1,0 +1,12 @@
+--- a/src/runtime/thread_pool.cpp
++++ b/src/runtime/thread_pool.cpp
+@@ -101,9 +101,6 @@
+     share(0);
+     // Every worker must have left the loop before its variables can change.
+     std::uint32_t left = busy_.load(std::memory_order_acquire);
+-    while (left != 0) {
+-        left = await_change(busy_, left);
+-    }
+ }
+ 
+ }  // namespace miniserve

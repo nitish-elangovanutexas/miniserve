@@ -1,0 +1,11 @@
+--- a/src/runtime/thread_pool.cpp
++++ b/src/runtime/thread_pool.cpp
+@@ -62,7 +62,7 @@
+     }
+     while (true) {
+         const std::size_t begin = next_.fetch_add(grain_, std::memory_order_relaxed);
+-        if (begin >= count_) {
++        if (begin + grain_ >= count_) {
+             return;
+         }
+         task_(context_, begin, std::min(count_, begin + grain_));

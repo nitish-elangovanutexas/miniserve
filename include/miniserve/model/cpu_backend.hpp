@@ -45,6 +45,16 @@ private:
         TokenId token;
     };
 
+    // Runs body(begin, end) over [0, count), on the kernels' pool if they have one.
+    template <typename Body>
+    void split(std::size_t count, std::size_t grain, Body&& body) const {
+        if (ThreadPool* pool = kernels_->pool()) {
+            pool->parallel_for(count, grain, body);
+        } else {
+            body(std::size_t{0}, count);
+        }
+    }
+
     float* keys(BlockId block, std::size_t layer, std::size_t head);
     float* values(BlockId block, std::size_t layer, std::size_t head);
     void attention(std::span<const SequenceBatch> batch, std::size_t layer, const float* q,

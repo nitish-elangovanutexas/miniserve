@@ -1,6 +1,6 @@
 --- a/src/model/cpu_backend.cpp
 +++ b/src/model/cpu_backend.cpp
-@@ -230,7 +230,8 @@
+@@ -238,7 +238,8 @@
              1.0F /
              std::pow(config_.rope_theta, static_cast<float>(2 * i) / static_cast<float>(dim));
          for (std::size_t r = 0; r < n; ++r) {

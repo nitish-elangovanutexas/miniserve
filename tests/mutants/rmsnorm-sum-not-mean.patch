@@ -1,6 +1,6 @@
 --- a/src/kernels/scalar/scalar_kernels.cpp
 +++ b/src/kernels/scalar/scalar_kernels.cpp
-@@ -52,7 +52,7 @@
+@@ -63,7 +63,7 @@
  
      void rms_norm(const float* x, const float* weight, float eps, float* y,
                    std::size_t n) const override {

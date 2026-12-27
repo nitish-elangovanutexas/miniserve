@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "miniserve/core/aligned.hpp"
+#include "miniserve/runtime/thread_pool.hpp"
 
 namespace miniserve {
 
@@ -42,6 +43,9 @@ struct KernelOptions {
     std::size_t depth_block = std::numeric_limits<std::size_t>::max();
     /// Copy activations into the micro-kernel's order before multiplying.
     bool pack_activations = false;
+    /// Threads to split work across; null runs everything on the caller. Must
+    /// outlive the kernels and everything made from them.
+    ThreadPool* pool = nullptr;
 };
 
 /// The numeric primitives of the forward pass. One implementation per ISA.
@@ -55,6 +59,9 @@ public:
     virtual ~Kernels() = default;
 
     virtual std::string_view name() const noexcept = 0;
+
+    /// The pool from the options, for the loops around the kernels.
+    virtual ThreadPool* pool() const noexcept = 0;
 
     /// `weights` is out x in, row-major (the Hugging Face layout).
     virtual std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
@@ -86,7 +93,7 @@ public:
 };
 
 /// The portable reference implementation. Written for clarity, not speed.
-std::unique_ptr<Kernels> make_scalar_kernels();
+std::unique_ptr<Kernels> make_scalar_kernels(KernelOptions options = {});
 
 /// Names of the kernel sets this CPU can run, slowest first.
 std::vector<std::string_view> supported_kernels();

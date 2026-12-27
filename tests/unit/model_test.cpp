@@ -16,6 +16,7 @@
 #include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/generate.hpp"
 #include "miniserve/model/sampler.hpp"
+#include "miniserve/runtime/thread_pool.hpp"
 #include "test_model.hpp"
 
 namespace miniserve {
@@ -23,10 +24,13 @@ namespace {
 
 constexpr testing::TinyModelSpec kSpec{};
 
-std::unique_ptr<CpuBackend> tiny_backend(std::string_view kernels = "scalar") {
+std::unique_ptr<CpuBackend> tiny_backend(std::string_view kernels = "scalar",
+                                         ThreadPool* pool = nullptr,
+                                         const testing::TinyModelSpec& spec = kSpec) {
     const testing::TempDir dir;
-    testing::write_tiny_model(dir, kSpec);
-    return std::make_unique<CpuBackend>(ModelFile(dir.path()), make_kernels(kernels));
+    testing::write_tiny_model(dir, spec);
+    return std::make_unique<CpuBackend>(ModelFile(dir.path()),
+                                        make_kernels(kernels, {.pool = pool}));
 }
 
 std::vector<TokenId> tokens(std::size_t n, std::uint64_t seed) {
@@ -177,6 +181,30 @@ TEST_P(Forward, RejectsImpossibleBatches) {
     EXPECT_THROW(run({blocks, 0, out_of_range, 1}), Error);
     const std::vector<BlockId> no_such_block = {1};
     EXPECT_THROW(run({no_such_block, 0, one, 1}), Error);
+}
+
+// A model wide enough that the matrix multiplies are really split up.
+TEST_P(Forward, ThreadCountDoesNotChangeAnyBit) {
+    constexpr testing::TinyModelSpec kWide{
+        .hidden = 128, .intermediate = 640, .layers = 2, .heads = 4, .kv_heads = 2, .vocab = 3001};
+    const auto sequence = tokens(31, 13);
+    const auto run = [&](Backend& backend) {
+        backend.reset_kv(1, sequence.size());
+        const std::vector<BlockId> blocks = {0};
+        std::vector<float> logits(sequence.size() * kWide.vocab);
+        const SequenceBatch batch{blocks, 0, sequence, sequence.size()};
+        backend.forward({&batch, 1}, logits);
+        return logits;
+    };
+    const auto single = tiny_backend(GetParam(), nullptr, kWide);
+    const auto want = run(*single);
+    for (const std::size_t threads : {2U, 3U, 7U}) {
+        for (const Schedule schedule : {Schedule::kDynamic, Schedule::kStatic}) {
+            ThreadPool pool(threads, schedule);
+            const auto backend = tiny_backend(GetParam(), &pool, kWide);
+            EXPECT_EQ(run(*backend), want) << threads << " threads";
+        }
+    }
 }
 
 TEST_P(Forward, AgreesWithTheScalarKernels) {

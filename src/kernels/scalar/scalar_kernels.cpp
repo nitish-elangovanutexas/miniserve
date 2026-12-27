@@ -21,15 +21,22 @@ float dot(const float* a, const float* b, std::size_t n) {
 
 class ScalarLinear final : public Linear {
 public:
-    ScalarLinear(SharedWeights weights, std::size_t out_dim, std::size_t in_dim)
-        : Linear(out_dim, in_dim), weights_(std::move(weights)) {}
+    ScalarLinear(SharedWeights weights, std::size_t out_dim, std::size_t in_dim, ThreadPool* pool)
+        : Linear(out_dim, in_dim), weights_(std::move(weights)), pool_(pool) {}
 
     void forward(const float* x, std::size_t rows, float* y) const override {
         const float* w = weights_->data();
-        for (std::size_t r = 0; r < rows; ++r) {
-            for (std::size_t o = 0; o < out(); ++o) {
-                y[r * out() + o] = dot(x + r * in(), w + o * in(), in());
+        const auto outputs = [&](std::size_t begin, std::size_t end) {
+            for (std::size_t r = 0; r < rows; ++r) {
+                for (std::size_t o = begin; o < end; ++o) {
+                    y[r * out() + o] = dot(x + r * in(), w + o * in(), in());
+                }
             }
+        };
+        if (pool_ == nullptr) {
+            outputs(0, out());
+        } else {
+            pool_->parallel_for(out(), out() / (8 * pool_->size()) + 1, outputs);
         }
     }
 
@@ -39,15 +46,19 @@ public:
 
 private:
     SharedWeights weights_;
+    ThreadPool* pool_;
 };
 
 class ScalarKernels final : public Kernels {
 public:
+    explicit ScalarKernels(ThreadPool* pool) : pool_(pool) {}
+
     std::string_view name() const noexcept override { return "scalar"; }
+    ThreadPool* pool() const noexcept override { return pool_; }
 
     std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
                                         std::size_t in) const override {
-        return std::make_unique<ScalarLinear>(std::move(weights), out, in);
+        return std::make_unique<ScalarLinear>(std::move(weights), out, in, pool_);
     }
 
     void rms_norm(const float* x, const float* weight, float eps, float* y,
@@ -110,12 +121,15 @@ public:
             x[i] = std::exp(x[i]);
         }
     }
+
+private:
+    ThreadPool* pool_;
 };
 
 }  // namespace
 
-std::unique_ptr<Kernels> make_scalar_kernels() {
-    return std::make_unique<ScalarKernels>();
+std::unique_ptr<Kernels> make_scalar_kernels(KernelOptions options) {
+    return std::make_unique<ScalarKernels>(options.pool);
 }
 
 }  // namespace miniserve

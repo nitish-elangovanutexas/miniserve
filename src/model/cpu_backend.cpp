@@ -24,6 +24,9 @@ void add_in_place(AlignedVector<float>& into, const AlignedVector<float>& other)
     }
 }
 
+// Rows per chunk for the per-row loops, which are cheap.
+constexpr std::size_t kRowGrain = 8;
+
 [[noreturn]] void bad_argument(const char* what) {
     throw Error(ErrorCode::invalid_argument, std::string("backend: ") + what);
 }
@@ -145,17 +148,22 @@ void CpuBackend::attention(std::span<const SequenceBatch> batch, std::size_t lay
                            float* out) {
     const std::size_t hidden = config_.hidden_size;
     const std::size_t dim = config_.head_dim();
-    const std::size_t heads_per_kv = config_.num_heads / config_.num_kv_heads;
+    const std::size_t heads = config_.num_heads;
+    const std::size_t heads_per_kv = heads / config_.num_kv_heads;
     const float scale = 1.0F / std::sqrt(static_cast<float>(dim));
 
-    AlignedVector<float> scores;
     std::fill_n(out, rows_.size() * hidden, 0.0F);
-    for (std::size_t r = 0; r < rows_.size(); ++r) {
-        const Row& row = rows_[r];
-        const std::span<const BlockId> blocks = batch[row.sequence].blocks;
-        const std::size_t length = row.position + 1;
-        scores.resize(length);
-        for (std::size_t h = 0; h < config_.num_heads; ++h) {
+    // Each (row, head) pair is independent; a row's cost grows with its
+    // position, which dynamic scheduling absorbs.
+    split(rows_.size() * heads, 1, [&](std::size_t begin, std::size_t end) {
+        thread_local AlignedVector<float> scores;
+        for (std::size_t task = begin; task < end; ++task) {
+            const std::size_t r = task / heads;
+            const std::size_t h = task % heads;
+            const Row& row = rows_[r];
+            const std::span<const BlockId> blocks = batch[row.sequence].blocks;
+            const std::size_t length = row.position + 1;
+            scores.resize(length);
             const std::size_t kv_head = h / heads_per_kv;
             const float* query = q + r * hidden + h * dim;
             float* result = out + r * hidden + h * dim;
@@ -173,7 +181,7 @@ void CpuBackend::attention(std::span<const SequenceBatch> batch, std::size_t lay
                                        result);
             }
         }
-    }
+    });
 }
 
 void CpuBackend::forward(std::span<const SequenceBatch> batch, std::span<float> logits) {
@@ -259,10 +267,12 @@ void CpuBackend::forward(std::span<const SequenceBatch> batch, std::span<float> 
     for (std::size_t i = 0; i < layers_.size(); ++i) {
         const Layer& layer = layers_[i];
 
-        for (std::size_t r = 0; r < n; ++r) {
-            kernels_->rms_norm(x.data() + r * hidden, layer.input_norm.data(), config_.rms_norm_eps,
-                               normed.data() + r * hidden, hidden);
-        }
+        split(n, kRowGrain, [&](std::size_t begin, std::size_t end) {
+            for (std::size_t r = begin; r < end; ++r) {
+                kernels_->rms_norm(x.data() + r * hidden, layer.input_norm.data(),
+                                   config_.rms_norm_eps, normed.data() + r * hidden, hidden);
+            }
+        });
         layer.q->forward(normed.data(), n, q.data());
         layer.k->forward(normed.data(), n, k.data());
         layer.v->forward(normed.data(), n, v.data());
@@ -276,13 +286,18 @@ void CpuBackend::forward(std::span<const SequenceBatch> batch, std::span<float> 
         trace("attn", i, projected);
         add_in_place(x, projected);
 
-        for (std::size_t r = 0; r < n; ++r) {
-            kernels_->rms_norm(x.data() + r * hidden, layer.post_norm.data(), config_.rms_norm_eps,
-                               normed.data() + r * hidden, hidden);
-        }
+        split(n, kRowGrain, [&](std::size_t begin, std::size_t end) {
+            for (std::size_t r = begin; r < end; ++r) {
+                kernels_->rms_norm(x.data() + r * hidden, layer.post_norm.data(),
+                                   config_.rms_norm_eps, normed.data() + r * hidden, hidden);
+            }
+        });
         layer.gate->forward(normed.data(), n, gate.data());
         layer.up->forward(normed.data(), n, up.data());
-        kernels_->silu_mul(gate.data(), up.data(), gate.data(), n * mlp);
+        split(n, 1, [&](std::size_t begin, std::size_t end) {
+            float* rows = gate.data() + begin * mlp;
+            kernels_->silu_mul(rows, up.data() + begin * mlp, rows, (end - begin) * mlp);
+        });
         layer.down->forward(gate.data(), n, projected.data());
         trace("mlp", i, projected);
         add_in_place(x, projected);

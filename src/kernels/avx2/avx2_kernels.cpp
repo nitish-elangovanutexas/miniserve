@@ -89,7 +89,24 @@ public:
 
     void forward(const float* x, std::size_t rows, float* y) const override {
         const avx2::Gemm gemm{&packed_, options_.depth_block, options_.pack_activations};
-        gemm(x, rows, y, 0, packed_.panels);
+        ThreadPool* pool = options_.pool;
+        if (pool == nullptr || rows * out() * in() < kSerialBelow) {
+            gemm(x, rows, y, 0, packed_.panels);
+            return;
+        }
+        // Split over output panels when there are plenty, else over rows.
+        const std::size_t shares = 4 * pool->size();
+        if (packed_.panels >= shares) {
+            // Multiples of 6, so that single rows still fill the micro-kernel.
+            const std::size_t grain = (packed_.panels / shares / avx2::kRows + 1) * avx2::kRows;
+            pool->parallel_for(packed_.panels, grain, [&](std::size_t begin, std::size_t end) {
+                gemm(x, rows, y, begin, end);
+            });
+        } else {
+            pool->parallel_for(rows, avx2::kRows, [&](std::size_t begin, std::size_t end) {
+                gemm(x + begin * in(), end - begin, y + begin * out(), 0, packed_.panels);
+            });
+        }
     }
 
     void copy_weight_row(std::size_t row, float* values) const override {
@@ -99,6 +116,10 @@ public:
     }
 
 private:
+    // Multiply-adds below which starting the other threads costs more than it
+    // saves.
+    static constexpr std::size_t kSerialBelow = 1U << 16U;
+
     avx2::PackedWeights packed_;
     KernelOptions options_;
 };
@@ -108,6 +129,7 @@ public:
     explicit Avx2Kernels(KernelOptions options) : options_(options) {}
 
     std::string_view name() const noexcept override { return "avx2"; }
+    ThreadPool* pool() const noexcept override { return options_.pool; }
 
     std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
                                         std::size_t in) const override {
