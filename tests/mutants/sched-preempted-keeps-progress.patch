@@ -1,0 +1,10 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -163,7 +163,6 @@
+ void Scheduler::preempt(State& state) {
+     cache_.release(state.sequence);
+     state.sequence = kNotRunning;
+-    state.computed = 0;
+     std::erase(running_, &state);
+     // Older requests first.
+     const auto place = std::find_if(preempted_.begin(), preempted_.end(),

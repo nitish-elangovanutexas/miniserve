@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -190,7 +190,7 @@
+             if (!state->running() || state->paused || is_decode != decodes) {
+                 continue;
+             }
+-            const std::size_t count = std::min({pending, options_.prefill_chunk, budget});
++            const std::size_t count = std::min(pending, options_.prefill_chunk);
+             const std::span<const TokenId> tokens =
+                 std::span(state->tokens).subspan(state->computed, count);
+             // Out of blocks: take them from paused requests, then from the

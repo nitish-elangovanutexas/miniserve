@@ -1,0 +1,171 @@
+#pragma once
+
+// Continuous batching over a Backend and a paged KV cache. No sockets, threads
+// or clocks: one engine thread calls step(), and the caller says what time it is.
+//
+// A request's state is its list of known tokens (the prompt, then what has been
+// generated) and how many of them have keys and values in the cache. Each step
+// runs some of the uncomputed ones: for a decode that is the one newest token,
+// for a prefill a chunk of the prompt. When a request has computed everything
+// it knows, the logits at the last position give its next token. Preemption
+// just frees the blocks and sets the computed count back to zero.
+
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <limits>
+#include <list>
+#include <map>
+#include <memory>
+#include <optional>
+#include <span>
+#include <unordered_map>
+#include <vector>
+
+#include "miniserve/kvcache/kv_cache.hpp"
+#include "miniserve/model/backend.hpp"
+#include "miniserve/model/sampler.hpp"
+
+namespace miniserve {
+
+using RequestId = std::uint64_t;
+
+struct SchedulerOptions {
+    std::size_t num_blocks = 512;
+    std::size_t block_tokens = 16;
+    std::size_t max_running = 32;    // requests holding blocks at once
+    std::size_t step_tokens = 128;   // tokens in one forward pass
+    std::size_t prefill_chunk = 64;  // of which one request's prompt may take
+    std::size_t max_waiting = 128;   // beyond this, submit() refuses
+    /// Blocks left free when admitting, for the running requests to grow into.
+    std::size_t reserve_blocks = 16;
+    /// Prompt tokens each client is credited per round of admission.
+    std::size_t quantum_tokens = 256;
+    /// A request that has waited this long goes next, whoever's turn it is.
+    double aging_seconds = 10.0;
+    bool prefix_caching = true;
+};
+
+struct Request {
+    std::uint64_t client = 0;  // requests are shared fairly between clients
+    std::vector<TokenId> prompt;
+    std::size_t max_new_tokens = 128;
+    SamplingParams sampling;
+    bool ignore_eos = false;
+};
+
+enum class Admission : std::uint8_t {
+    kAccepted,
+    kQueueFull,  // try again later
+    kTooLarge,   // could never fit: the model's context or the KV pool is too small
+    kInvalid,    // empty prompt, bad token id or bad sampling parameters
+};
+
+enum class Finish : std::uint8_t {
+    kNone,
+    kEndOfSequence,  // the model ended its turn; the event carries no token
+    kLength,         // max_new_tokens reached
+};
+
+struct Event {
+    RequestId id = 0;
+    std::optional<TokenId> token;
+    Finish finish = Finish::kNone;
+};
+
+struct SchedulerStats {
+    std::size_t waiting = 0;
+    std::size_t running = 0;
+    std::uint64_t preemptions = 0;
+    std::uint64_t rejected = 0;
+    std::uint64_t prompt_tokens_computed = 0;  // includes recomputation
+    std::uint64_t generated_tokens = 0;
+    std::uint64_t prefix_lookup_tokens = 0;  // of the prompts admitted
+    std::uint64_t prefix_reused_tokens = 0;  // of those, served from the cache
+};
+
+class Scheduler {
+public:
+    /// The backend must outlive the scheduler, which owns its KV memory.
+    Scheduler(Backend& backend, const SchedulerOptions& options);
+
+    /// On kAccepted, `id` names the request in events.
+    Admission submit(Request request, double now, RequestId& id);
+
+    /// Frees everything the request holds. False if it is not live.
+    bool cancel(RequestId id);
+
+    /// A paused request computes nothing, for a client that is not keeping up.
+    /// It keeps its blocks until another request needs them; once preempted it
+    /// waits until it is resumed.
+    void set_paused(RequestId id, bool paused);
+
+    /// Admits what fits, runs one forward pass and returns what it produced.
+    std::vector<Event> step(double now);
+
+    /// Whether step() would compute anything.
+    bool has_work() const noexcept;
+
+    SchedulerStats stats() const noexcept;
+    const KvCache& cache() const noexcept { return cache_; }
+    const SchedulerOptions& options() const noexcept { return options_; }
+
+private:
+    static constexpr SequenceId kNotRunning = std::numeric_limits<SequenceId>::max();
+
+    struct State {
+        RequestId id = 0;
+        std::uint64_t client = 0;
+        std::vector<TokenId> tokens;  // prompt, then generated
+        std::size_t prompt_length = 0;
+        std::size_t max_new_tokens = 0;
+        bool ignore_eos = false;
+        bool paused = false;
+        double submitted = 0;
+        Sampler sampler;
+        SequenceId sequence = kNotRunning;
+        std::size_t computed = 0;  // tokens whose KV is written
+        bool running() const noexcept { return sequence != kNotRunning; }
+    };
+    // One running request's share of the current step.
+    struct Slot {
+        State* state;
+        std::size_t count;
+        bool logits;
+    };
+
+    std::size_t blocks_for(std::size_t tokens) const noexcept;
+    void admit(double now);
+    State* next_waiting(double now);
+    void take_waiting(State* state);
+    bool start(State& state);
+    void preempt(State& state);
+    std::vector<Slot> plan_step();
+    void remove(State& state);
+
+    Backend* backend_;
+    SchedulerOptions options_;
+    KvCache cache_;
+    RequestId next_id_ = 1;
+    std::unordered_map<RequestId, std::unique_ptr<State>> requests_;
+    std::vector<State*> running_;   // oldest admission first
+    std::deque<State*> preempted_;  // served before any new request
+
+    // Deficit round robin over the clients that have requests waiting.
+    struct Client {
+        std::deque<State*> queue;
+        std::size_t deficit = 0;
+    };
+    std::map<std::uint64_t, Client> clients_;
+    std::list<std::uint64_t> round_;  // clients with a queue; front is next
+    std::size_t waiting_ = 0;         // new requests, not counting preempted
+
+    std::uint64_t preemptions_ = 0;
+    std::uint64_t rejected_ = 0;
+    std::uint64_t prompt_tokens_computed_ = 0;
+    std::uint64_t generated_tokens_ = 0;
+    std::uint64_t prefix_lookup_tokens_ = 0;
+    std::uint64_t prefix_reused_tokens_ = 0;
+};
+
+}  // namespace miniserve

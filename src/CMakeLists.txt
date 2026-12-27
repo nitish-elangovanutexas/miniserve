@@ -18,6 +18,7 @@ add_library(miniserve STATIC
   quant/quantize.cpp
   quant/quantize_model.cpp
   runtime/thread_pool.cpp
+  sched/scheduler.cpp
   tokenizer/split.cpp
   tokenizer/tokenizer.cpp
   tokenizer/unicode.cpp)

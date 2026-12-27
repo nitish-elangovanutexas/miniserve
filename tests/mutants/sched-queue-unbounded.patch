@@ -1,0 +1,11 @@
+--- a/src/sched/scheduler.cpp
++++ b/src/sched/scheduler.cpp
+@@ -47,7 +47,7 @@
+         ++rejected_;
+         return Admission::kTooLarge;
+     }
+-    if (waiting_ >= options_.max_waiting) {
++    if (waiting_ > options_.max_waiting) {
+         ++rejected_;
+         return Admission::kQueueFull;
+     }
