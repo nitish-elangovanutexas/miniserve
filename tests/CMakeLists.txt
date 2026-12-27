@@ -6,11 +6,21 @@ FetchContent_Declare(googletest
   URL_HASH SHA256=745c55415660044610f7fcd3af7a6420d5de16a7dbb9ebfe2e131275676232be
   DOWNLOAD_EXTRACT_TIMESTAMP ON
   SYSTEM)
+FetchContent_Declare(rapidcheck
+  URL https://github.com/emil-e/rapidcheck/archive/2c3c4365aca21ef4e612768fdc95b1ce8b39a651.tar.gz
+  URL_HASH SHA256=d7c87d2a728b9cd7adec09aed44f34938cd1b0928b373f9b490c5b2f6d5ab9dc
+  DOWNLOAD_EXTRACT_TIMESTAMP ON
+  SYSTEM)
 set(INSTALL_GTEST OFF)
 set(BUILD_GMOCK OFF)
-FetchContent_MakeAvailable(googletest)
+set(RC_ENABLE_GTEST ON)
+FetchContent_MakeAvailable(googletest rapidcheck)
 include(GoogleTest)
 
+add_executable(property_tests property/kv_cache_property_test.cpp)
+target_link_libraries(property_tests PRIVATE
+  miniserve miniserve_options rapidcheck rapidcheck_gtest GTest::gtest_main)
+gtest_discover_tests(property_tests PROPERTIES LABELS property)
 
 add_library(miniserve_test_support STATIC support/test_model.cpp)
 target_include_directories(miniserve_test_support PUBLIC support)

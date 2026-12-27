@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "miniserve/core/error.hpp"
+#include "miniserve/kvcache/kv_cache.hpp"
 #include "miniserve/model/cpu_backend.hpp"
 #include "miniserve/model/generate.hpp"
 #include "miniserve/model/sampler.hpp"
@@ -186,6 +187,57 @@ TEST_P(Forward, AgreesWithTheScalarKernels) {
     for (std::size_t i = 0; i < want.size(); ++i) {
         ASSERT_NEAR(got[i], want[i], 1e-4F) << "logit " << i;
     }
+}
+
+// Sequences that share prefixes go through the KV cache in a pool too small to
+// hold them all, so blocks are reused, evicted and copied. Each logit must be
+// the one a fresh, contiguous computation gives.
+TEST_P(Forward, CacheReuseEvictionAndPreemptionKeepEveryBit) {
+    const auto reference = tiny_backend(GetParam());
+    constexpr std::size_t kBlock = 4;
+    KvCache cache(*backend_, 14, kBlock);
+    const auto shared = tokens(13, 31);
+
+    Rng rng(5);
+    for (int round = 0; round < 40; ++round) {
+        std::vector<TokenId> prompt(shared.begin(),
+                                    shared.begin() + static_cast<std::ptrdiff_t>(rng.next() % 14));
+        const auto own = tokens(1 + rng.next() % 9, 100 + rng.next() % 4);
+        prompt.insert(prompt.end(), own.begin(), own.end());
+
+        const SequenceId id = cache.create();
+        const std::size_t cached = cache.reuse_prefix(id, prompt);
+        const auto rest = std::span<const TokenId>(prompt).subspan(cached);
+        ASSERT_TRUE(cache.append(id, rest));
+        std::vector<float> logits(rest.size() * kSpec.vocab);
+        const SequenceBatch batch{cache.blocks(id), cached, rest, rest.size()};
+        backend_->forward({&batch, 1}, logits);
+        cache.publish(id);
+
+        const auto whole = run_alone(*reference, prompt);
+        ASSERT_TRUE(std::equal(logits.begin(), logits.end(),
+                               whole.begin() + static_cast<std::ptrdiff_t>(cached * kSpec.vocab)))
+            << "round " << round << " reusing " << cached;
+
+        // A fork diverges from the original: it must copy the shared block.
+        const SequenceId fork = cache.fork(id);
+        const std::vector<TokenId> next = {static_cast<TokenId>(rng.next() % kSpec.vocab)};
+        ASSERT_TRUE(cache.append(fork, next));
+        std::vector<float> forked(kSpec.vocab);
+        const SequenceBatch step{cache.blocks(fork), prompt.size(), next, 1};
+        backend_->forward({&step, 1}, forked);
+        std::vector<TokenId> extended = prompt;
+        extended.push_back(next.front());
+        const auto longer = run_alone(*reference, extended);
+        ASSERT_TRUE(std::equal(forked.begin(), forked.end(),
+                               longer.end() - static_cast<std::ptrdiff_t>(kSpec.vocab)))
+            << "round " << round;
+        cache.release(fork);
+        cache.release(id);
+    }
+    EXPECT_GT(cache.reused_tokens(), 0U);
+    EXPECT_GT(cache.evictions(), 0U);
+    EXPECT_GT(cache.copies(), 0U);
 }
 
 TEST(Generate, IsReproducibleForASeedAndStopsAtTheLimit) {

@@ -1,0 +1,11 @@
+--- a/src/kvcache/kv_cache.cpp
++++ b/src/kvcache/kv_cache.cpp
+@@ -161,7 +161,7 @@
+     std::size_t length = 0;
+     BlockId block = 0;
+     // Strictly less: the last token must be computed to get its logits.
+-    while (length + block_tokens_ < prompt.size() &&
++    while (length + block_tokens_ <= prompt.size() &&
+            find(parent, prompt.subspan(length, block_tokens_), block)) {
+         share(block);
+         s.blocks.push_back(block);

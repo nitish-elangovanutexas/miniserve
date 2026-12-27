@@ -1,0 +1,10 @@
+--- a/src/kvcache/kv_cache.cpp
++++ b/src/kvcache/kv_cache.cpp
+@@ -144,7 +144,6 @@
+     } else {
+         block = idle_.front();
+         idle_.pop_front();
+-        unpublish(block);
+         ++evictions_;
+     }
+     info_[block].references = 1;

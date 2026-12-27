@@ -6,6 +6,7 @@ add_library(miniserve STATIC
   core/utf8.cpp
   kernels/dispatch.cpp
   kernels/scalar/scalar_kernels.cpp
+  kvcache/kv_cache.cpp
   loader/config.cpp
   loader/model_file.cpp
   loader/safetensors.cpp
