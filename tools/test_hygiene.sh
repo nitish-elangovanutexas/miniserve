@@ -61,6 +61,15 @@ for leak in "$mail" "$path" "$token"; do
     expect fail "a leak that is only in history" --history
 done
 
+# Patches prefix lines with + and -; a decorator there is not an address.
+fresh
+printf '%s\n' "${at}functools.cache" >module.py
+git add module.py
+git commit -qm decorator
+git rm -q module.py
+git commit -qm removed
+expect pass "a decorator that is only in history" --history
+
 fresh
 echo x >PROGRESS.md
 git add PROGRESS.md

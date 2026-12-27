@@ -9,7 +9,9 @@ cd "$(git rev-parse --show-toplevel)"
 
 # Extended regular expressions. Written so that they do not match themselves.
 paths='/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|/mnt/[a-z]/Users/|[A-Z]:\\+Users\\+'
-email='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
+# An address starts with a letter or digit, so that the + or - which a patch puts
+# before a decorator does not turn it into one.
+email='[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 secrets='gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|hf_[A-Za-z0-9]{30,}'
 secrets="$secrets|sk-[A-Za-z0-9_-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY"
 secrets="$secrets|KGAT_[A-Za-z0-9]{20,}|\"key\"[[:space:]]*:[[:space:]]*\"[0-9a-f]{32}\""
