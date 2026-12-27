@@ -1,0 +1,111 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds per fuzz target
+        default: "600"
+      mutants:
+        description: Run the planted-bug suite
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_CXX_COMPILER_LAUNCHER: ccache
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 500M
+  MINISERVE_MODEL_DIR: ${{ github.workspace }}/.models
+  MINISERVE_REQUIRE_FIXTURES: "1"
+
+# One job: each job is billed in whole minutes and repeats the setup.
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # the hygiene check reads all of history
+
+      - name: Repository hygiene
+        run: tools/check_hygiene.sh --history
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache ninja-build clang-18 clang-format-18 \
+            clang-tidy-18 libclang-rt-18-dev >/dev/null
+          echo "CLANG_FORMAT=clang-format-18" >>"$GITHUB_ENV"
+          echo "CLANG_TIDY=clang-tidy-18" >>"$GITHUB_ENV"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install the reference libraries
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r tools/requirements.txt
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .models
+          key: tokenizer-${{ hashFiles('tools/download_model.py') }}
+
+      - name: Fetch the tokenizer and make the small reference models
+        run: |
+          python tools/download_model.py --tokenizer-only qwen2.5-0.5b-instruct
+          .venv/bin/python tools/dump_reference.py --tiny tests/data/generated
+
+      - name: Build and test (GCC, release)
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+          ctest --preset release
+
+      - name: Tokenizer parity on a small corpus
+        run: |
+          model=$MINISERVE_MODEL_DIR/qwen2.5-0.5b-instruct
+          .venv/bin/python tools/tokenizer_corpus.py --quick --model "$model" --out build/corpus
+          build/release/tests/tokenizer_parity "$model/tokenizer.json" build/corpus/*
+
+      - name: Format, static analysis and type checks
+        run: tools/lint.sh
+
+      - name: Build and test (clang, ASan and UBSan)
+        run: |
+          cmake --preset asan-ubsan
+          cmake --build --preset asan-ubsan
+          ctest --preset asan-ubsan
+
+      - name: Build and test (clang, TSan)
+        run: |
+          cmake --preset tsan
+          cmake --build --preset tsan
+          ctest --preset tsan
+
+      - name: Fuzz
+        run: CC=clang-18 fuzz/run.sh "${{ inputs.fuzz_seconds || 30 }}"
+
+      - name: Planted bugs
+        if: ${{ inputs.mutants }}
+        run: tests/mutants/run.sh

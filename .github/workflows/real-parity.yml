@@ -1,0 +1,66 @@
+name: real-model parity
+
+# Checks the engine against Transformers on the real 0.5B weights. It downloads
+# 1 GB and is slow, so it runs only when code that could change a number does.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "include/**"
+      - "tests/parity/**"
+      - "tools/dump_reference.py"
+      - "tools/download_model.py"
+      - "tools/requirements.txt"
+      - ".github/workflows/real-parity.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: real-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MINISERVE_MODEL_DIR: ${{ github.workspace }}/.models
+  MINISERVE_REQUIRE_FIXTURES: "1"
+
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: Install the reference libraries
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r tools/requirements.txt
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .models
+          key: weights-0.5b-${{ hashFiles('tools/download_model.py') }}
+
+      - name: Fetch the model (checksummed)
+        run: python tools/download_model.py qwen2.5-0.5b-instruct
+
+      - name: Record the Transformers reference
+        run: >
+          .venv/bin/python tools/dump_reference.py
+          --model "$MINISERVE_MODEL_DIR/qwen2.5-0.5b-instruct"
+
+      - name: Compare
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build >/dev/null
+          cmake --preset release \
+            -DMINISERVE_REAL_MODEL="$MINISERVE_MODEL_DIR/qwen2.5-0.5b-instruct"
+          cmake --build --preset release
+          ctest --test-dir build/release -C real -R parity.real -V
