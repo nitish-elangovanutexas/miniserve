@@ -37,8 +37,8 @@ curl http://127.0.0.1:8000/v1/chat/completions -H 'Content-Type: application/jso
 ```
 
 The server offers `/v1/chat/completions`, `/v1/completions`, `/v1/models`,
-`/health` and `/metrics` (Prometheus). Run a program without arguments to
-list its options.
+`/health` and `/metrics` (Prometheus). Each program lists its options
+with `--help`.
 
 Quantize, or decode speculatively with the 0.5B drafting for the 1.5B:
 

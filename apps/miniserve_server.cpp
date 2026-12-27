@@ -10,6 +10,7 @@
 #include <string_view>
 #include <thread>
 
+#include "help.hpp"
 #include "make_backend.hpp"
 #include "miniserve/core/error.hpp"
 #include "miniserve/loader/model_file.hpp"
@@ -166,6 +167,10 @@ void run(const Options& options) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (miniserve::apps::wants_help(argc, argv)) {
+        std::cout << kUsage;
+        return 0;
+    }
     try {
         run(parse_options(argc, argv));
         return 0;

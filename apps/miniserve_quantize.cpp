@@ -9,6 +9,7 @@
 #include <string_view>
 #include <thread>
 
+#include "help.hpp"
 #include "miniserve/core/error.hpp"
 #include "miniserve/quant/quantize_model.hpp"
 
@@ -22,6 +23,10 @@ constexpr const char* kUsage =
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (miniserve::apps::wants_help(argc, argv)) {
+        std::fputs(kUsage, stdout);
+        return 0;
+    }
     using miniserve::Error;
     using miniserve::ErrorCode;
     try {

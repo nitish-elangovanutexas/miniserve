@@ -17,6 +17,7 @@
 #include <thread>
 #include <vector>
 
+#include "help.hpp"
 #include "miniserve/core/error.hpp"
 #include "miniserve/loader/model_file.hpp"
 #include "miniserve/model/cpu_backend.hpp"
@@ -192,6 +193,10 @@ std::vector<std::span<const TokenId>> prompts_of(std::span<const TokenId> tokens
 }  // namespace
 
 int main(int argc, char** argv) {
+    if (miniserve::apps::wants_help(argc, argv)) {
+        std::fputs(kUsage, stdout);
+        return 0;
+    }
     try {
         const Options options = parse(std::span(argv, static_cast<std::size_t>(argc)).subspan(1));
         if (options.reference.empty() || options.model.empty() || options.text.empty() ||
