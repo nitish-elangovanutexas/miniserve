@@ -20,8 +20,8 @@ namespace miniserve {
 namespace {
 
 // Stated tolerances, FP32 engine against FP32 reference.
-constexpr double kMaxRelativeL2 = 1e-4;  // any traced tensor
-constexpr double kMaxLogitError = 1e-2;  // any single logit
+constexpr double kMaxRelativeL2 = 3e-5;  // any traced tensor
+constexpr double kMaxLogitError = 1e-3;  // any single logit
 
 std::vector<float> floats(const safetensors::File& file, const std::string& name) {
     const safetensors::TensorInfo& info = file.info(name);
