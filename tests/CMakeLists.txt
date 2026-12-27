@@ -131,4 +131,12 @@ if(MINISERVE_CUDA)
   target_link_libraries(cuda_tests PRIVATE
     miniserve_cuda miniserve_test_support miniserve_options GTest::gtest_main)
   gtest_discover_tests(cuda_tests PROPERTIES LABELS cuda DISCOVERY_MODE PRE_TEST)
+
+  # Parity on the GPU, against references dumped on it.
+  target_link_libraries(model_parity_tests PRIVATE miniserve_cuda)
+  add_test(NAME parity.real.cuda CONFIGURATIONS real COMMAND model_parity_tests)
+  set_tests_properties(parity.real.cuda PROPERTIES
+    ENVIRONMENT "MINISERVE_PARITY_MODEL=${MINISERVE_REAL_MODEL};MINISERVE_PARITY_BACKEND=cuda"
+    LABELS cuda
+    TIMEOUT 3600)
 endif()

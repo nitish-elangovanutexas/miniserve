@@ -6,6 +6,9 @@ a greedy continuation for fixed prompts.
 
   dump_reference.py --tiny tests/data/generated     # small random models
   dump_reference.py --model ~/models/miniserve/qwen2.5-0.5b-instruct
+
+With --dtype float16 (on a GPU) it writes reference_fp16.safetensors instead:
+what Transformers itself computes in FP16, the yardstick for the CUDA backend.
 """
 
 import argparse
@@ -46,7 +49,7 @@ def capture(model, ids: torch.Tensor) -> dict:
     def keep(name):
         def hook(_module, _inputs, output):
             value = output[0] if isinstance(output, tuple) else output
-            out[name] = value[0].detach().float().contiguous().clone()
+            out[name] = value[0].detach().float().cpu().contiguous().clone()
 
         return hook
 
@@ -57,7 +60,8 @@ def capture(model, ids: torch.Tensor) -> dict:
         hooks.append(layer.register_forward_hook(keep(f"layers.{index}.layer")))
     hooks.append(model.model.norm.register_forward_hook(keep("norm")))
     with torch.no_grad():
-        out["logits"] = model(ids, use_cache=False).logits[0].float().contiguous().clone()
+        logits = model(ids, use_cache=False).logits[0]
+        out["logits"] = logits.float().cpu().contiguous().clone()
     for hook in hooks:
         hook.remove()
     return out
@@ -73,16 +77,16 @@ def greedy(model, ids: torch.Tensor, eos: list) -> list:
             if token in eos:
                 break
             produced.append(token)
-            current = torch.tensor([[token]])
+            current = torch.tensor([[token]], device=ids.device)
     return produced
 
 
 def dump(model, prompts: list, eos: list, path: pathlib.Path) -> None:
     tensors = {}
     for index, ids in enumerate(prompts):
-        batch = torch.tensor([ids])
+        batch = torch.tensor([ids], device=next(model.parameters()).device)
         prefix = f"p{index}."
-        tensors[prefix + "tokens"] = batch[0].to(torch.int32).contiguous()
+        tensors[prefix + "tokens"] = batch[0].cpu().to(torch.int32).contiguous()
         for name, value in capture(model, batch).items():
             tensors[prefix + name] = value
         tensors[prefix + "greedy"] = torch.tensor(greedy(model, batch, eos), dtype=torch.int32)
@@ -157,15 +161,18 @@ def dump_sampler(path: pathlib.Path) -> None:
     print(f"wrote {path} ({len(cases)} sampler cases)")
 
 
-def dump_real(directory: pathlib.Path) -> None:
+def dump_real(directory: pathlib.Path, dtype: str) -> None:
     tokenizer = AutoTokenizer.from_pretrained(directory)
     model = Qwen2ForCausalLM.from_pretrained(
-        directory, dtype=torch.float32, attn_implementation="eager"
+        directory, dtype=getattr(torch, dtype), attn_implementation="eager"
     ).eval()
+    if dtype == "float16":
+        model.to("cuda")
     prompts = [tokenizer(text, add_special_tokens=False).input_ids for text in PROMPTS]
     eos = model.generation_config.eos_token_id
     eos = eos if isinstance(eos, list) else [eos]
-    dump(model, prompts, eos, directory / "reference.safetensors")
+    name = "reference.safetensors" if dtype == "float32" else "reference_fp16.safetensors"
+    dump(model, prompts, eos, directory / name)
 
 
 def main() -> None:
@@ -173,13 +180,14 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--tiny", type=pathlib.Path, help="directory for the small random models")
     group.add_argument("--model", type=pathlib.Path, help="directory of a real model")
+    parser.add_argument("--dtype", choices=["float32", "float16"], default="float32")
     args = parser.parse_args()
     if args.tiny:
         dump_tiny(args.tiny, "tiny", tied=True)
         dump_tiny(args.tiny, "tiny-untied", tied=False)
         dump_sampler(args.tiny / "sampler.safetensors")
     else:
-        dump_real(args.model)
+        dump_real(args.model, args.dtype)
 
 
 if __name__ == "__main__":
