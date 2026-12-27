@@ -11,7 +11,7 @@ third-party libraries at run time.
 Linux on x86-64. On Ubuntu 24.04:
 
 ```sh
-sudo apt install g++ cmake ninja-build python3 git ca-certificates
+sudo apt install g++ cmake ninja-build python3 python3-venv git ca-certificates curl
 
 cmake --preset release -DMINISERVE_BUILD_TESTS=OFF
 cmake --build --preset release
@@ -83,7 +83,8 @@ flowchart TD
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 .venv/bin/python tools/dump_reference.py --tiny tests/data/generated
-cmake --preset release && cmake --build --preset release && ctest --preset release
+cmake --preset release -DMINISERVE_BUILD_TESTS=ON && cmake --build --preset release \
+  && ctest --preset release
 ```
 
 ## Results
