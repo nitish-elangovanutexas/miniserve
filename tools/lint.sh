@@ -29,8 +29,8 @@ echo "== clang-format ($("$clang_format" --version))"
 "$clang_format" --dry-run --Werror $sources
 
 echo "== clang-tidy ($("$clang_tidy" --version | grep -i version | head -1 | sed 's/^ *//'))"
-echo "$units" | xargs -P "$(nproc)" -n 1 "$clang_tidy" -p "$build" --quiet \
-    --warnings-as-errors='*'
+# shellcheck disable=SC2086
+python3 tools/tidy.py -p "$build" --clang-tidy "$clang_tidy" $units
 
 echo "== ruff"
 "$ruff" check tools bench tests/integration
