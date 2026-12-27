@@ -1,0 +1,74 @@
+#pragma once
+
+#include <cstddef>
+#include <memory>
+#include <span>
+#include <string_view>
+
+#include "miniserve/core/aligned.hpp"
+
+namespace miniserve {
+
+/// A weight matrix prepared for one kernel set (which may repack or quantize it).
+class Linear {
+public:
+    virtual ~Linear() = default;
+
+    /// x is rows x in(), y is rows x out(), both row-major. y = x * W^T, no bias.
+    virtual void forward(const float* x, std::size_t rows, float* y) const = 0;
+
+    std::size_t in() const noexcept { return in_; }
+    std::size_t out() const noexcept { return out_; }
+
+protected:
+    Linear(std::size_t out, std::size_t in) : out_(out), in_(in) {}
+
+private:
+    std::size_t out_;
+    std::size_t in_;
+};
+
+using SharedWeights = std::shared_ptr<const AlignedVector<float>>;
+
+/// The numeric primitives of the forward pass. One implementation per ISA.
+///
+/// Contract relied on by the determinism guarantee: each output element is
+/// accumulated in an order that depends only on its own inputs, never on the
+/// number of rows, the thread count or how a sequence's tokens are split into
+/// memory blocks.
+class Kernels {
+public:
+    virtual ~Kernels() = default;
+
+    virtual std::string_view name() const noexcept = 0;
+
+    /// `weights` is out x in, row-major (the Hugging Face layout).
+    virtual std::unique_ptr<Linear> make_linear(SharedWeights weights, std::size_t out,
+                                                std::size_t in) const = 0;
+
+    /// y[i] = x[i] / sqrt(mean(x^2) + eps) * weight[i]
+    virtual void rms_norm(const float* x, const float* weight, float eps, float* y,
+                          std::size_t n) const = 0;
+
+    /// Rotary embedding of one head vector of 2 * half values, in the Hugging
+    /// Face layout (first half paired with second half).
+    virtual void rope(float* x, const float* cos, const float* sin, std::size_t half) const = 0;
+
+    /// out[t] = dot(rows[t], query) * scale, for `count` rows of length `dim`.
+    virtual void attention_scores(const float* rows, std::size_t count, std::size_t dim,
+                                  const float* query, float scale, float* out) const = 0;
+
+    /// acc += weights[t] * rows[t], for t = 0 .. count-1 in that order.
+    virtual void weighted_sum(const float* rows, std::size_t count, std::size_t dim,
+                              const float* weights, float* acc) const = 0;
+
+    virtual void softmax(float* x, std::size_t n) const = 0;
+
+    /// out[i] = silu(gate[i]) * up[i]
+    virtual void silu_mul(const float* gate, const float* up, float* out, std::size_t n) const = 0;
+};
+
+/// The portable reference implementation. Written for clarity, not speed.
+std::unique_ptr<Kernels> make_scalar_kernels();
+
+}  // namespace miniserve

@@ -24,6 +24,7 @@ file(DOWNLOAD https://www.unicode.org/Public/9.0.0/ucd/NormalizationTest.txt
 add_executable(unit_tests
   unit/core_test.cpp
   unit/loader_test.cpp
+  unit/model_test.cpp
   unit/tokenizer_test.cpp)
 target_link_libraries(unit_tests PRIVATE
   miniserve miniserve_test_support miniserve_options GTest::gtest_main)
