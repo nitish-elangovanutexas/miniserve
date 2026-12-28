@@ -156,6 +156,7 @@ def main() -> None:
             fairness,
             {
                 "round robin with aging": ["--max-running", "4"],
+                "aging from 5 s": ["--max-running", "4", "--aging-seconds", "5"],
                 "arrival order": [
                     "--max-running", "4",
                     "--quantum-tokens", "1000000000",
@@ -200,6 +201,11 @@ def main() -> None:
         "",
         "One client sends 16 requests with 512-token prompts at once; a second sends 8 "
         "with 32-token prompts from 1 s on. Four run at a time.",
+        "",
+        "A request that has waited 10 s (the default) makes the oldest one take every "
+        "other free slot. The first slots here come free at about that age, so the "
+        "light client's figures depend on the machine's speed; the middle column shows "
+        "what starting to age sooner does.",
         "",
         *table(
             fair,
