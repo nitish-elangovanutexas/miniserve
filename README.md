@@ -278,3 +278,8 @@ Compared with Transformers in FP16:
   long histories take longer than the multiplies.
 - The CUDA backend does not support quantized models. CI has no GPU, so its
   tests are run by hand.
+
+## License
+
+MIT ([LICENSE](LICENSE)). The Unicode tables are under the Unicode License
+([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
