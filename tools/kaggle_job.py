@@ -125,6 +125,7 @@ def main() -> None:
         if args.no_wait:
             print(f"sent {commit}")
             return
+        time.sleep(60)  # at once, the status may still be the previous job's
     while True:
         status = kaggle("kernels", "status", f"{user}/{KERNEL}")
         print(status.strip().replace(user, "<user>"), flush=True)
