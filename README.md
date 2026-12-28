@@ -179,6 +179,38 @@ The 0.5B drafting k tokens at a time for the 1.5B; k = 0 is without a draft. A r
 | int4 | 4 | 23.5 | 0.80 | 35.2 | 0.57 | 49% |
 | int4 | 8 | 17.0 | 0.58 | 25.2 | 0.41 | 33% |
 
+### Against llama.cpp
+
+Same machine, model, precision and thread count; medians. Ranges, tail latencies and the exact commands: [m5b.md](bench/results/m5b.md).
+
+One sequence, tokens/s:
+
+| Model | Format | Prefill, miniserve | Prefill, llama.cpp | Decode, miniserve | Decode, llama.cpp |
+|-|-|-|-|-|-|
+| 0.5B | FP32 | 244.4 | 421.1 | 24.4 | 26.6 |
+| 0.5B | int8 | 336.2 | 267.7 | 78.0 | 86.1 |
+| 0.5B | int4 | 823.2 | 530.6 | 102.9 | 122.3 |
+| 1.5B | FP32 | 68.0 | 70.1 | 7.2 | 7.4 |
+| 1.5B | int8 | 113.8 | 52.6 | 27.7 | 19.9 |
+| 1.5B | int4 | 163.6 | 142.0 | 37.7 | 32.3 |
+
+Serving, requests arriving at random:
+
+| Model | Requests/s | Format | Output tok/s, miniserve | llama.cpp | First token p50 s, miniserve | llama.cpp | Peak GiB, miniserve | llama.cpp |
+|-|-|-|-|-|-|-|-|-|
+| 0.5B | 0.25 | FP32 | 17.3 | 17.3 | 0.55 | 0.48 | 4.31 | 2.35 |
+| 0.5B | 0.25 | int8 | 17.7 | 17.5 | 0.31 | 0.63 | 1.14 | 1.00 |
+| 0.5B | 0.25 | int4 | 17.7 | 17.6 | 0.22 | 0.31 | 0.80 | 1.01 |
+| 0.5B | 1 | FP32 | 54.7 | 53.8 | 1.86 | 1.93 | 4.31 | 2.37 |
+| 0.5B | 1 | int8 | 67.6 | 42.1 | 0.50 | 4.35 | 1.14 | 1.02 |
+| 0.5B | 1 | int4 | 68.8 | 62.4 | 0.29 | 0.61 | 0.80 | 1.03 |
+| 0.5B | 4 | FP32 | 57.4 | 55.5 | 5.64 | 7.11 | 4.31 | 2.37 |
+| 0.5B | 4 | int8 | 93.4 | 42.9 | 2.83 | 10.25 | 1.14 | 1.02 |
+| 0.5B | 4 | int4 | 123.1 | 66.0 | 1.60 | 4.46 | 0.80 | 1.04 |
+| 1.5B | 1 | FP32 | 17.6 | 17.7 | 20.02 | 25.79 | 8.94 | 6.81 |
+| 1.5B | 1 | int8 | 30.8 | 14.5 | 9.90 | 31.52 | 3.33 | 2.59 |
+| 1.5B | 1 | int4 | 41.2 | 22.7 | 5.76 | 17.83 | 2.10 | 2.66 |
+
 ### CUDA on a Tesla T4
 
 Weights and KV cache in FP16. Kernel timings and latency tails: [m5c.md](bench/results/m5c.md).
@@ -224,10 +256,6 @@ Compared with Transformers in FP16:
   - worst relative L2 0.0192 (p3.layers.6.mlp), worst logit error 0.382
   - an FP16 greedy run parts from FP32 at the first near tie; top-1 agreement is checked instead
 
-### Not yet measured
-
-- Comparison with llama.cpp
-
 <!-- end of results -->
 
 ## Limits
@@ -240,6 +268,9 @@ Compared with Transformers in FP16:
 - The server speaks plain HTTP/1.1 with no authentication or TLS. It binds
   localhost unless told otherwise; put a proxy in front of it.
 - No tool calling, `n > 1` or log probabilities; such requests get a 400.
+- llama.cpp generates a single sequence faster with the 0.5B, reads prompts
+  much faster there in FP32, and needs less memory in FP32 and int8 (see the
+  comparison tables).
 - x86-64 with AVX2 is what has been optimized. Without AVX2 the scalar
   reference kernels run, far more slowly. There is no AVX-512 path.
 - The CUDA backend is well behind vLLM under load, mostly in latency and, past
