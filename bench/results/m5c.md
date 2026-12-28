@@ -35,7 +35,7 @@ Each patch in `tests/mutants/cuda/` breaks the CUDA kernels in one way; the comp
 |-|-|-|
 | fp16-truncates | failed, as it should | 17 |
 | residual-adds-too-much | failed, as it should | 15 |
-| silu-is-relu | failed, as it should | 360 |
+| silu-is-relu | failed, as it should | 365 |
 
 ## Matrix multiply, GFLOP/s
 

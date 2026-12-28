@@ -80,6 +80,19 @@ def relabel(report: dict) -> dict:
     return report
 
 
+def recount(report: dict, logs: pathlib.Path) -> dict:
+    """Takes each planted bug's count from its log beside the report, where that
+    is there. The run of 2026-12-27 left the logits comparisons out of its own
+    count: they printed their limit differently."""
+    for outcome in report["results"].get("planted bugs", []):
+        log = logs / f"mutant-{outcome['patch']}.log"
+        if log.exists():
+            outcome["tensors_over"] = sum(
+                line.startswith("Expected: (error) <= (")
+                for line in log.read_text().splitlines())
+    return report
+
+
 def render(report: dict) -> str:
     results = report["results"]
     machine = report["machine"]
@@ -151,6 +164,7 @@ def main() -> None:
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / "bench" / "results")
     args = parser.parse_args()
     report = relabel(json.loads(args.report.read_text()))
+    report = recount(report, args.report.parent)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "m5c.md").write_text(render(report))
     (args.out / "m5c.json").write_text(json.dumps(report, indent=1) + "\n")

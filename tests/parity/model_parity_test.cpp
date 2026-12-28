@@ -218,8 +218,9 @@ TEST_F(ModelParity, ActivationsAndLogitsAgree) {
             }
             positions += tokens.size();
             const double error = relative_l2(logits, want);
-            EXPECT_LE(error, fp16_limit(prefix + "logits", error, half, want))
-                << prefix << "logits";
+            // Named `allowed` as above: kaggle/run.py reads it from a failure.
+            const double allowed = fp16_limit(prefix + "logits", error, half, want);
+            EXPECT_LE(error, allowed) << prefix << "logits";
         } else {
             EXPECT_LE(relative_l2(logits, want), kMaxRelativeL2) << prefix << "logits";
         }

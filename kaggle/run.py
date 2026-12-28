@@ -146,6 +146,9 @@ def parity(name: str) -> None:
 def planted_bugs() -> None:
     """Every patch in tests/mutants/cuda must make the parity comparison fail.
     They run here because nothing else has a GPU."""
+    if report["steps"].get(f"parity {NAMES[0]}") != "ok":
+        # A comparison that fails unpatched would "catch" every patch.
+        raise RuntimeError(f"not run: parity-{NAMES[0]} did not pass without a patch")
     model = str(MODELS / NAMES[0])
     outcomes: list[dict] = []
     for patch in sorted((SOURCE / "tests" / "mutants" / "cuda").glob("*.patch")):

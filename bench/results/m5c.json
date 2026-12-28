@@ -842,7 +842,7 @@
    {
     "patch": "silu-is-relu",
     "caught": true,
-    "tensors_over": 360
+    "tensors_over": 365
    }
   ]
  },
