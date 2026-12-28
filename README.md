@@ -264,12 +264,14 @@ Compared with Transformers in FP16:
 - The server speaks plain HTTP/1.1 with no authentication or TLS. It binds
   localhost unless told otherwise; put a proxy in front of it.
 - No tool calling, `n > 1` or log probabilities; such requests get a 400.
-- llama.cpp is ahead in places. It generates a single sequence faster with the
-  0.5B, and by a little with the 1.5B in FP32; it reads prompts much faster with
-  the 0.5B in FP32; it needs less memory in FP32 and int8; and when serving in
-  FP32 it has the shorter median first token for the 0.5B at low load and the
-  shorter median time per token for the 1.5B
-  ([m5b.md](bench/results/m5b.md)).
+- llama.cpp is ahead in places, going by the medians
+  ([m5b.md](bench/results/m5b.md)). It generates a single sequence faster with
+  the 0.5B in every format, and by a little with the 1.5B in FP32. It reads
+  prompts much faster with the 0.5B in FP32, and a little faster with the 1.5B.
+  It needs less memory in FP32 and int8. Serving in FP32, it has the shorter
+  first token for the 0.5B at 0.25 requests/s, the shorter time per token for
+  the 0.5B at 4 requests/s and for the 1.5B, and barely more throughput with
+  the 1.5B.
 - x86-64 with AVX2 is what has been optimized. Without AVX2 the scalar
   reference kernels run, far more slowly. There is no AVX-512 path.
 - The CUDA backend is well behind vLLM under load, mostly in latency and, past
