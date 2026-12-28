@@ -92,7 +92,8 @@ def parity() -> list:
         output = run(["build/release/tests/model_parity_tests"],
                      {"MINISERVE_PARITY_MODEL": directory, "MINISERVE_REQUIRE_FIXTURES": "1"})
         m = parity_line(output)
-        first_match(r"\[  PASSED  \] 2 tests", output)
+        for test in ("ActivationsAndLogitsAgree", "GreedyContinuationMatches"):
+            first_match(rf"\[       OK \] ModelParity\.{test} ", output)  # ran, not skipped
         rows.append(f"| {label} | {m.group(1)} ({m.group(2)}) | {m.group(3)} |")
 
     source = (ROOT / "tests" / "parity" / "model_parity_test.cpp").read_text()

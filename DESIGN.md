@@ -218,11 +218,11 @@ it: a light client waited as long with round robin as without. Age now takes
 every other admission, and a test ages the whole queue.
 
 **A clock that ran fast.** A comparison came out with llama.cpp at 0.0
-tokens/s in two runs of five. `llama-bench` times with the wall clock, which
+tokens/s in some of its runs. `llama-bench` times with the wall clock, which
 this WSL2 machine's time service was stepping back two seconds every half
 minute. The reason it stepped was worse: `CLOCK_MONOTONIC`, which every timer
-here used, was running about 6% fast, so every speed measured that day was
-low. Checked against a stopwatch on the Windows side, only
+here used, was running about 6% fast, so every speed measured on it that day
+was low. Checked against a stopwatch on the Windows side, only
 `CLOCK_MONOTONIC_RAW` was right. Everything is timed with it now, `llama-bench`
 through a preloaded `bench/raw_wall_clock.c`, each report says how far off the
 other clock was, and the affected reports were measured again.
