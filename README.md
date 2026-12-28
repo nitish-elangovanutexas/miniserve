@@ -130,32 +130,32 @@ Three long prompts arrive while four requests are generating; gaps are between p
 
 |  | chunks of 64 | chunks of 16 | whole prompts |
 |-|-|-|-|
-| Gap p50, ms | 61 | 138 | 60 |
-| Gap p99, ms | 642 | 216 | 3444 |
-| Longest gap, ms | 654 | 219 | 3508 |
-| Long prompt's first token, s | 6.27 | 10.90 | 3.99 |
+| Gap p50, ms | 50 | 110 | 52 |
+| Gap p99, ms | 492 | 181 | 2936 |
+| Longest gap, ms | 493 | 181 | 2940 |
+| Long prompt's first token, s | 4.12 | 8.40 | 2.96 |
 
 One client sends 16 long prompts at once, then another sends 8 short ones:
 
-|  | round robin with aging | arrival order |
-|-|-|-|
-| Light client's first token p50, s | 20.81 | 40.79 |
-| Heavy client's first token p50, s | 23.51 | 21.71 |
-| All finished, s | 44.1 | 44.8 |
+|  | round robin with aging | aging from 5 s | arrival order |
+|-|-|-|-|
+| Light client's first token p50, s | 7.76 | 17.02 | 33.88 |
+| Heavy client's first token p50, s | 21.28 | 19.40 | 18.49 |
+| All finished, s | 37.2 | 37.3 | 37.0 |
 
 Requests sharing their first 384 tokens:
 
 |  | prefix cache | no prefix cache |
 |-|-|-|
-| First request's first token, s | 2.08 | 2.12 |
-| Later requests' first token, s | 0.20 | 2.14 |
+| First request's first token, s | 1.18 | 1.63 |
+| Later requests' first token, s | 0.16 | 1.69 |
 
 Requests at once (64-token prompts, 64 output tokens):
 
 | Requests | 1 | 2 | 4 | 8 | 16 |
 |-|-|-|-|-|-|
-| Output tokens/s | 18.1 | 31.0 | 47.0 | 58.0 | 69.3 |
-| First token p50, s | 0.25 | 0.41 | 0.80 | 1.73 | 3.01 |
+| Output tokens/s | 24.9 | 43.5 | 65.4 | 83.1 | 91.5 |
+| First token p50, s | 0.18 | 0.27 | 0.46 | 0.92 | 1.79 |
 
 ### Speculative decoding
 
