@@ -255,6 +255,14 @@ def against_llama(m5b: dict) -> list[str]:
     ]
 
 
+def vllm_code(m5c: dict) -> str:
+    """Which model code vLLM served Qwen2 with, as the run recorded it."""
+    used = {v for k, v in m5c["machine"].items() if k.startswith("vllm model code")}
+    if used == {"Transformers modeling backend"}:
+        return "vLLM here runs Qwen2 through its Transformers modeling backend, on its own kernels"
+    return f"Model code vLLM used for Qwen2: {', '.join(sorted(used)) or 'not recorded'}"
+
+
 def cuda(m5c: dict) -> list[str]:
     results = m5c["results"]
     forward = []
@@ -301,8 +309,7 @@ def cuda(m5c: dict) -> list[str]:
         "",
         *table(["Model", "Matmul", *(title for _, title in RUNS)], forward),
         "",
-        "Serving (prefix caching off, at most 32 requests at once). vLLM here runs Qwen2 "
-        "through its Transformers modeling backend, on its own kernels:",
+        "Serving (prefix caching off, at most 32 requests at once). " + vllm_code(m5c) + ":",
         "",
         *table(
             ["Model", "Requests/s", "Server", "Output tok/s", "First token p50, ms",
