@@ -10,13 +10,14 @@
 #include <random>
 
 #include "miniserve/core/error.hpp"
+#include "miniserve/core/raw_clock.hpp"
 
 namespace miniserve::server {
 namespace {
 
 double seconds_now() {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-        .count();
+    // Behind the latency histograms, so the clock that nothing adjusts.
+    return std::chrono::duration<double>(RawClock::now().time_since_epoch()).count();
 }
 
 const std::vector<double> kLatencyBuckets = {0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5,
