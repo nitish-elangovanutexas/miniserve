@@ -91,10 +91,6 @@ cmake --preset release -DMINISERVE_BUILD_TESTS=ON && cmake --build --preset rele
 
 ## Results
 
-**Being re-measured (2026-12-27):** the laptop's tables except the llama.cpp
-one were timed with a clock that ran about 6% fast, so their speeds read low
-and their times long. See "A clock that ran fast" in [DESIGN.md](DESIGN.md).
-
 <!-- results: written by tools/readme_tables.py -->
 
 Measured on a laptop (Intel Core 7 150U, 15 GiB, Linux under WSL2) by the scripts in `bench/`.
@@ -115,12 +111,12 @@ Speeds in tokens/s. Perplexity is on WikiText-2 test text, used raw, so compare 
 
 | Model | Format | Weights, MB | Peak memory, GiB | Reading a 64-token prompt | Generating, 1 request | Generating, 8 requests | Perplexity | Same next token |
 |-|-|-|-|-|-|-|-|-|
-| 0.5B | FP32 | 988 | 4.31 | 219.0 | 21.9 | 91.5 | 19.61 | - |
-| 0.5B | int8 | 525 | 1.14 | 316.0 | 73.0 | 206.6 | 19.69 | 97.0% |
-| 0.5B | int4 | 346 | 0.80 | 469.2 | 90.2 | 239.3 | 22.71 | 78.5% |
-| 1.5B | FP32 | 3087 | 9.93 | 60.9 | 6.7 | 29.0 | 13.20 | - |
-| 1.5B | int8 | 1640 | 3.33 | 95.8 | 24.0 | 66.3 | 13.25 | 97.1% |
-| 1.5B | int4 | 985 | 2.10 | 138.7 | 32.1 | 87.0 | 14.53 | 83.1% |
+| 0.5B | FP32 | 988 | 4.31 | 226.9 | 22.9 | 97.4 | 19.61 | - |
+| 0.5B | int8 | 525 | 1.14 | 325.6 | 75.4 | 223.6 | 19.69 | 97.0% |
+| 0.5B | int4 | 346 | 0.80 | 519.1 | 103.3 | 255.5 | 22.71 | 78.5% |
+| 1.5B | FP32 | 3087 | 9.93 | 69.3 | 7.4 | 33.3 | 13.20 | - |
+| 1.5B | int8 | 1640 | 3.33 | 109.8 | 26.7 | 76.2 | 13.25 | 97.1% |
+| 1.5B | int4 | 985 | 2.10 | 156.8 | 39.1 | 105.2 | 14.53 | 83.1% |
 
 ### Serving under load
 
