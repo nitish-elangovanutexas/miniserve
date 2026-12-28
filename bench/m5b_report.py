@@ -97,6 +97,15 @@ def tensor_types(llama: Path, model: str, form: str) -> dict[str, int]:
     return dict(collections.Counter(t.tensor_type.name for t in reader.tensors))
 
 
+def raw_wall_clock() -> Path:
+    """Builds bench/raw_wall_clock.c, which llama-bench is run with."""
+    library = ROOT / "build" / "raw_wall_clock.so"
+    library.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["cc", "-O2", "-Wall", "-Werror", "-shared", "-fPIC", "-o", str(library),
+                    str(ROOT / "bench" / "raw_wall_clock.c"), "-ldl"], check=True)
+    return library
+
+
 def llama_bench(llama: Path, model: str, form: str, threads: int) -> dict:
     """Prompt processing of 64 tokens and single-token decoding, tokens/s."""
     output = subprocess.run(
@@ -104,8 +113,11 @@ def llama_bench(llama: Path, model: str, form: str, threads: int) -> dict:
          "-t", str(threads), "-p", "64", "-n", "32", "-ctk", "f32", "-ctv", "f32",
          "-r", "1", "-o", "json"],
         check=True, capture_output=True, text=True,
+        env={**os.environ, "LD_PRELOAD": str(raw_wall_clock())},
     ).stdout  # fmt: skip
     records = json.loads(output)
+    if any(r["avg_ts"] <= 0 for r in records):
+        raise SystemExit(f"llama-bench measured nothing: {records}")
     return {("prefill_64" if r["n_prompt"] else "decode_batch1"): r["avg_ts"] for r in records}
 
 
@@ -309,7 +321,8 @@ def main() -> None:
         "",
         "```",
         *commands,
-        f"llama-bench -m FILE.gguf -t {threads} -p 64 -n 32 -ctk f32 -ctv f32",
+        f"LD_PRELOAD=raw_wall_clock.so llama-bench -m FILE.gguf -t {threads} -p 64 -n 32 "
+        "-ctk f32 -ctv f32",
         f"llama-server -m FILE.gguf -t {threads} -tb {threads} -np {SLOTS} -c {CONTEXT} "
         "--kv-unified -ctk f32 -ctv f32 --no-cache-prompt --cache-ram 0",
         f"miniserve-server --model DIR --threads {threads} --max-running {SLOTS} "

@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 
+#include "miniserve/core/raw_clock.hpp"
+
 namespace miniserve::bench {
 
 struct MeasureOptions {
@@ -19,8 +21,7 @@ struct MeasureOptions {
 };
 
 inline double now() {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-        .count();
+    return std::chrono::duration<double>(RawClock::now().time_since_epoch()).count();
 }
 
 // Calls `work` in samples of at least min_seconds and prints the median, the

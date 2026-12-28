@@ -11,6 +11,7 @@
 
 #include "help.hpp"
 #include "miniserve/core/error.hpp"
+#include "miniserve/core/raw_clock.hpp"
 #include "miniserve/quant/quantize_model.hpp"
 
 namespace {
@@ -66,14 +67,14 @@ int main(int argc, char** argv) {
             return 2;
         }
         miniserve::ThreadPool pool(threads);
-        const auto start = std::chrono::steady_clock::now();
+        const auto start = miniserve::RawClock::now();
         const auto summary = miniserve::quantize_model(
             model, out,
             format == "int8" ? miniserve::QuantFormat::kInt8 : miniserve::QuantFormat::kInt4,
             scale == "search" ? miniserve::ScaleChoice::kSearch : miniserve::ScaleChoice::kMaxAbs,
             &pool);
         const double seconds =
-            std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+            std::chrono::duration<double>(miniserve::RawClock::now() - start).count();
         std::printf("%zu matrices: %zu bytes to %zu in %.1f s\n", summary.matrices,
                     summary.float_bytes, summary.quantized_bytes, seconds);
         return 0;

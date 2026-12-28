@@ -19,6 +19,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import openai
+from common import now
 
 
 @dataclasses.dataclass(frozen=True)
@@ -58,8 +59,9 @@ class Result:
 
 async def _one(client: openai.AsyncOpenAI, model: str, spec: Spec, start: float) -> Result:
     result = Result(spec)
-    await asyncio.sleep(max(0.0, start + spec.at - time.monotonic()))
-    result.sent = time.monotonic()
+    while (wait := start + spec.at - now()) > 0:  # the loop sleeps by another clock
+        await asyncio.sleep(wait)
+    result.sent = now()
     try:
         stream = await client.completions.create(
             model=model,
@@ -73,22 +75,22 @@ async def _one(client: openai.AsyncOpenAI, model: str, spec: Spec, start: float)
             extra_body={"ignore_eos": spec.ignore_eos},
         )
         async for chunk in stream:
-            now = time.monotonic()
+            arrived = now()
             if chunk.usage is not None:
                 result.tokens = chunk.usage.completion_tokens
             for choice in chunk.choices:
                 if not choice.text:
                     continue
                 if result.first:
-                    result.gaps.append(now - result.last)
+                    result.gaps.append(arrived - result.last)
                 else:
-                    result.first = now
-                result.last = now
+                    result.first = arrived
+                result.last = arrived
                 result.text += choice.text
     except openai.APIError as error:
         result.error = f"{type(error).__name__}: {error}"
     if not result.first:
-        result.first = result.last = time.monotonic()
+        result.first = result.last = now()
     return result
 
 
@@ -99,7 +101,7 @@ def run(url: str, model: str, specs: list[Spec]) -> list[Result]:
         async with openai.AsyncOpenAI(
             base_url=f"{url}/v1", api_key="unused", max_retries=0, timeout=3600
         ) as client:
-            start = time.monotonic() + 0.05
+            start = now() + 0.05
             return await asyncio.gather(*(_one(client, model, s, start) for s in specs))
 
     return asyncio.run(main())
@@ -192,7 +194,7 @@ def llama(binary: Path, gguf: Path, port: int, arguments: list[str]) -> Iterator
             text=True,
         )
         try:
-            deadline = time.monotonic() + 600
+            deadline = now() + 600
             while True:
                 if process.poll() is not None:
                     raise RuntimeError(f"llama-server exited with {process.returncode}")
@@ -202,7 +204,7 @@ def llama(binary: Path, gguf: Path, port: int, arguments: list[str]) -> Iterator
                             break
                 except OSError:  # not listening yet, or still loading (503)
                     pass
-                if time.monotonic() > deadline:
+                if now() > deadline:
                     raise RuntimeError("llama-server was not ready after 600 s")
                 time.sleep(0.2)
             yield Server(url, process)

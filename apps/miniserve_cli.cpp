@@ -12,6 +12,7 @@
 #include "help.hpp"
 #include "make_backend.hpp"
 #include "miniserve/core/error.hpp"
+#include "miniserve/core/raw_clock.hpp"
 #include "miniserve/model/generate.hpp"
 #include "miniserve/tokenizer/tokenizer.hpp"
 
@@ -99,12 +100,12 @@ Options parse_options(int argc, char** argv) {
     return options;
 }
 
-double seconds_since(std::chrono::steady_clock::time_point start) {
-    return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+double seconds_since(miniserve::RawClock::time_point start) {
+    return std::chrono::duration<double>(miniserve::RawClock::now() - start).count();
 }
 
 void run(const Options& options) {
-    const auto load_start = std::chrono::steady_clock::now();
+    const auto load_start = miniserve::RawClock::now();
     const miniserve::Tokenizer tokenizer =
         miniserve::Tokenizer::from_file(options.model + "/tokenizer.json");
     miniserve::ThreadPool pool(
@@ -120,7 +121,7 @@ void run(const Options& options) {
                                     : miniserve::encode_chat(tokenizer, {&message, 1});
 
     miniserve::StreamDecoder decoder(tokenizer);
-    const auto start = std::chrono::steady_clock::now();
+    const auto start = miniserve::RawClock::now();
     double first_token = 0;
     std::size_t count = 0;
     miniserve::generate(backend, prompt, options.generate, [&](miniserve::TokenId token) {

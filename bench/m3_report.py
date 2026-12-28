@@ -15,7 +15,6 @@ import json
 import os
 import pathlib
 import subprocess
-import time
 
 import common
 
@@ -49,10 +48,10 @@ def quantize(model: str) -> dict:
     """Writes every quantized copy; returns the seconds each took."""
     seconds = {}
     for label, kind, scale in QUANTIZATIONS:
-        start = time.monotonic()
+        start = common.now()
         run([str(BUILD / "apps" / "miniserve-quantize"), "--model", str(MODEL_ROOT / model),
              "--out", str(directory_of(model, kind, scale)), "--format", kind, "--scale", scale])
-        seconds[label] = time.monotonic() - start
+        seconds[label] = common.now() - start
     return seconds
 
 

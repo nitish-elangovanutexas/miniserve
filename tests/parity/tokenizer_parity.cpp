@@ -17,6 +17,7 @@
 
 #include "miniserve/core/error.hpp"
 #include "miniserve/core/mapped_file.hpp"
+#include "miniserve/core/raw_clock.hpp"
 #include "miniserve/core/utf8.hpp"
 #include "miniserve/tokenizer/tokenizer.hpp"
 
@@ -141,10 +142,9 @@ int run(std::span<char*> args) {
                 std::memcpy(want.data(), reader.take(want.size() * 4), want.size() * 4);
             }
 
-            const auto start = std::chrono::steady_clock::now();
+            const auto start = miniserve::RawClock::now();
             const auto got = tokenizer.encode(text);
-            seconds +=
-                std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+            seconds += std::chrono::duration<double>(miniserve::RawClock::now() - start).count();
 
             ++records;
             bytes += text.size();

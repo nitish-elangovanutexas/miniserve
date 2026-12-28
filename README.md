@@ -91,6 +91,10 @@ cmake --preset release -DMINISERVE_BUILD_TESTS=ON && cmake --build --preset rele
 
 ## Results
 
+**Being re-measured (2026-12-27):** the laptop's tables except the llama.cpp
+one were timed with a clock that ran about 6% fast, so their speeds read low
+and their times long. See "A clock that ran fast" in [DESIGN.md](DESIGN.md).
+
 <!-- results: written by tools/readme_tables.py -->
 
 Measured on a laptop (Intel Core 7 150U, 15 GiB, Linux under WSL2) by the scripts in `bench/`.

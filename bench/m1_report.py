@@ -18,7 +18,6 @@ import pathlib
 import re
 import subprocess
 import sys
-import time
 
 import common
 
@@ -139,7 +138,7 @@ def run_cli() -> tuple:
     command = ["build/release/apps/miniserve-cli", "--model", str(MODEL),
                "--prompt", CLI_PROMPT, "--max-tokens", "48"]
     print("+", " ".join(command), flush=True)
-    start = time.monotonic()
+    start = common.now()
     with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True) as process:
         assert process.stdout is not None and process.stderr is not None
@@ -147,7 +146,7 @@ def run_cli() -> tuple:
         _, status, usage = os.wait4(process.pid, 0)
     if status != 0:
         raise Failed("miniserve-cli failed: " + log)
-    return text, log, usage.ru_maxrss / 2**20, time.monotonic() - start
+    return text, log, usage.ru_maxrss / 2**20, common.now() - start
 
 
 def generation() -> list:

@@ -20,6 +20,22 @@ LOCK_PATH = pathlib.Path(os.environ.get(
 MAX_BUSY = 0.10
 
 
+def now() -> float:
+    """Seconds on the monotonic clock that nothing adjusts, which everything
+    timed here uses. time.monotonic is slewed by the time service: on the WSL2
+    machine measured it ran 6% fast."""
+    return time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+
+
+def clock_note(seconds: float = 2.0) -> str:
+    """How far time.monotonic is from that clock, for the record."""
+    before = (time.monotonic(), now())
+    time.sleep(seconds)
+    rate = (time.monotonic() - before[0]) / (now() - before[1]) - 1
+    return (f"CLOCK_MONOTONIC_RAW (CLOCK_MONOTONIC ran {rate:+.1%} against it "
+            "when this was written)")
+
+
 def cpu_busy(seconds: float = 3.0) -> float:
     """Share of all CPU time spent working over the next `seconds`."""
     def sample() -> tuple:
@@ -86,6 +102,7 @@ def environment() -> list:
         f"- CPU: {cpu}, {os.cpu_count()} logical CPUs, {platform.system()} {platform.release()}",
         f"- Compiler: {output('c++', '--version').splitlines()[0]}",
         f"- Power plan: {power_plan()}",
+        f"- Timed with: {clock_note()}",
     ]
 
 
