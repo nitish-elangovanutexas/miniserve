@@ -105,9 +105,9 @@ Qwen2.5-0.5B-Instruct in FP32, tokens/s. Each column adds one optimization; all 
 
 |  | scalar | AVX2 dot | packed GEMM | cache blocking | 7 threads |
 |-|-|-|-|-|-|
-| Reading a 64-token prompt | 5.1 | 23.5 | 67.1 | 113.1 | 235.1 |
-| Generating, 1 request | 3.4 | 13.0 | 15.8 | 14.6 | 23.7 |
-| Generating, 8 requests | 3.5 | 14.6 | 38.1 | 37.8 | 100.7 |
+| Reading a 64-token prompt | 5.2 | 25.8 | 72.0 | 114.4 | 238.6 |
+| Generating, 1 request | 3.6 | 14.3 | 16.5 | 15.0 | 23.9 |
+| Generating, 8 requests | 3.7 | 16.0 | 41.8 | 41.3 | 102.8 |
 
 ### Quantization
 
