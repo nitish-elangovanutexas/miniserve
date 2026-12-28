@@ -221,7 +221,8 @@ def main() -> None:
     run(["cmake", "--build", "--preset", "release"])
     head = run(["git", "rev-parse", "HEAD"]).strip()
     state = common.Checkpoint(ROOT / "build" / "release" / "m1-state.json",
-                              {"commit": head, "fuzz_seconds": args.fuzz_seconds})
+                              {"commit": head, "uncommitted": common.uncommitted(),
+                               "fuzz_seconds": args.fuzz_seconds})
 
     def take(title: str, section) -> list:
         # Milestone 1 is about the scalar reference kernels, whatever else is
@@ -238,6 +239,7 @@ def main() -> None:
         body = results[section] if section in results else take(title, section)
         lines += ["", f"## {title}", "", *body]
     OUTPUT.write_text("\n".join(lines) + "\n")
+    state.finish()
     print(f"wrote {OUTPUT.relative_to(ROOT)}")
 
 

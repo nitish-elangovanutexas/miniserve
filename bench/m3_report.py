@@ -243,6 +243,7 @@ def main() -> None:
     (RESULTS / "m3.json").write_text(json.dumps(
         {"threads": threads, "preliminary": timed["preliminary"], "models": results,
          "kernels": kernels}, indent=1) + "\n")
+    state.finish()
     print("wrote bench/results/m3.md")
 
 

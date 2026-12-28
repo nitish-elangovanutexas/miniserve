@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import time
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 # Other projects on the same machine take this lock around their own benchmarks.
 LOCK_PATH = pathlib.Path(os.environ.get(
     "MINISERVE_BENCH_LOCK", pathlib.Path.home() / "projects" / ".benchmark.lock"))
@@ -136,13 +137,18 @@ class Session:
 class Checkpoint:
     """The finished steps of a long report, so that one that is stopped part way
     carries on. Steps are dropped when `key` changes: it must cover everything
-    that could change a result."""
+    that could change a result. finish() ends the run: without it, running a
+    finished report again would repeat its old figures under a new date."""
 
     def __init__(self, path: pathlib.Path, key: dict) -> None:
         self.path = path
         self.key = key
         saved = json.loads(path.read_text()) if path.exists() else {}
         self.steps: dict = saved.get("steps", {}) if saved.get("key") == key else {}
+
+    def finish(self) -> None:
+        """Call once the report is written, so that the next run measures again."""
+        self.path.unlink(missing_ok=True)
 
     def step(self, name: str, compute):
         """The saved result of step `name`, computing and saving it if needed.
@@ -164,6 +170,20 @@ class Checkpoint:
         session.busy.append(saved["busy"])
         session.battery = session.battery or saved.get("battery", False)
         return saved["result"]
+
+
+def uncommitted() -> str:
+    """SHA-256 of what differs from HEAD, apart from the reports being written,
+    for a checkpoint key that a commit alone would not cover."""
+    def git(*arguments: str) -> bytes:
+        return subprocess.run(["git", *arguments], cwd=ROOT, check=True,
+                              capture_output=True).stdout
+
+    total = hashlib.sha256(git("diff", "HEAD", "--", ".", ":(exclude)bench/results"))
+    for name in git("ls-files", "-z", "--others", "--exclude-standard").split(b"\0"):
+        if name:
+            total.update(name + b"\0" + (ROOT / os.fsdecode(name)).read_bytes())
+    return total.hexdigest()
 
 
 def digest(*paths: pathlib.Path) -> str:

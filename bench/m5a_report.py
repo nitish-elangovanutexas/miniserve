@@ -225,6 +225,7 @@ def main() -> None:
         )
         + "\n"
     )
+    state.finish()
     print("wrote bench/results/m5a.md")
 
 

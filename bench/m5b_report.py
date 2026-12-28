@@ -339,6 +339,7 @@ def main() -> None:
         "served": {" | ".join(map(str, k)): v for k, v in served.items()},
     }
     (RESULTS / "m5b.json").write_text(json.dumps(raw, indent=1) + "\n")
+    state.finish()
     print("wrote bench/results/m5b.md")
 
 
