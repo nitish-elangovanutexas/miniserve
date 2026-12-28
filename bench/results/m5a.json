@@ -1,0 +1,1405 @@
+{
+ "preliminary": false,
+ "results": {
+  "FP32": {
+   "0": {
+    "one at a time": {
+     "tokens_per_second": 6.182296455433408,
+     "ttft": 0.6898822919997656,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      5.935665532651498,
+      6.213456736822374
+     ],
+     "ttft_range": [
+      0.6572620150000148,
+      0.7637160439999207
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 22.342224299071574,
+     "ttft": 3.5797309469999163,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      21.30677257828963,
+      22.732783978155844
+     ],
+     "ttft_range": [
+      2.9286718434996146,
+      3.918662524500178
+     ]
+    }
+   },
+   "1": {
+    "one at a time": {
+     "tokens_per_second": 7.835980325650966,
+     "ttft": 0.9358934515003057,
+     "drafted": 134.0,
+     "kept": 116.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      7.602341519715056,
+      7.890100757107455
+     ],
+     "ttft_range": [
+      0.9080929460001244,
+      1.0059053565000795
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 20.132065371354475,
+     "ttft": 4.657858499999747,
+     "drafted": 250.0,
+     "kept": 216.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      19.304603752027646,
+      20.2897350411698
+     ],
+     "ttft_range": [
+      4.535043126500113,
+      4.769469184999707
+     ]
+    }
+   },
+   "2": {
+    "one at a time": {
+     "tokens_per_second": 8.683512148754945,
+     "ttft": 0.9135966075000397,
+     "drafted": 195.0,
+     "kept": 152.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      8.340537504368648,
+      8.861517612057222
+     ],
+     "ttft_range": [
+      0.8798415399996884,
+      0.9274737334999372
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 18.89142414401577,
+     "ttft": 4.736785349999991,
+     "drafted": 373.0,
+     "kept": 279.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      17.965935948836954,
+      19.22754046363364
+     ],
+     "ttft_range": [
+      3.883027126000343,
+      5.634620887500205
+     ]
+    }
+   },
+   "3": {
+    "one at a time": {
+     "tokens_per_second": 8.200227243121589,
+     "ttft": 0.9597763704996396,
+     "drafted": 237.0,
+     "kept": 171.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      8.079483154980224,
+      8.313316754674718
+     ],
+     "ttft_range": [
+      0.9123485924997112,
+      0.9667370699999083
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 17.77037311555466,
+     "ttft": 5.239251155500369,
+     "drafted": 452.0,
+     "kept": 316.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      16.695988246396688,
+      17.913006144048573
+     ],
+     "ttft_range": [
+      4.497570150000229,
+      5.316327954000371
+     ]
+    }
+   },
+   "4": {
+    "one at a time": {
+     "tokens_per_second": 8.098570525995179,
+     "ttft": 0.9364803495004708,
+     "drafted": 278.0,
+     "kept": 181.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      7.746681520009283,
+      8.194885341506568
+     ],
+     "ttft_range": [
+      0.9137464714999624,
+      0.948345566000171
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 17.19780388212241,
+     "ttft": 5.1419577605001905,
+     "drafted": 528.0,
+     "kept": 334.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      15.877330284310524,
+      17.451745380531065
+     ],
+     "ttft_range": [
+      4.8416067959997235,
+      5.887271459000203
+     ]
+    }
+   },
+   "5": {
+    "one at a time": {
+     "tokens_per_second": 7.778470399790919,
+     "ttft": 0.9318946819998928,
+     "drafted": 319.0,
+     "kept": 185.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      7.462977301516423,
+      7.985572879480709
+     ],
+     "ttft_range": [
+      0.9202773584997885,
+      0.9865377450000778
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 15.480866363809298,
+     "ttft": 6.0359224049998375,
+     "drafted": 604.0,
+     "kept": 344.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      15.079566012261235,
+      15.929513791109093
+     ],
+     "ttft_range": [
+      5.962049649000164,
+      6.046567546500228
+     ]
+    }
+   },
+   "6": {
+    "one at a time": {
+     "tokens_per_second": 6.753414873398122,
+     "ttft": 0.925613853500181,
+     "drafted": 372.0,
+     "kept": 187.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      6.499056739725245,
+      6.851893726706436
+     ],
+     "ttft_range": [
+      0.9160793494997961,
+      0.9463946504997693
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 14.036816829212707,
+     "ttft": 4.769786199499777,
+     "drafted": 705.0,
+     "kept": 349.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      13.333952218429358,
+      14.541798708768608
+     ],
+     "ttft_range": [
+      4.704839783999887,
+      4.859603681999943
+     ]
+    }
+   },
+   "7": {
+    "one at a time": {
+     "tokens_per_second": 7.0953527752682986,
+     "ttft": 0.915788266999698,
+     "drafted": 374.0,
+     "kept": 195.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      6.713513624002841,
+      7.144471184549831
+     ],
+     "ttft_range": [
+      0.9118211345003147,
+      0.9782029745001637
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 13.647397295287112,
+     "ttft": 5.867715738500465,
+     "drafted": 724.0,
+     "kept": 363.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      13.598126652741785,
+      13.809697249574212
+     ],
+     "ttft_range": [
+      4.82357568749967,
+      6.14157377850006
+     ]
+    }
+   },
+   "8": {
+    "one at a time": {
+     "tokens_per_second": 6.711782303013284,
+     "ttft": 0.908958402999815,
+     "drafted": 409.0,
+     "kept": 196.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      6.652243109795009,
+      6.7210983533236295
+     ],
+     "ttft_range": [
+      0.8977688439999838,
+      0.9157821529997818
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 13.27977933671427,
+     "ttft": 6.2709825939996335,
+     "drafted": 797.0,
+     "kept": 366.0,
+     "tokens": 477,
+     "text": [
+      "French: \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\nGerman: \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 2 cloves garlic, minced\n- 4 cups chicken or vegetable broth\n- 1 cup heavy cream\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material into the body. This process is called immunization. When the immune system encounters the pathogen in the future, it can quickly",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When a collision occurs, meaning two or more keys hash to the same index, the hash table uses a collision resolution strategy to handle the situation.\n\nThere are several common collision resolution strategies:\n\n1. Separate Chaining:",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      12.60917275741116,
+      13.464554219322933
+     ],
+     "ttft_range": [
+      5.005808278499899,
+      6.337939739500143
+     ]
+    }
+   }
+  },
+  "int8": {
+   "0": {
+    "one at a time": {
+     "tokens_per_second": 21.468875416226105,
+     "ttft": 0.42850028599968937,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      20.12361467362357,
+      21.479373168450042
+     ],
+     "ttft_range": [
+      0.4209168949996638,
+      0.45008922549959607
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 44.81173372894937,
+     "ttft": 2.30595181300032,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      44.56407775696045,
+      46.85155478362513
+     ],
+     "ttft_range": [
+      2.187745011500283,
+      2.557696768999449
+     ]
+    }
+   },
+   "1": {
+    "one at a time": {
+     "tokens_per_second": 24.73130976918271,
+     "ttft": 0.5708572940002341,
+     "drafted": 134.0,
+     "kept": 115.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      23.590752871808903,
+      24.760096305287682
+     ],
+     "ttft_range": [
+      0.5583903024999017,
+      0.6013943309999377
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 36.32068650156067,
+     "ttft": 2.9586564219998763,
+     "drafted": 261.0,
+     "kept": 219.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      36.3168435154294,
+      36.40506275290211
+     ],
+     "ttft_range": [
+      2.5068011165003554,
+      3.109793462000198
+     ]
+    }
+   },
+   "2": {
+    "one at a time": {
+     "tokens_per_second": 24.819112291472635,
+     "ttft": 0.5579975985006058,
+     "drafted": 200.0,
+     "kept": 149.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      24.685942848362178,
+      24.85029521349082
+     ],
+     "ttft_range": [
+      0.5549438939997344,
+      0.5702042504999554
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 34.49375145151415,
+     "ttft": 3.1158008279999194,
+     "drafted": 386.0,
+     "kept": 286.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      34.135348108679,
+      34.713846063393866
+     ],
+     "ttft_range": [
+      2.8943086270001004,
+      3.116715564999595
+     ]
+    }
+   },
+   "3": {
+    "one at a time": {
+     "tokens_per_second": 22.4105924847537,
+     "ttft": 0.5456943264998699,
+     "drafted": 242.0,
+     "kept": 169.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      22.279544758159567,
+      22.437606004590478
+     ],
+     "ttft_range": [
+      0.5425088974998289,
+      0.5540721379998104
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 32.1976903775019,
+     "ttft": 3.083007979500053,
+     "drafted": 475.0,
+     "kept": 323.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      30.828373015413383,
+      32.26797006215065
+     ],
+     "ttft_range": [
+      2.621538390000296,
+      3.686793905000286
+     ]
+    }
+   },
+   "4": {
+    "one at a time": {
+     "tokens_per_second": 21.04575212929859,
+     "ttft": 0.5616798959999869,
+     "drafted": 288.0,
+     "kept": 177.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      20.312559559413774,
+      21.392504212028182
+     ],
+     "ttft_range": [
+      0.543330908000371,
+      0.5744995250001921
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 28.78846025356633,
+     "ttft": 3.207602818000396,
+     "drafted": 572.0,
+     "kept": 335.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      28.246838718599847,
+      29.94280699567245
+     ],
+     "ttft_range": [
+      2.684027160500591,
+      3.7558428765000826
+     ]
+    }
+   },
+   "5": {
+    "one at a time": {
+     "tokens_per_second": 20.23469793939292,
+     "ttft": 0.5502623190000122,
+     "drafted": 321.0,
+     "kept": 184.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      19.276661775481337,
+      20.55895109418285
+     ],
+     "ttft_range": [
+      0.5389953889994104,
+      0.5721068295001714
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 28.087206166787375,
+     "ttft": 3.009342747000119,
+     "drafted": 634.0,
+     "kept": 352.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      28.08618918634789,
+      28.309158007247436
+     ],
+     "ttft_range": [
+      3.007876147499701,
+      3.218686001000151
+     ]
+    }
+   },
+   "6": {
+    "one at a time": {
+     "tokens_per_second": 17.84457175714483,
+     "ttft": 0.5440348094998626,
+     "drafted": 372.0,
+     "kept": 186.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      17.556768063114394,
+      18.006308878320006
+     ],
+     "ttft_range": [
+      0.535300537999774,
+      0.553575474000354
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 25.770799960789883,
+     "ttft": 3.1401909535002233,
+     "drafted": 731.0,
+     "kept": 357.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      24.70197491127347,
+      25.84634831260467
+     ],
+     "ttft_range": [
+      3.053580885500196,
+      3.2169198770002367
+     ]
+    }
+   },
+   "7": {
+    "one at a time": {
+     "tokens_per_second": 17.929022744300323,
+     "ttft": 0.5356747864998397,
+     "drafted": 385.0,
+     "kept": 193.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      17.4366924836165,
+      18.043170455428022
+     ],
+     "ttft_range": [
+      0.5350559034995968,
+      0.5444731930001581
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 24.895404021101733,
+     "ttft": 3.6090083219996814,
+     "drafted": 773.0,
+     "kept": 370.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      23.478458821809298,
+      25.276437572880827
+     ],
+     "ttft_range": [
+      3.302619836499616,
+      3.8038873320001585
+     ]
+    }
+   },
+   "8": {
+    "one at a time": {
+     "tokens_per_second": 16.65355947509243,
+     "ttft": 0.5770548384998619,
+     "drafted": 423.0,
+     "kept": 194.0,
+     "tokens": 256,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      15.787081055678234,
+      16.955844871997
+     ],
+     "ttft_range": [
+      0.5428054885005622,
+      0.6015788464997058
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 23.7240986005682,
+     "ttft": 3.14966694550003,
+     "drafted": 845.0,
+     "kept": 374.0,
+     "tokens": 491,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Sure, here's a simple recipe for a classic tomato soup:\n\nIngredients:\n- 2 large tomatoes, chopped\n- 1 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons olive oil\n- 4 cups chicken or vegetable broth\n- 1 teaspoon dried thyme\n- Salt",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt, which is approximately 23.5 degrees, causes different parts of the Earth to receive varying amounts of sunlight throughout the year. As the Earth orbits the Sun, different parts of the planet",
+      "A vaccine trains the immune system to recognize and fight specific pathogens, such as viruses or bacteria, by introducing a weakened or inactivated form of the pathogen or a piece of its genetic material. When the immune system encounters the pathogen in the vaccinated individual, it recognizes the foreign substance and mounts an immune response, producing",
+      "Certainly! Below is a Python function that takes a sentence as input and returns a new sentence with the words reversed:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n   ",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is called a collision. To handle collisions, hash tables use various techniques, including open addressing and chaining.\n\n1. Open Addressing: In this method, when a",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a safe and enjoyable trip. Here are five things to check:\n\n1. **Vehicle Maintenance**: Ensure that the car is in good working condition. This includes checking the engine, brakes, tires, and fluids.",
+      "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
+     ],
+     "tokens_per_second_range": [
+      23.33732155579014,
+      23.830891633710596
+     ],
+     "ttft_range": [
+      3.1201894420000826,
+      3.5098082204999628
+     ]
+    }
+   }
+  },
+  "int4": {
+   "0": {
+    "one at a time": {
+     "tokens_per_second": 29.496158786288678,
+     "ttft": 0.29328160349996324,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      27.98637525611253,
+      30.137573906069814
+     ],
+     "ttft_range": [
+      0.2850382920005359,
+      0.31119067249983345
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 62.11571646617387,
+     "ttft": 1.679260520499156,
+     "drafted": 0.0,
+     "kept": 0.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      60.23926074737967,
+      62.50251129134819
+     ],
+     "ttft_range": [
+      1.6298738845002845,
+      1.7122644604996822
+     ]
+    }
+   },
+   "1": {
+    "one at a time": {
+     "tokens_per_second": 28.84433528279909,
+     "ttft": 0.3772209885000848,
+     "drafted": 144.0,
+     "kept": 102.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      28.773562554766695,
+      29.089277975760304
+     ],
+     "ttft_range": [
+      0.371758156499709,
+      0.38903191999997944
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 47.939630222507866,
+     "ttft": 2.1121069584996803,
+     "drafted": 273.0,
+     "kept": 205.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      47.352065367856575,
+      47.951296014852076
+     ],
+     "ttft_range": [
+      1.8735974660003194,
+      2.114965805499196
+     ]
+    }
+   },
+   "2": {
+    "one at a time": {
+     "tokens_per_second": 29.009354153387726,
+     "ttft": 0.3706118145005348,
+     "drafted": 221.0,
+     "kept": 138.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      28.73503005435108,
+      29.109521091978927
+     ],
+     "ttft_range": [
+      0.368016635999993,
+      0.3827476864998971
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 43.28353819983612,
+     "ttft": 2.1691742394996254,
+     "drafted": 416.0,
+     "kept": 272.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      42.69872477589916,
+      43.65206033436237
+     ],
+     "ttft_range": [
+      1.9093354940005156,
+      2.3452299714999754
+     ]
+    }
+   },
+   "3": {
+    "one at a time": {
+     "tokens_per_second": 25.25671800894132,
+     "ttft": 0.3783948240002246,
+     "drafted": 291.0,
+     "kept": 153.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      25.255999767126266,
+      25.474111285733677
+     ],
+     "ttft_range": [
+      0.36683608050043404,
+      0.38693279349990917
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 38.31986488643701,
+     "ttft": 2.167200968500765,
+     "drafted": 535.0,
+     "kept": 304.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      38.07773689260711,
+      38.45750986763929
+     ],
+     "ttft_range": [
+      2.058186606500385,
+      2.3299994634999166
+     ]
+    }
+   },
+   "4": {
+    "one at a time": {
+     "tokens_per_second": 23.547680974649207,
+     "ttft": 0.38028543349992106,
+     "drafted": 354.0,
+     "kept": 161.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      23.18352633625833,
+      23.652448557898758
+     ],
+     "ttft_range": [
+      0.3709764984996582,
+      0.3954266060000009
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 35.21798845985643,
+     "ttft": 2.23517953999999,
+     "drafted": 632.0,
+     "kept": 321.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      34.28823247694783,
+      35.4624788216374
+     ],
+     "ttft_range": [
+      2.1904894004997004,
+      2.2360391734991936
+     ]
+    }
+   },
+   "5": {
+    "one at a time": {
+     "tokens_per_second": 22.445141782879002,
+     "ttft": 0.38094925949917524,
+     "drafted": 402.0,
+     "kept": 169.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      21.340756861717292,
+      22.491620981563962
+     ],
+     "ttft_range": [
+      0.3700705699993705,
+      0.3984633110003415
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 32.769250882163846,
+     "ttft": 2.4934111864999977,
+     "drafted": 722.0,
+     "kept": 335.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      32.712599341654226,
+      32.8182662952694
+     ],
+     "ttft_range": [
+      2.321634531500422,
+      2.74155722749947
+     ]
+    }
+   },
+   "6": {
+    "one at a time": {
+     "tokens_per_second": 19.56191409480499,
+     "ttft": 0.3684269960012898,
+     "drafted": 458.0,
+     "kept": 173.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      19.474514868542187,
+      19.622453348502063
+     ],
+     "ttft_range": [
+      0.3679971809997369,
+      0.3936260525006219
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 29.85907144644928,
+     "ttft": 2.3483686794997993,
+     "drafted": 820.0,
+     "kept": 343.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      29.26881356599339,
+      30.157467689678846
+     ],
+     "ttft_range": [
+      1.9975361904989768,
+      2.8409658800001125
+     ]
+    }
+   },
+   "7": {
+    "one at a time": {
+     "tokens_per_second": 18.141737977808706,
+     "ttft": 0.3757218999999168,
+     "drafted": 523.0,
+     "kept": 174.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      17.57769844776969,
+      18.293744132637148
+     ],
+     "ttft_range": [
+      0.36677148699982354,
+      0.3933673014998931
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 27.285939500271112,
+     "ttft": 2.5837743964993933,
+     "drafted": 928.0,
+     "kept": 347.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      26.653795623041606,
+      27.45710221742845
+     ],
+     "ttft_range": [
+      2.3188712764995216,
+      2.818035981500543
+     ]
+    }
+   },
+   "8": {
+    "one at a time": {
+     "tokens_per_second": 16.983473377744566,
+     "ttft": 0.38630885550082894,
+     "drafted": 584.0,
+     "kept": 175.0,
+     "tokens": 252,
+     "text": [
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      16.845966319229884,
+      17.08764808178126
+     ],
+     "ttft_range": [
+      0.3611675890006154,
+      0.3881054519997633
+     ]
+    },
+    "eight at once": {
+     "tokens_per_second": 25.221126308896444,
+     "ttft": 2.3871754034989863,
+     "drafted": 1027.0,
+     "kept": 351.0,
+     "tokens": 488,
+     "text": [
+      "In French, \"The library opens at nine\" translates to \"La biblioth\u00e8que ouvre \u00e0 neuf heures.\" \n\nIn German, it would be \"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+      "Ingredients:\n- 4 large tomatoes\n- 1/2 onion\n- 2 cloves garlic\n- 1/2 teaspoon salt\n- 1/4 teaspoon black pepper\n- 1/4 teaspoon paprika\n- 1/4 teaspoon cayenne pepper (optional)\n- 4 cups",
+      "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbital plane around the Sun. This tilt causes different parts of the Earth to receive varying amounts of sunlight throughout the year, leading to seasonal changes in temperature, daylight, and weather patterns. The tilt is approximately 23.5",
+      "A vaccine trains the immune system by introducing a small piece of a virus or bacteria (called an antigen) into the body. This antigen is recognized by the immune system as foreign and triggers an immune response. The immune system then produces antibodies that can recognize and neutralize the virus or bacteria if they are encountered in the future",
+      "To reverse the words in a sentence, you can use Python's string manipulation capabilities. Here's a simple function that does this:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    # Reverse the order of the words\n    reversed_words = words[::-1",
+      "A hash table is a data structure that uses a hash function to map keys to indices in an array. When multiple keys hash to the same index, this is known as a collision. To handle collisions, several strategies can be employed:\n\n1. **Separate Chaining**: This is the simplest method. When a collision",
+      "Before embarking on a long car journey, it's important to ensure that all necessary checks are completed to ensure a smooth and safe trip. Here are five key things to check:\n\n1. **Vehicle Maintenance**: Ensure that the vehicle is in good condition. This includes checking the brakes, tires, lights, and fluids.",
+      "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
+     ],
+     "tokens_per_second_range": [
+      24.388834830436256,
+      25.370513513806134
+     ],
+     "ttft_range": [
+      2.209762697500082,
+      2.699828506000358
+     ]
+    }
+   }
+  }
+ },
+ "sampled": {
+  "0": {
+   "one at a time": {
+    "tokens_per_second": 5.685608735587757,
+    "ttft": 0.7602713655005573,
+    "drafted": 0.0,
+    "kept": 0.0,
+    "tokens": 230,
+    "text": [
+     "The seasons on Earth are primarily caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. Specifically, the Earth has a tilt of approximately 23.5 degrees. This tilt causes different parts of the planet to receive varying amounts of solar radiation throughout the year.\n\nAs the Earth orbits the",
+     "Certainly! Below is a simple Python function that reverses the words in a sentence:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n    # Join the reversed words back",
+     "A hash table is a method of storing and retrieving data that uses a hash function to map keys to array indices. This technique allows for very quick retrieval of data, as long as the hash function is designed correctly. However, when two or more keys map to the same index in the array, this causes a collision.",
+     "A lighthouse keeper struggles for the safety of a community, facing the challenges of nature and isolation. His dedication and love for his work transform an abandoned lighthouse into a beacon of hope."
+    ],
+    "tokens_per_second_range": [
+     5.685608735587757,
+     5.685608735587757
+    ],
+    "ttft_range": [
+     0.7602713655005573,
+     0.7602713655005573
+    ]
+   },
+   "eight at once": {
+    "tokens_per_second": 17.967294661418777,
+    "ttft": 3.788605938500041,
+    "drafted": 0.0,
+    "kept": 0.0,
+    "tokens": 465,
+    "text": [
+     "The translation of \"The library opens at nine\" into French is \"La biblioth\u00e8que ouvre \u00e0 neuf.\"\n\nThe translation into German is \"Die Bibliothek l\u00e4dt um neun Uhr an.\"",
+     "Here is a simple recipe to make tomato soup:\n\nIngredients:\n- 2 cups of diced tomatoes\n- 1 onion, chopped\n- 4 cloves of garlic, minced\n- 2 tablespoons of olive oil\n- 4 cups of vegetable or chicken broth\n- 1 teaspoon of dried oregano\n",
+     "The seasons on Earth are primarily caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. Specifically, the Earth has a tilt of approximately 23.5 degrees. This tilt causes different parts of the planet to receive varying amounts of solar radiation throughout the year.\n\nAs the Earth orbits the",
+     "A vaccine trains the immune system to recognize and attack specific pathogens, such as viruses or bacteria, before they can cause illness. When a vaccine is given to a person, the vaccine's components, such as antigens, stimulate the immune system to produce antibodies that can recognize and neutralize the pathogen.\nThe process of",
+     "Certainly! Below is a simple Python function that reverses the words in a sentence:\n\n```python\ndef reverse_words(sentence):\n    # Split the sentence into words\n    words = sentence.split()\n    \n    # Reverse the list of words\n    reversed_words = words[::-1]\n    \n    # Join the reversed words back",
+     "A hash table is a method of storing and retrieving data that uses a hash function to map keys to array indices. This technique allows for very quick retrieval of data, as long as the hash function is designed correctly. However, when two or more keys map to the same index in the array, this causes a collision.",
+     "1. Check the vehicle emissions: Ensure the car is in good condition and has a clean bill of health before embarking on a long journey, particularly if you plan to take a route that may involve long stops or driving through congested or dusty areas.\n\n2. Fuel level: Before starting the journey, check the fuel",
+     "A lighthouse keeper struggles for the safety of a community, facing the challenges of nature and isolation. His dedication and love for his work transform an abandoned lighthouse into a beacon of hope."
+    ],
+    "tokens_per_second_range": [
+     17.967294661418777,
+     17.967294661418777
+    ],
+    "ttft_range": [
+     3.788605938500041,
+     3.788605938500041
+    ]
+   }
+  },
+  "4": {
+   "one at a time": {
+    "tokens_per_second": 5.923472495056718,
+    "ttft": 0.9006709585000863,
+    "drafted": 296.0,
+    "kept": 175.0,
+    "tokens": 256,
+    "text": [
+     "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt of about 23. 5 degrees means that the Sun's rays hit the Earth at different angles throughout the year, which causes the change in the amount of sunlight that reaches different parts of",
+     "Certainly! To reverse the order of words in a sentence, you can follow these steps:\n\n1. Split the sentence into individual words.\n2. Reverse the list of words.\n3. Join the reversed list of words back into a sentence.\n\nHere's a Python function that accomplishes this:\n\n```python\ndef reverse_sentence",
+     "A hash table is a data structure that uses a hash function to map keys to indices. When there are multiple keys (collisions) that result in the same hash index, the hash table needs to handle this situation. There are different strategies to handle collisions, and the one used depends on the specific implementation of the hash",
+     "A lighthouse keeper guard the towering beacon at the edge of the sea. One night, a secret cargo ship drifts into view, their identity and cargo shrouded in mystery. As the keeper ventures out to investigate, they discover a plan to sabotage the lighthouse, threatening to destroy the shipping industry and the coastal"
+    ],
+    "tokens_per_second_range": [
+     5.923472495056718,
+     5.923472495056718
+    ],
+    "ttft_range": [
+     0.9006709585000863,
+     0.9006709585000863
+    ]
+   },
+   "eight at once": {
+    "tokens_per_second": 12.058974782058158,
+    "ttft": 4.944578888499564,
+    "drafted": 579.0,
+    "kept": 340.0,
+    "tokens": 492,
+    "text": [
+     "The French translation for \"The library opens at nine\" is:\n\n\"La biblioth\u00e8que ouvre \u00e0 neuf heures.\"\n\nAnd the German translation is:\n\n\"Die Bibliothek \u00f6ffnet um neun Uhr.\"",
+     "Here's a simple recipe to make a creamy tomato soup:\n\nIngredients:\n- 2 medium-sized tomatoes (seeded and mashed)\n- 1/2 onion, chopped\n- 3 cloves garlic, minced\n- 2 tablespoons butter\n- 1/2 cup chicken or vegetable broth\n- 1/",
+     "The seasons on Earth are caused by the tilt of the Earth's rotational axis relative to its orbit around the Sun. This tilt of about 23. 5 degrees means that the Sun's rays hit the Earth at different angles throughout the year, which causes the change in the amount of sunlight that reaches different parts of",
+     "A vaccine trains the immune system to recognize specific pathogens and mount an effective immune response to combat them. Here's how it works:\n\n1. **Understanding the Immune System**:\n   - The immune system includes various parts that work together to protect the body from infections and inflammation.\n   - Key components include the innate immune",
+     "Certainly! To reverse the order of words in a sentence, you can follow these steps:\n\n1. Split the sentence into individual words.\n2. Reverse the list of words.\n3. Join the reversed list of words back into a sentence.\n\nHere's a Python function that accomplishes this:\n\n```python\ndef reverse_sentence",
+     "A hash table is a data structure that uses a hash function to map keys to indices. When there are multiple keys (collisions) that result in the same hash index, the hash table needs to handle this situation. There are different strategies to handle collisions, and the one used depends on the specific implementation of the hash",
+     "1. Fuel level: Ensuring that the car has enough fuel before embarking on a long journey is essential as fuel supplies should be checked regularly on long trips to avoid the need for emergency stops due to running out of fuel.\n2. Tire pressure: The pressure in tires can significantly impact the stability and handling of a",
+     "A lighthouse keeper guard the towering beacon at the edge of the sea. One night, a secret cargo ship drifts into view, their identity and cargo shrouded in mystery. As the keeper ventures out to investigate, they discover a plan to sabotage the lighthouse, threatening to destroy the shipping industry and the coastal"
+    ],
+    "tokens_per_second_range": [
+     12.058974782058158,
+     12.058974782058158
+    ],
+    "ttft_range": [
+     4.944578888499564,
+     4.944578888499564
+    ]
+   }
+  }
+ }
+}

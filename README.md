@@ -151,9 +151,30 @@ Requests at once (64-token prompts, 64 output tokens):
 | Output tokens/s | 18.1 | 31.0 | 47.0 | 58.0 | 69.3 |
 | First token p50, s | 0.25 | 0.41 | 0.80 | 1.73 | 3.01 |
 
+### Speculative decoding
+
+The 0.5B drafting k tokens at a time for the 1.5B; k = 0 is without a draft. A ratio below 1 is a slowdown. Every k and the sampled runs: [m5a.md](bench/results/m5a.md).
+
+| Format | k | 1 request, tok/s | ratio | 8 requests, tok/s | ratio | Accepted |
+|-|-|-|-|-|-|-|
+| FP32 | 0 | 6.2 | 1.00 | 22.3 | 1.00 | - |
+| FP32 | 1 | 7.8 | 1.27 | 20.1 | 0.90 | 86% |
+| FP32 | 2 | 8.7 | 1.40 | 18.9 | 0.85 | 76% |
+| FP32 | 4 | 8.1 | 1.31 | 17.2 | 0.77 | 64% |
+| FP32 | 8 | 6.7 | 1.09 | 13.3 | 0.59 | 47% |
+| int8 | 0 | 21.5 | 1.00 | 44.8 | 1.00 | - |
+| int8 | 1 | 24.7 | 1.15 | 36.3 | 0.81 | 85% |
+| int8 | 2 | 24.8 | 1.16 | 34.5 | 0.77 | 74% |
+| int8 | 4 | 21.0 | 0.98 | 28.8 | 0.64 | 60% |
+| int8 | 8 | 16.7 | 0.78 | 23.7 | 0.53 | 45% |
+| int4 | 0 | 29.5 | 1.00 | 62.1 | 1.00 | - |
+| int4 | 1 | 28.8 | 0.98 | 47.9 | 0.77 | 74% |
+| int4 | 2 | 29.0 | 0.98 | 43.3 | 0.70 | 64% |
+| int4 | 4 | 23.5 | 0.80 | 35.2 | 0.57 | 49% |
+| int4 | 8 | 17.0 | 0.58 | 25.2 | 0.41 | 33% |
+
 ### Not yet measured
 
-- Speculative decoding
 - Comparison with llama.cpp
 - The CUDA backend, and comparison with vLLM
 
