@@ -4,8 +4,8 @@
   "FP32": {
    "0": {
     "one at a time": {
-     "tokens_per_second": 6.182296455433408,
-     "ttft": 0.6898822919997656,
+     "tokens_per_second": 7.264302547583406,
+     "ttft": 0.5530401894993702,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 256,
@@ -16,17 +16,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      5.935665532651498,
-      6.213456736822374
+      6.9769290653488065,
+      7.920450102992917
      ],
      "ttft_range": [
-      0.6572620150000148,
-      0.7637160439999207
+      0.466283318499336,
+      0.5817061200013995
      ]
     },
     "eight at once": {
-     "tokens_per_second": 22.342224299071574,
-     "ttft": 3.5797309469999163,
+     "tokens_per_second": 25.883740926128567,
+     "ttft": 3.114286144000289,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 477,
@@ -41,19 +41,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      21.30677257828963,
-      22.732783978155844
+      24.137577120160856,
+      31.41378262542804
      ],
      "ttft_range": [
-      2.9286718434996146,
-      3.918662524500178
+      2.290332431000934,
+      3.69777470650115
      ]
     }
    },
    "1": {
     "one at a time": {
-     "tokens_per_second": 7.835980325650966,
-     "ttft": 0.9358934515003057,
+     "tokens_per_second": 9.52773038229243,
+     "ttft": 0.7221692045004602,
      "drafted": 134.0,
      "kept": 116.0,
      "tokens": 256,
@@ -64,17 +64,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      7.602341519715056,
-      7.890100757107455
+      9.250103838503401,
+      9.894452021069329
      ],
      "ttft_range": [
-      0.9080929460001244,
-      1.0059053565000795
+      0.6617484764992696,
+      0.7645412850015418
      ]
     },
     "eight at once": {
-     "tokens_per_second": 20.132065371354475,
-     "ttft": 4.657858499999747,
+     "tokens_per_second": 23.471263295772143,
+     "ttft": 4.0167481179996685,
      "drafted": 250.0,
      "kept": 216.0,
      "tokens": 477,
@@ -89,19 +89,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      19.304603752027646,
-      20.2897350411698
+      23.243410214317837,
+      26.953606258813977
      ],
      "ttft_range": [
-      4.535043126500113,
-      4.769469184999707
+      3.150952583000617,
+      4.053038824999021
      ]
     }
    },
    "2": {
     "one at a time": {
-     "tokens_per_second": 8.683512148754945,
-     "ttft": 0.9135966075000397,
+     "tokens_per_second": 10.127392021560976,
+     "ttft": 0.7192802670015226,
      "drafted": 195.0,
      "kept": 152.0,
      "tokens": 256,
@@ -112,17 +112,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      8.340537504368648,
-      8.861517612057222
+      10.09956360910315,
+      10.46382049378689
      ],
      "ttft_range": [
-      0.8798415399996884,
-      0.9274737334999372
+      0.6818824945021333,
+      0.7430088479995902
      ]
     },
     "eight at once": {
-     "tokens_per_second": 18.89142414401577,
-     "ttft": 4.736785349999991,
+     "tokens_per_second": 22.108501365720713,
+     "ttft": 3.7901937779988657,
      "drafted": 373.0,
      "kept": 279.0,
      "tokens": 477,
@@ -137,19 +137,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      17.965935948836954,
-      19.22754046363364
+      21.927661664612057,
+      22.384232682698272
      ],
      "ttft_range": [
-      3.883027126000343,
-      5.634620887500205
+      3.5003833400005533,
+      4.865094471499106
      ]
     }
    },
    "3": {
     "one at a time": {
-     "tokens_per_second": 8.200227243121589,
-     "ttft": 0.9597763704996396,
+     "tokens_per_second": 9.684595933061775,
+     "ttft": 0.7568015284996363,
      "drafted": 237.0,
      "kept": 171.0,
      "tokens": 256,
@@ -160,17 +160,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      8.079483154980224,
-      8.313316754674718
+      9.554444032617686,
+      9.852484721259119
      ],
      "ttft_range": [
-      0.9123485924997112,
-      0.9667370699999083
+      0.7206936425009189,
+      0.7809443120004289
      ]
     },
     "eight at once": {
-     "tokens_per_second": 17.77037311555466,
-     "ttft": 5.239251155500369,
+     "tokens_per_second": 20.743931883880894,
+     "ttft": 4.146506993500225,
      "drafted": 452.0,
      "kept": 316.0,
      "tokens": 477,
@@ -185,19 +185,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      16.695988246396688,
-      17.913006144048573
+      20.630543151386643,
+      21.171880459698315
      ],
      "ttft_range": [
-      4.497570150000229,
-      5.316327954000371
+      3.4548132569998415,
+      4.221080379500563
      ]
     }
    },
    "4": {
     "one at a time": {
-     "tokens_per_second": 8.098570525995179,
-     "ttft": 0.9364803495004708,
+     "tokens_per_second": 9.68136455444623,
+     "ttft": 0.727415770999869,
      "drafted": 278.0,
      "kept": 181.0,
      "tokens": 256,
@@ -208,17 +208,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      7.746681520009283,
-      8.194885341506568
+      9.593776359099218,
+      9.862381489833448
      ],
      "ttft_range": [
-      0.9137464714999624,
-      0.948345566000171
+      0.7161447344988119,
+      0.777796694999779
      ]
     },
     "eight at once": {
-     "tokens_per_second": 17.19780388212241,
-     "ttft": 5.1419577605001905,
+     "tokens_per_second": 20.019779582517728,
+     "ttft": 4.536708071502289,
      "drafted": 528.0,
      "kept": 334.0,
      "tokens": 477,
@@ -233,19 +233,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      15.877330284310524,
-      17.451745380531065
+      19.82192062720977,
+      20.09979511615178
      ],
      "ttft_range": [
-      4.8416067959997235,
-      5.887271459000203
+      4.044705702999636,
+      4.985793814501449
      ]
     }
    },
    "5": {
     "one at a time": {
-     "tokens_per_second": 7.778470399790919,
-     "ttft": 0.9318946819998928,
+     "tokens_per_second": 9.13544329049534,
+     "ttft": 0.7283859494982607,
      "drafted": 319.0,
      "kept": 185.0,
      "tokens": 256,
@@ -256,17 +256,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      7.462977301516423,
-      7.985572879480709
+      9.087349880594411,
+      9.294023277679788
      ],
      "ttft_range": [
-      0.9202773584997885,
-      0.9865377450000778
+      0.7242150450001645,
+      0.776752273501188
      ]
     },
     "eight at once": {
-     "tokens_per_second": 15.480866363809298,
-     "ttft": 6.0359224049998375,
+     "tokens_per_second": 18.448931949139194,
+     "ttft": 5.125528497499545,
      "drafted": 604.0,
      "kept": 344.0,
      "tokens": 477,
@@ -281,19 +281,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      15.079566012261235,
-      15.929513791109093
+      18.210852172766785,
+      18.47815304484155
      ],
      "ttft_range": [
-      5.962049649000164,
-      6.046567546500228
+      4.655522244500389,
+      5.209992151500046
      ]
     }
    },
    "6": {
     "one at a time": {
-     "tokens_per_second": 6.753414873398122,
-     "ttft": 0.925613853500181,
+     "tokens_per_second": 7.926758763659238,
+     "ttft": 0.7244117395002831,
      "drafted": 372.0,
      "kept": 187.0,
      "tokens": 256,
@@ -304,17 +304,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      6.499056739725245,
-      6.851893726706436
+      7.910531961874792,
+      8.040875002329926
      ],
      "ttft_range": [
-      0.9160793494997961,
-      0.9463946504997693
+      0.7233749070001068,
+      0.7434415965017251
      ]
     },
     "eight at once": {
-     "tokens_per_second": 14.036816829212707,
-     "ttft": 4.769786199499777,
+     "tokens_per_second": 16.61382562742303,
+     "ttft": 5.1792269375000615,
      "drafted": 705.0,
      "kept": 349.0,
      "tokens": 477,
@@ -329,19 +329,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      13.333952218429358,
-      14.541798708768608
+      16.1897950315743,
+      16.99096617207731
      ],
      "ttft_range": [
-      4.704839783999887,
-      4.859603681999943
+      4.275976124499721,
+      5.27345580400106
      ]
     }
    },
    "7": {
     "one at a time": {
-     "tokens_per_second": 7.0953527752682986,
-     "ttft": 0.915788266999698,
+     "tokens_per_second": 8.303560706668973,
+     "ttft": 0.7186228975006088,
      "drafted": 374.0,
      "kept": 195.0,
      "tokens": 256,
@@ -352,17 +352,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      6.713513624002841,
-      7.144471184549831
+      8.299415711303995,
+      8.357686895664138
      ],
      "ttft_range": [
-      0.9118211345003147,
-      0.9782029745001637
+      0.7157518850017368,
+      0.7531346169998869
      ]
     },
     "eight at once": {
-     "tokens_per_second": 13.647397295287112,
-     "ttft": 5.867715738500465,
+     "tokens_per_second": 16.496827674461773,
+     "ttft": 5.34478901699913,
      "drafted": 724.0,
      "kept": 363.0,
      "tokens": 477,
@@ -377,19 +377,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      13.598126652741785,
-      13.809697249574212
+      16.467681655242504,
+      16.523156334941653
      ],
      "ttft_range": [
-      4.82357568749967,
-      6.14157377850006
+      4.737066397499802,
+      5.404958136999994
      ]
     }
    },
    "8": {
     "one at a time": {
-     "tokens_per_second": 6.711782303013284,
-     "ttft": 0.908958402999815,
+     "tokens_per_second": 7.9814658219316525,
+     "ttft": 0.7227458855013538,
      "drafted": 409.0,
      "kept": 196.0,
      "tokens": 256,
@@ -400,17 +400,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      6.652243109795009,
-      6.7210983533236295
+      7.86123780190479,
+      7.999061523855596
      ],
      "ttft_range": [
-      0.8977688439999838,
-      0.9157821529997818
+      0.7168347685001208,
+      0.7270312194978032
      ]
     },
     "eight at once": {
-     "tokens_per_second": 13.27977933671427,
-     "ttft": 6.2709825939996335,
+     "tokens_per_second": 15.430643920436319,
+     "ttft": 4.341785889499079,
      "drafted": 797.0,
      "kept": 366.0,
      "tokens": 477,
@@ -425,12 +425,12 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      12.60917275741116,
-      13.464554219322933
+      15.426521199827375,
+      15.522112028204504
      ],
      "ttft_range": [
-      5.005808278499899,
-      6.337939739500143
+      4.299097167000582,
+      4.350374325500525
      ]
     }
    }
@@ -438,8 +438,8 @@
   "int8": {
    "0": {
     "one at a time": {
-     "tokens_per_second": 21.468875416226105,
-     "ttft": 0.42850028599968937,
+     "tokens_per_second": 24.447906876275216,
+     "ttft": 0.3522611925000092,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 256,
@@ -450,17 +450,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      20.12361467362357,
-      21.479373168450042
+      22.879200573896604,
+      24.589136986016737
      ],
      "ttft_range": [
-      0.4209168949996638,
-      0.45008922549959607
+      0.35134025499974086,
+      0.38074322799911897
      ]
     },
     "eight at once": {
-     "tokens_per_second": 44.81173372894937,
-     "ttft": 2.30595181300032,
+     "tokens_per_second": 53.87346989237417,
+     "ttft": 2.0585403039985977,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 491,
@@ -475,19 +475,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      44.56407775696045,
-      46.85155478362513
+      51.339002549925446,
+      54.370025389277195
      ],
      "ttft_range": [
-      2.187745011500283,
-      2.557696768999449
+      2.0472675360015273,
+      2.1837633275008557
      ]
     }
    },
    "1": {
     "one at a time": {
-     "tokens_per_second": 24.73130976918271,
-     "ttft": 0.5708572940002341,
+     "tokens_per_second": 28.6788454912856,
+     "ttft": 0.4651208119994408,
      "drafted": 134.0,
      "kept": 115.0,
      "tokens": 256,
@@ -498,17 +498,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      23.590752871808903,
-      24.760096305287682
+      27.969027633710898,
+      28.755553428896114
      ],
      "ttft_range": [
-      0.5583903024999017,
-      0.6013943309999377
+      0.46368910199998936,
+      0.46970840850008244
      ]
     },
     "eight at once": {
-     "tokens_per_second": 36.32068650156067,
-     "ttft": 2.9586564219998763,
+     "tokens_per_second": 41.911324160151,
+     "ttft": 2.6241182334997575,
      "drafted": 261.0,
      "kept": 219.0,
      "tokens": 491,
@@ -523,19 +523,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      36.3168435154294,
-      36.40506275290211
+      41.43846977146271,
+      41.99711697935607
      ],
      "ttft_range": [
-      2.5068011165003554,
-      3.109793462000198
+      2.486498461501469,
+      3.1089107469979353
      ]
     }
    },
    "2": {
     "one at a time": {
-     "tokens_per_second": 24.819112291472635,
-     "ttft": 0.5579975985006058,
+     "tokens_per_second": 29.011491011215625,
+     "ttft": 0.4659640974987269,
      "drafted": 200.0,
      "kept": 149.0,
      "tokens": 256,
@@ -546,17 +546,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      24.685942848362178,
-      24.85029521349082
+      28.681448411614355,
+      29.014179217948374
      ],
      "ttft_range": [
-      0.5549438939997344,
-      0.5702042504999554
+      0.4651846349988773,
+      0.4695386405001045
      ]
     },
     "eight at once": {
-     "tokens_per_second": 34.49375145151415,
-     "ttft": 3.1158008279999194,
+     "tokens_per_second": 39.476755471643955,
+     "ttft": 2.8957407289999537,
      "drafted": 386.0,
      "kept": 286.0,
      "tokens": 491,
@@ -571,19 +571,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      34.135348108679,
-      34.713846063393866
+      38.84060290265618,
+      39.92945174360719
      ],
      "ttft_range": [
-      2.8943086270001004,
-      3.116715564999595
+      2.659956967998369,
+      2.9129542944992863
      ]
     }
    },
    "3": {
     "one at a time": {
-     "tokens_per_second": 22.4105924847537,
-     "ttft": 0.5456943264998699,
+     "tokens_per_second": 25.98779886142098,
+     "ttft": 0.4639869245002046,
      "drafted": 242.0,
      "kept": 169.0,
      "tokens": 256,
@@ -594,17 +594,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      22.279544758159567,
-      22.437606004590478
+      24.321952834036978,
+      26.433296743373464
      ],
      "ttft_range": [
-      0.5425088974998289,
-      0.5540721379998104
+      0.4576706659991032,
+      0.508168726999429
      ]
     },
     "eight at once": {
-     "tokens_per_second": 32.1976903775019,
-     "ttft": 3.083007979500053,
+     "tokens_per_second": 37.39550877915475,
+     "ttft": 2.7883247324989497,
      "drafted": 475.0,
      "kept": 323.0,
      "tokens": 491,
@@ -619,19 +619,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      30.828373015413383,
-      32.26797006215065
+      36.50419299509284,
+      37.547170454804245
      ],
      "ttft_range": [
-      2.621538390000296,
-      3.686793905000286
+      2.307088012998065,
+      2.918808735499624
      ]
     }
    },
    "4": {
     "one at a time": {
-     "tokens_per_second": 21.04575212929859,
-     "ttft": 0.5616798959999869,
+     "tokens_per_second": 25.1245453252834,
+     "ttft": 0.46643661800044356,
      "drafted": 288.0,
      "kept": 177.0,
      "tokens": 256,
@@ -642,17 +642,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      20.312559559413774,
-      21.392504212028182
+      25.075795763008724,
+      25.237260526253777
      ],
      "ttft_range": [
-      0.543330908000371,
-      0.5744995250001921
+      0.4628351389983436,
+      0.468843727499916
      ]
     },
     "eight at once": {
-     "tokens_per_second": 28.78846025356633,
-     "ttft": 3.207602818000396,
+     "tokens_per_second": 34.60666683248427,
+     "ttft": 2.7046478440006467,
      "drafted": 572.0,
      "kept": 335.0,
      "tokens": 491,
@@ -667,19 +667,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      28.246838718599847,
-      29.94280699567245
+      34.42087411941166,
+      35.0042670119485
      ],
      "ttft_range": [
-      2.684027160500591,
-      3.7558428765000826
+      2.662023760000011,
+      3.2276673824999307
      ]
     }
    },
    "5": {
     "one at a time": {
-     "tokens_per_second": 20.23469793939292,
-     "ttft": 0.5502623190000122,
+     "tokens_per_second": 23.877678973229088,
+     "ttft": 0.4615255510016141,
      "drafted": 321.0,
      "kept": 184.0,
      "tokens": 256,
@@ -690,17 +690,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      19.276661775481337,
-      20.55895109418285
+      23.831541986602065,
+      23.968289404097167
      ],
      "ttft_range": [
-      0.5389953889994104,
-      0.5721068295001714
+      0.45648743200035824,
+      0.4617001074984728
      ]
     },
     "eight at once": {
-     "tokens_per_second": 28.087206166787375,
-     "ttft": 3.009342747000119,
+     "tokens_per_second": 32.90291309609426,
+     "ttft": 3.07032766500015,
      "drafted": 634.0,
      "kept": 352.0,
      "tokens": 491,
@@ -715,19 +715,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      28.08618918634789,
-      28.309158007247436
+      32.88276549664001,
+      33.3305013268478
      ],
      "ttft_range": [
-      3.007876147499701,
-      3.218686001000151
+      2.7194442764994164,
+      3.2528777240004274
      ]
     }
    },
    "6": {
     "one at a time": {
-     "tokens_per_second": 17.84457175714483,
-     "ttft": 0.5440348094998626,
+     "tokens_per_second": 20.944171263137843,
+     "ttft": 0.46442607549943205,
      "drafted": 372.0,
      "kept": 186.0,
      "tokens": 256,
@@ -738,17 +738,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      17.556768063114394,
-      18.006308878320006
+      20.70595618018186,
+      20.945108318622598
      ],
      "ttft_range": [
-      0.535300537999774,
-      0.553575474000354
+      0.45801749599922914,
+      0.4655040764992009
      ]
     },
     "eight at once": {
-     "tokens_per_second": 25.770799960789883,
-     "ttft": 3.1401909535002233,
+     "tokens_per_second": 30.1812131895005,
+     "ttft": 2.737480953999693,
      "drafted": 731.0,
      "kept": 357.0,
      "tokens": 491,
@@ -763,19 +763,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      24.70197491127347,
-      25.84634831260467
+      29.871631050786487,
+      30.252101149331743
      ],
      "ttft_range": [
-      3.053580885500196,
-      3.2169198770002367
+      2.569949392000126,
+      3.2923961500000587
      ]
     }
    },
    "7": {
     "one at a time": {
-     "tokens_per_second": 17.929022744300323,
-     "ttft": 0.5356747864998397,
+     "tokens_per_second": 20.93431013671156,
+     "ttft": 0.45711302000199794,
      "drafted": 385.0,
      "kept": 193.0,
      "tokens": 256,
@@ -786,17 +786,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      17.4366924836165,
-      18.043170455428022
+      20.839335287449597,
+      21.01242207328612
      ],
      "ttft_range": [
-      0.5350559034995968,
-      0.5444731930001581
+      0.4547916379997332,
+      0.45821865949983476
      ]
     },
     "eight at once": {
-     "tokens_per_second": 24.895404021101733,
-     "ttft": 3.6090083219996814,
+     "tokens_per_second": 29.307172902424362,
+     "ttft": 3.0519163144999766,
      "drafted": 773.0,
      "kept": 370.0,
      "tokens": 491,
@@ -811,19 +811,19 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      23.478458821809298,
-      25.276437572880827
+      29.177964599632197,
+      29.364314991254524
      ],
      "ttft_range": [
-      3.302619836499616,
-      3.8038873320001585
+      2.7551068169996142,
+      3.319010781500765
      ]
     }
    },
    "8": {
     "one at a time": {
-     "tokens_per_second": 16.65355947509243,
-     "ttft": 0.5770548384998619,
+     "tokens_per_second": 19.63800360163219,
+     "ttft": 0.45776018499964266,
      "drafted": 423.0,
      "kept": 194.0,
      "tokens": 256,
@@ -834,17 +834,17 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      15.787081055678234,
-      16.955844871997
+      19.44472982518785,
+      19.72888866531248
      ],
      "ttft_range": [
-      0.5428054885005622,
-      0.6015788464997058
+      0.4570779069999844,
+      0.45882885300125054
      ]
     },
     "eight at once": {
-     "tokens_per_second": 23.7240986005682,
-     "ttft": 3.14966694550003,
+     "tokens_per_second": 27.61676524314845,
+     "ttft": 3.3464243005000753,
      "drafted": 845.0,
      "kept": 374.0,
      "tokens": 491,
@@ -859,12 +859,12 @@
       "The story revolves around a lighthouse keeper who, after years of solitude and isolation, begins to experience strange occurrences and visions that challenge his understanding of reality. As he grapples with these experiences, he must confront his own fears and doubts, ultimately finding a way to reconcile his inner turmoil with his duties as a l"
      ],
      "tokens_per_second_range": [
-      23.33732155579014,
-      23.830891633710596
+      26.68782476834393,
+      27.802056848771503
      ],
      "ttft_range": [
-      3.1201894420000826,
-      3.5098082204999628
+      3.03186740199817,
+      3.387572627500049
      ]
     }
    }
@@ -872,8 +872,8 @@
   "int4": {
    "0": {
     "one at a time": {
-     "tokens_per_second": 29.496158786288678,
-     "ttft": 0.29328160349996324,
+     "tokens_per_second": 35.47436010335638,
+     "ttft": 0.24599181650046376,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 252,
@@ -884,17 +884,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      27.98637525611253,
-      30.137573906069814
+      35.181459351239255,
+      35.57148253565654
      ],
      "ttft_range": [
-      0.2850382920005359,
-      0.31119067249983345
+      0.2455835444998229,
+      0.2483539724998991
      ]
     },
     "eight at once": {
-     "tokens_per_second": 62.11571646617387,
-     "ttft": 1.679260520499156,
+     "tokens_per_second": 73.48671112244597,
+     "ttft": 1.4212697134989867,
      "drafted": 0.0,
      "kept": 0.0,
      "tokens": 488,
@@ -909,19 +909,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      60.23926074737967,
-      62.50251129134819
+      73.48063427718301,
+      73.57835153473088
      ],
      "ttft_range": [
-      1.6298738845002845,
-      1.7122644604996822
+      1.3924687824983266,
+      1.4220963629995822
      ]
     }
    },
    "1": {
     "one at a time": {
-     "tokens_per_second": 28.84433528279909,
-     "ttft": 0.3772209885000848,
+     "tokens_per_second": 34.250752105872984,
+     "ttft": 0.329819946000498,
      "drafted": 144.0,
      "kept": 102.0,
      "tokens": 252,
@@ -932,17 +932,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      28.773562554766695,
-      29.089277975760304
+      32.948596640993536,
+      34.388617286893734
      ],
      "ttft_range": [
-      0.371758156499709,
-      0.38903191999997944
+      0.32190789349988336,
+      0.3382277189994056
      ]
     },
     "eight at once": {
-     "tokens_per_second": 47.939630222507866,
-     "ttft": 2.1121069584996803,
+     "tokens_per_second": 54.854315336337436,
+     "ttft": 1.8297724299991387,
      "drafted": 273.0,
      "kept": 205.0,
      "tokens": 488,
@@ -957,19 +957,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      47.352065367856575,
-      47.951296014852076
+      49.42905129824453,
+      55.942415246593015
      ],
      "ttft_range": [
-      1.8735974660003194,
-      2.114965805499196
+      1.7729005995006446,
+      1.9610012584998913
      ]
     }
    },
    "2": {
     "one at a time": {
-     "tokens_per_second": 29.009354153387726,
-     "ttft": 0.3706118145005348,
+     "tokens_per_second": 34.07252508764423,
+     "ttft": 0.3213434299996152,
      "drafted": 221.0,
      "kept": 138.0,
      "tokens": 252,
@@ -980,17 +980,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      28.73503005435108,
-      29.109521091978927
+      30.619791884379566,
+      34.215124596652785
      ],
      "ttft_range": [
-      0.368016635999993,
-      0.3827476864998971
+      0.3121468649987946,
+      0.361995826000566
      ]
     },
     "eight at once": {
-     "tokens_per_second": 43.28353819983612,
-     "ttft": 2.1691742394996254,
+     "tokens_per_second": 49.762593414732784,
+     "ttft": 1.8462310075010464,
      "drafted": 416.0,
      "kept": 272.0,
      "tokens": 488,
@@ -1005,19 +1005,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      42.69872477589916,
-      43.65206033436237
+      45.411809486015734,
+      50.596900500032376
      ],
      "ttft_range": [
-      1.9093354940005156,
-      2.3452299714999754
+      1.786550813500071,
+      2.1715467914982582
      ]
     }
    },
    "3": {
     "one at a time": {
-     "tokens_per_second": 25.25671800894132,
-     "ttft": 0.3783948240002246,
+     "tokens_per_second": 30.03135401705971,
+     "ttft": 0.32293625750025967,
      "drafted": 291.0,
      "kept": 153.0,
      "tokens": 252,
@@ -1028,17 +1028,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      25.255999767126266,
-      25.474111285733677
+      29.7098957528768,
+      30.175447567277565
      ],
      "ttft_range": [
-      0.36683608050043404,
-      0.38693279349990917
+      0.31864911850243516,
+      0.32588473400028306
      ]
     },
     "eight at once": {
-     "tokens_per_second": 38.31986488643701,
-     "ttft": 2.167200968500765,
+     "tokens_per_second": 44.92356563787567,
+     "ttft": 1.8552046195018193,
      "drafted": 535.0,
      "kept": 304.0,
      "tokens": 488,
@@ -1053,19 +1053,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      38.07773689260711,
-      38.45750986763929
+      44.25366162532579,
+      45.957760336605624
      ],
      "ttft_range": [
-      2.058186606500385,
-      2.3299994634999166
+      1.6683031324992044,
+      2.18233838299966
      ]
     }
    },
    "4": {
     "one at a time": {
-     "tokens_per_second": 23.547680974649207,
-     "ttft": 0.38028543349992106,
+     "tokens_per_second": 27.803842412000236,
+     "ttft": 0.31797079399984796,
      "drafted": 354.0,
      "kept": 161.0,
      "tokens": 252,
@@ -1076,17 +1076,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      23.18352633625833,
-      23.652448557898758
+      27.66100995866407,
+      27.972162709754272
      ],
      "ttft_range": [
-      0.3709764984996582,
-      0.3954266060000009
+      0.31219210399831354,
+      0.3208517125003709
      ]
     },
     "eight at once": {
-     "tokens_per_second": 35.21798845985643,
-     "ttft": 2.23517953999999,
+     "tokens_per_second": 41.2525418422599,
+     "ttft": 2.023754868998367,
      "drafted": 632.0,
      "kept": 321.0,
      "tokens": 488,
@@ -1101,19 +1101,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      34.28823247694783,
-      35.4624788216374
+      41.24368670960845,
+      41.39421497658885
      ],
      "ttft_range": [
-      2.1904894004997004,
-      2.2360391734991936
+      1.9142009989991493,
+      2.0378599665000365
      ]
     }
    },
    "5": {
     "one at a time": {
-     "tokens_per_second": 22.445141782879002,
-     "ttft": 0.38094925949917524,
+     "tokens_per_second": 26.552976341696567,
+     "ttft": 0.3158043205021386,
      "drafted": 402.0,
      "kept": 169.0,
      "tokens": 252,
@@ -1124,17 +1124,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      21.340756861717292,
-      22.491620981563962
+      26.487267829878068,
+      26.606913409571995
      ],
      "ttft_range": [
-      0.3700705699993705,
-      0.3984633110003415
+      0.31549848599934194,
+      0.322712336499535
      ]
     },
     "eight at once": {
-     "tokens_per_second": 32.769250882163846,
-     "ttft": 2.4934111864999977,
+     "tokens_per_second": 38.4690592384159,
+     "ttft": 2.007703882500209,
      "drafted": 722.0,
      "kept": 335.0,
      "tokens": 488,
@@ -1149,19 +1149,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      32.712599341654226,
-      32.8182662952694
+      38.391547759142114,
+      38.553032531709526
      ],
      "ttft_range": [
-      2.321634531500422,
-      2.74155722749947
+      1.6488319884992961,
+      2.3715773844996875
      ]
     }
    },
    "6": {
     "one at a time": {
-     "tokens_per_second": 19.56191409480499,
-     "ttft": 0.3684269960012898,
+     "tokens_per_second": 23.202723281168137,
+     "ttft": 0.3226119329974608,
      "drafted": 458.0,
      "kept": 173.0,
      "tokens": 252,
@@ -1172,17 +1172,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      19.474514868542187,
-      19.622453348502063
+      22.320083700194658,
+      23.308998814108634
      ],
      "ttft_range": [
-      0.3679971809997369,
-      0.3936260525006219
+      0.3126292965007451,
+      0.3236454145007883
      ]
     },
     "eight at once": {
-     "tokens_per_second": 29.85907144644928,
-     "ttft": 2.3483686794997993,
+     "tokens_per_second": 34.8780539570203,
+     "ttft": 2.379681811999035,
      "drafted": 820.0,
      "kept": 343.0,
      "tokens": 488,
@@ -1197,19 +1197,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      29.26881356599339,
-      30.157467689678846
+      34.709169209687445,
+      35.078233259189844
      ],
      "ttft_range": [
-      1.9975361904989768,
-      2.8409658800001125
+      2.19963494699914,
+      2.4119423129995994
      ]
     }
    },
    "7": {
     "one at a time": {
-     "tokens_per_second": 18.141737977808706,
-     "ttft": 0.3757218999999168,
+     "tokens_per_second": 21.341868687831738,
+     "ttft": 0.32035906400051317,
      "drafted": 523.0,
      "kept": 174.0,
      "tokens": 252,
@@ -1220,17 +1220,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      17.57769844776969,
-      18.293744132637148
+      21.194109654917543,
+      21.422480261451092
      ],
      "ttft_range": [
-      0.36677148699982354,
-      0.3933673014998931
+      0.3199429494998185,
+      0.3237564979990566
      ]
     },
     "eight at once": {
-     "tokens_per_second": 27.285939500271112,
-     "ttft": 2.5837743964993933,
+     "tokens_per_second": 32.19636456765194,
+     "ttft": 2.241564632999143,
      "drafted": 928.0,
      "kept": 347.0,
      "tokens": 488,
@@ -1245,19 +1245,19 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      26.653795623041606,
-      27.45710221742845
+      31.9874635257313,
+      32.212378301308796
      ],
      "ttft_range": [
-      2.3188712764995216,
-      2.818035981500543
+      1.904539716000727,
+      2.261033529000997
      ]
     }
    },
    "8": {
     "one at a time": {
-     "tokens_per_second": 16.983473377744566,
-     "ttft": 0.38630885550082894,
+     "tokens_per_second": 20.070209691964248,
+     "ttft": 0.3172514685011265,
      "drafted": 584.0,
      "kept": 175.0,
      "tokens": 252,
@@ -1268,17 +1268,17 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      16.845966319229884,
-      17.08764808178126
+      20.046299035663175,
+      20.184255943536655
      ],
      "ttft_range": [
-      0.3611675890006154,
-      0.3881054519997633
+      0.3127708329993766,
+      0.33019147050072206
      ]
     },
     "eight at once": {
-     "tokens_per_second": 25.221126308896444,
-     "ttft": 2.3871754034989863,
+     "tokens_per_second": 29.598777479612576,
+     "ttft": 2.2107849669991992,
      "drafted": 1027.0,
      "kept": 351.0,
      "tokens": 488,
@@ -1293,12 +1293,12 @@
       "The story revolves around a lighthouse keeper who is haunted by the ghosts of his deceased family members. As he struggles to cope with his grief, he must also protect the lighthouse and its surrounding community from a mysterious threat. Through his struggles, he learns to find peace and acceptance in his life."
      ],
      "tokens_per_second_range": [
-      24.388834830436256,
-      25.370513513806134
+      29.421142774935703,
+      29.919502425424227
      ],
      "ttft_range": [
-      2.209762697500082,
-      2.699828506000358
+      1.9841234244995576,
+      2.398701797001195
      ]
     }
    }
@@ -1307,8 +1307,8 @@
  "sampled": {
   "0": {
    "one at a time": {
-    "tokens_per_second": 5.685608735587757,
-    "ttft": 0.7602713655005573,
+    "tokens_per_second": 6.777980860284439,
+    "ttft": 0.6097174379992794,
     "drafted": 0.0,
     "kept": 0.0,
     "tokens": 230,
@@ -1319,17 +1319,17 @@
      "A lighthouse keeper struggles for the safety of a community, facing the challenges of nature and isolation. His dedication and love for his work transform an abandoned lighthouse into a beacon of hope."
     ],
     "tokens_per_second_range": [
-     5.685608735587757,
-     5.685608735587757
+     6.777980860284439,
+     6.777980860284439
     ],
     "ttft_range": [
-     0.7602713655005573,
-     0.7602713655005573
+     0.6097174379992794,
+     0.6097174379992794
     ]
    },
    "eight at once": {
-    "tokens_per_second": 17.967294661418777,
-    "ttft": 3.788605938500041,
+    "tokens_per_second": 20.760397514133096,
+    "ttft": 3.216641566999897,
     "drafted": 0.0,
     "kept": 0.0,
     "tokens": 465,
@@ -1344,19 +1344,19 @@
      "A lighthouse keeper struggles for the safety of a community, facing the challenges of nature and isolation. His dedication and love for his work transform an abandoned lighthouse into a beacon of hope."
     ],
     "tokens_per_second_range": [
-     17.967294661418777,
-     17.967294661418777
+     20.760397514133096,
+     20.760397514133096
     ],
     "ttft_range": [
-     3.788605938500041,
-     3.788605938500041
+     3.216641566999897,
+     3.216641566999897
     ]
    }
   },
   "4": {
    "one at a time": {
-    "tokens_per_second": 5.923472495056718,
-    "ttft": 0.9006709585000863,
+    "tokens_per_second": 6.613334351455966,
+    "ttft": 0.7844398525012366,
     "drafted": 296.0,
     "kept": 175.0,
     "tokens": 256,
@@ -1367,17 +1367,17 @@
      "A lighthouse keeper guard the towering beacon at the edge of the sea. One night, a secret cargo ship drifts into view, their identity and cargo shrouded in mystery. As the keeper ventures out to investigate, they discover a plan to sabotage the lighthouse, threatening to destroy the shipping industry and the coastal"
     ],
     "tokens_per_second_range": [
-     5.923472495056718,
-     5.923472495056718
+     6.613334351455966,
+     6.613334351455966
     ],
     "ttft_range": [
-     0.9006709585000863,
-     0.9006709585000863
+     0.7844398525012366,
+     0.7844398525012366
     ]
    },
    "eight at once": {
-    "tokens_per_second": 12.058974782058158,
-    "ttft": 4.944578888499564,
+    "tokens_per_second": 13.82676287404113,
+    "ttft": 5.401851070502744,
     "drafted": 579.0,
     "kept": 340.0,
     "tokens": 492,
@@ -1392,12 +1392,12 @@
      "A lighthouse keeper guard the towering beacon at the edge of the sea. One night, a secret cargo ship drifts into view, their identity and cargo shrouded in mystery. As the keeper ventures out to investigate, they discover a plan to sabotage the lighthouse, threatening to destroy the shipping industry and the coastal"
     ],
     "tokens_per_second_range": [
-     12.058974782058158,
-     12.058974782058158
+     13.82676287404113,
+     13.82676287404113
     ],
     "ttft_range": [
-     4.944578888499564,
-     4.944578888499564
+     5.401851070502744,
+     5.401851070502744
     ]
    }
   }
