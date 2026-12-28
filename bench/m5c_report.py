@@ -14,6 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODELS = ["qwen2.5-0.5b-instruct", "qwen2.5-1.5b-instruct"]
 MATMULS = ["naive", "tiled", "tensor"]
 RUNS = ["prefill_64", "decode_batch1", "decode_batch8"]
+BACKEND = "Transformers modeling backend"
 
 
 def rate(record: dict) -> float:
@@ -70,6 +71,15 @@ def serve_rows(results: dict) -> list:
     return sorted(rows, key=lambda r: (r[0], float(r[1]), r[2]))
 
 
+def relabel(report: dict) -> dict:
+    """The run of 2026-12-27 called vLLM's Transformers modeling backend a
+    fallback. It is not one."""
+    for key, value in report["machine"].items():
+        if key.startswith("vllm model code") and value == "Transformers fallback":
+            report["machine"][key] = BACKEND
+    return report
+
+
 def render(report: dict) -> str:
     results = report["results"]
     machine = report["machine"]
@@ -77,12 +87,18 @@ def render(report: dict) -> str:
              "Written by `bench/m5c_report.py` from what `kaggle/run.py` measured; "
              "do not edit by hand.", "",
              f"- Code: `{report['commit'][:7]}`",
-             f"- GPU (name, driver, memory): {machine['gpu']}",
+             "- GPUs (name, driver, memory): " + "; ".join(machine["gpu"].splitlines())
+             + ". Everything runs on the first.",
              f"- CUDA the driver supports: {machine['cuda_driver']}; compiler: {machine['nvcc']}",
              f"- vLLM: {machine.get('vllm', 'not installed')}",
              *(f"- {key}: {value}" for key, value in machine.items()
                if key.startswith("vllm model code")),
              ""]
+    if any(value == BACKEND for key, value in machine.items() if key.startswith("vllm model code")):
+        lines += ["This vLLM serves Qwen2 with the Transformers modeling backend by design, not "
+                  "after an error: upstream is retiring its own Qwen2 code (vllm-project/vllm "
+                  "issue 67003). Attention and the linear layers are still vLLM's kernels. A T4 "
+                  "cannot use FlashAttention 2.", ""]
 
     failed = {name: text for name, text in report["steps"].items() if text != "ok"}
     if failed:
@@ -134,7 +150,7 @@ def main() -> None:
                         default=ROOT / "build" / "kaggle" / "report.json")
     parser.add_argument("--out", type=pathlib.Path, default=ROOT / "bench" / "results")
     args = parser.parse_args()
-    report = json.loads(args.report.read_text())
+    report = relabel(json.loads(args.report.read_text()))
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "m5c.md").write_text(render(report))
     (args.out / "m5c.json").write_text(json.dumps(report, indent=1) + "\n")

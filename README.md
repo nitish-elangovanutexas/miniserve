@@ -74,6 +74,8 @@ flowchart TD
   greedy tokens, on tiny random models and on both real ones. Tokenizer ids
   match the reference `tokenizers` library on 287 MB of text
   ([m1.md](bench/results/m1.md)).
+- **The CUDA backend** against Transformers in FP16, on a Kaggle T4, with its
+  own planted bugs; the limits are explained in [DESIGN.md](DESIGN.md).
 - **Determinism:** on one backend and instruction set the logits of a request
   are bit-identical whatever else shares the batch, the thread count, how its
   prompt is chunked, whether it reused a cached prefix or was preempted.
@@ -173,10 +175,54 @@ The 0.5B drafting k tokens at a time for the 1.5B; k = 0 is without a draft. A r
 | int4 | 4 | 23.5 | 0.80 | 35.2 | 0.57 | 49% |
 | int4 | 8 | 17.0 | 0.58 | 25.2 | 0.41 | 33% |
 
+### CUDA on a Tesla T4
+
+Weights and KV cache in FP16. Kernel timings and latency tails: [m5c.md](bench/results/m5c.md).
+
+Forward pass, tokens/s, by matrix-multiply kernel:
+
+| Model | Matmul | Reading a 64-token prompt | Generating, 1 request | Generating, 8 requests |
+|-|-|-|-|-|
+| 0.5B | naive | 69.1 | 3.1 | 24.3 |
+| 0.5B | tiled | 443.3 | 21.0 | 163.8 |
+| 0.5B | tensor | 2342.9 | 83.2 | 604.8 |
+| 1.5B | naive | 18.1 | 1.0 | 8.1 |
+| 1.5B | tiled | 134.7 | 7.3 | 57.6 |
+| 1.5B | tensor | 698.1 | 31.8 | 240.2 |
+
+Serving (prefix caching off, at most 32 requests at once). vLLM here runs Qwen2 through its Transformers modeling backend, on its own kernels:
+
+| Model | Requests/s | Server | Output tok/s | First token p50, ms | Per token p50, ms |
+|-|-|-|-|-|-|
+| 0.5B | 1 | miniserve | 66 | 97 | 13.8 |
+| 0.5B | 1 | vLLM | 66 | 31 | 5.9 |
+| 0.5B | 8 | miniserve | 414 | 244 | 34.9 |
+| 0.5B | 8 | vLLM | 508 | 35 | 6.4 |
+| 0.5B | 32 | miniserve | 469 | 2243 | 52.5 |
+| 0.5B | 32 | vLLM | 1639 | 59 | 11.2 |
+| 1.5B | 1 | miniserve | 64 | 367 | 41.4 |
+| 1.5B | 1 | vLLM | 66 | 69 | 16.4 |
+| 1.5B | 8 | miniserve | 164 | 6116 | 152.1 |
+| 1.5B | 8 | vLLM | 451 | 84 | 21.2 |
+| 1.5B | 32 | miniserve | 163 | 8577 | 150.5 |
+| 1.5B | 32 | vLLM | 801 | 704 | 34.9 |
+
+Compared with Transformers in FP16:
+
+- 0.5B: passed
+  - 1 of 375 tensors pass only by the FP16-step floor
+  - top-1 differs from FP32 at 0 of 187 positions (Transformers FP16: 0); worst logit error 0.113 (Transformers FP16: 0.4)
+  - worst relative L2 0.00624 (p1.layers.22.attn), worst logit error 0.113
+  - an FP16 greedy run parts from FP32 at the first near tie; top-1 agreement is checked instead
+- 1.5B: passed
+  - 0 of 435 tensors pass only by the FP16-step floor
+  - top-1 differs from FP32 at 0 of 187 positions (Transformers FP16: 0); worst logit error 0.382 (Transformers FP16: 0.797)
+  - worst relative L2 0.0192 (p3.layers.6.mlp), worst logit error 0.382
+  - an FP16 greedy run parts from FP32 at the first near tie; top-1 agreement is checked instead
+
 ### Not yet measured
 
 - Comparison with llama.cpp
-- The CUDA backend, and comparison with vLLM
 
 <!-- end of results -->
 
@@ -192,5 +238,9 @@ The 0.5B drafting k tokens at a time for the 1.5B; k = 0 is without a draft. A r
 - No tool calling, `n > 1` or log probabilities; such requests get a 400.
 - x86-64 with AVX2 is what has been optimized. Without AVX2 the scalar
   reference kernels run, far more slowly. There is no AVX-512 path.
+- The CUDA backend is well behind vLLM under load, mostly in latency and, past
+  a few requests a second, in throughput (see the CUDA tables). Its matrix
+  multiply uses tensor cores but its attention is plain FP32 loops, which with
+  long histories take longer than the multiplies.
 - The CUDA backend does not support quantized models. CI has no GPU, so its
   tests are run by hand.

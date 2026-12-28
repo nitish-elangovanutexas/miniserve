@@ -271,7 +271,7 @@ def cuda(m5c: dict) -> list[str]:
                 [
                     MODELS[model],
                     f"{float(per_second):g}",
-                    system,
+                    {"vllm": "vLLM"}.get(system, system),
                     f"{median([r['tokens_per_second'] for r in runs]):.0f}",
                     f"{median([r['ttft_p50'] for r in runs]) * 1000:.0f}",
                     f"{median([r['per_token_p50'] for r in runs]) * 1000:.1f}",
@@ -301,7 +301,8 @@ def cuda(m5c: dict) -> list[str]:
         "",
         *table(["Model", "Matmul", *(title for _, title in RUNS)], forward),
         "",
-        "Serving (prefix caching off, at most 32 requests at once):",
+        "Serving (prefix caching off, at most 32 requests at once). vLLM here runs Qwen2 "
+        "through its Transformers modeling backend, on its own kernels:",
         "",
         *table(
             ["Model", "Requests/s", "Server", "Output tok/s", "First token p50, ms",

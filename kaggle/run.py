@@ -323,11 +323,12 @@ def serve(system: str, name: str, rate: float) -> None:
         )
         try:
             wait_healthy(url, process)
-            if system == "vllm":  # it quietly falls back when its own model code fails
+            if system == "vllm":  # it has two ways to run a model; say which it took
                 started = (WORK / f"server-{system}-{name}-{rate}.log").read_text()
-                fell_back = "TransformersForCausalLM" in started
                 report["machine"][f"vllm model code for {name}"] = (
-                    "Transformers fallback" if fell_back else "vLLM's own"
+                    "Transformers modeling backend"
+                    if "TransformersForCausalLM" in started
+                    else "vLLM's own"
                 )
             for _ in range(REPEATS):
                 runs.append(summary(load.run(url, "m", specs)))
