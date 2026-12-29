@@ -25,12 +25,12 @@ MODEL = pathlib.Path(os.environ.get(
 # (column, commit, environment) for each single-threaded step, oldest first. The
 # last commit is also the one that is run with several threads and swept.
 STEPS: list = [
-    ("scalar", "3b11240", {}),
-    ("AVX2 dot", "8d300d3", {"MINISERVE_KERNELS": "avx2"}),
-    ("packed GEMM", "8b21fd0", {}),
-    ("cache blocking", "7441510", {}),
+    ("scalar", "5ed0109", {}),
+    ("AVX2 dot", "e811a8d", {"MINISERVE_KERNELS": "avx2"}),
+    ("packed GEMM", "1e41914", {}),
+    ("cache blocking", "cfd9f90", {}),
 ]
-FINAL = "7441510"
+FINAL = "cfd9f90"
 
 THREADS = range(1, (os.cpu_count() or 1) + 1)
 BLOCK_TOKENS = [4, 8, 16, 32, 64, 128]

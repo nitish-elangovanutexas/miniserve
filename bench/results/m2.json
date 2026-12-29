@@ -2,28 +2,28 @@
  "steps": [
   [
    "scalar",
-   "3b11240",
+   "5ed0109",
    {}
   ],
   [
    "AVX2 dot",
-   "8d300d3",
+   "e811a8d",
    {
     "MINISERVE_KERNELS": "avx2"
    }
   ],
   [
    "packed GEMM",
-   "8b21fd0",
+   "1e41914",
    {}
   ],
   [
    "cache blocking",
-   "7441510",
+   "cfd9f90",
    {}
   ]
  ],
- "final": "7441510",
+ "final": "cfd9f90",
  "preliminary": false,
  "best_threads": 7,
  "step_results": {

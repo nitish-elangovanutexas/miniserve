@@ -3,7 +3,7 @@
 Written by `bench/m5b_report.py`; do not edit by hand.
 
 - Date: 2026-12-27
-- Code: `c26da2a`
+- Code: `78dddc6`
 - CPU: Intel(R) Core(TM) 7 150U, 12 logical CPUs, Linux 6.18.58.1-microsoft-standard-WSL2
 - Compiler: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 - Power plan: Balanced; power mode on AC: Best performance

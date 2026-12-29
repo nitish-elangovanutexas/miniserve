@@ -2,7 +2,7 @@
 
 Written by `bench/m5c_report.py` from what `kaggle/run.py` measured; do not edit by hand.
 
-- Code: `be04fc5`
+- Code: `aa368b8`
 - GPUs (name, driver, memory): Tesla T4, 580.178.04, 15360 MiB; Tesla T4, 580.178.04, 15360 MiB. Everything runs on the first.
 - CUDA the driver supports: 13.0; compiler: Build cuda_13.0.r13.0/compiler.36424714_0
 - vLLM: 0.36.0
